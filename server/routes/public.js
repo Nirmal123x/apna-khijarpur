@@ -1,0 +1,147 @@
+const express = require("express");
+const School = require("../models/School");
+const Teacher = require("../models/Teacher");
+const SchoolNotice = require("../models/SchoolNotice");
+const Crop = require("../models/Crop");
+const CropProblem = require("../models/CropProblem");
+const FarmerQuestion = require("../models/FarmerQuestion");
+const ExpertResponse = require("../models/ExpertResponse");
+const AgricultureShop = require("../models/AgricultureShop");
+const Announcement = require("../models/Announcement");
+const { requireRole } = require("../middleware/auth");
+const { upload } = require("../middleware/upload");
+
+const router = express.Router();
+
+router.get("/school", async (_req, res, next) => {
+  try {
+    return res.json({ school: (await School.findOne()) || null });
+  } catch (error) {
+    return next(error);
+  }
+});
+
+router.get("/teachers", async (_req, res, next) => {
+  try {
+    const teachers = await Teacher.find().sort({ name: 1 }).lean();
+    return res.json({
+      teachers: teachers.map(({ contactNumber, permissionToDisplayPhone, ...teacher }) => ({
+        ...teacher,
+        contactNumber: permissionToDisplayPhone ? contactNumber : "",
+      })),
+    });
+  } catch (error) {
+    return next(error);
+  }
+});
+
+router.get("/school-notices", async (_req, res, next) => {
+  try {
+    const notices = await SchoolNotice.find({ publish: true }).sort({ date: -1 });
+    return res.json({ notices });
+  } catch (error) {
+    return next(error);
+  }
+});
+
+router.get("/crops", async (_req, res, next) => {
+  try {
+    const crops = await Crop.find({ published: true }).sort({ name: 1 });
+    return res.json({ crops });
+  } catch (error) {
+    return next(error);
+  }
+});
+
+router.get("/crop-problems", async (req, res, next) => {
+  try {
+    const filter = { published: true, verified: true };
+    if (req.query.crop) filter.cropName = req.query.crop;
+    const problems = await CropProblem.find(filter).sort({ cropName: 1, problemName: 1 });
+    return res.json({ problems });
+  } catch (error) {
+    return next(error);
+  }
+});
+
+router.get("/agriculture-shops", async (_req, res, next) => {
+  try {
+    const shops = await AgricultureShop.find({ verified: true }).sort({ name: 1 });
+    return res.json({ shops });
+  } catch (error) {
+    return next(error);
+  }
+});
+
+router.get("/announcements", async (_req, res, next) => {
+  try {
+    const announcements = await Announcement.find({ publish: true }).sort({ createdAt: -1 });
+    return res.json({ announcements });
+  } catch (error) {
+    return next(error);
+  }
+});
+
+async function createFarmerQuestion(req, res, next, farmerId = null) {
+  try {
+    const cropName = String(req.body?.cropName || "").trim();
+    const problemDescription = String(req.body?.problemDescription || "").trim();
+    if (!cropName || !problemDescription) {
+      return res.status(400).json({ error: "Crop and problem description are required." });
+    }
+    const question = await FarmerQuestion.create({
+      farmer: farmerId,
+      name: String(req.body?.name || "").trim(),
+      contactNumber: String(req.body?.contactNumber || "").trim(),
+      cropName,
+      problemDescription,
+      callbackRequested: req.body?.callbackRequested === "true",
+      photoUrl: req.file ? `/uploads/${req.file.filename}` : "",
+    });
+    return res.status(201).json({
+      question: {
+        id: question.id,
+        cropName: question.cropName,
+        status: question.status,
+      },
+    });
+  } catch (error) {
+    return next(error);
+  }
+}
+
+router.post("/farmer-questions", upload.single("photo"), (req, res, next) =>
+  createFarmerQuestion(req, res, next)
+);
+
+router.post(
+  "/farmer-questions/mine",
+  requireRole("farmer"),
+  upload.single("photo"),
+  (req, res, next) => createFarmerQuestion(req, res, next, req.user.farmerId)
+);
+
+router.get("/farmer-questions/mine", requireRole("farmer"), async (req, res, next) => {
+  try {
+    const questions = await FarmerQuestion.find({ farmer: req.user.farmerId })
+      .sort({ createdAt: -1 })
+      .lean();
+    return res.json({ questions });
+  } catch (error) {
+    return next(error);
+  }
+});
+
+router.get("/expert-responses/question/:id", async (req, res, next) => {
+  try {
+    const responses = await ExpertResponse.find({
+      question: req.params.id,
+      published: true,
+    }).sort({ createdAt: -1 });
+    return res.json({ responses });
+  } catch (error) {
+    return next(error);
+  }
+});
+
+module.exports = router;
