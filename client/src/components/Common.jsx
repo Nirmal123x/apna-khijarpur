@@ -1,21 +1,85 @@
+import { useRef } from "react";
 import { motion } from "framer-motion";
 import { AlertCircle, LoaderCircle } from "lucide-react";
 
+const SPHERE_COLUMNS = 8;
+const SPHERE_ROWS = 4;
+const spherePanels = Array.from(
+  { length: SPHERE_COLUMNS * SPHERE_ROWS },
+  (_, index) => {
+    const column = index % SPHERE_COLUMNS;
+    const row = Math.floor(index / SPHERE_COLUMNS);
+    return {
+      column,
+      row,
+      longitude: column * (360 / SPHERE_COLUMNS) - 180,
+      latitude: row * (120 / (SPHERE_ROWS - 1)) - 60,
+      backgroundX: (column / (SPHERE_COLUMNS - 1)) * 100,
+      backgroundY: (row / (SPHERE_ROWS - 1)) * 100,
+    };
+  }
+);
+
+function PhotoSphere() {
+  return (
+    <div className="hero-sphere" aria-hidden="true">
+      {spherePanels.map((panel) => (
+        <span
+          key={`${panel.row}-${panel.column}`}
+          className="hero-sphere-panel"
+          style={{
+            "--sphere-longitude": `${panel.longitude}deg`,
+            "--sphere-latitude": `${panel.latitude}deg`,
+            backgroundPosition: `${panel.backgroundX}% ${panel.backgroundY}%`,
+          }}
+        />
+      ))}
+    </div>
+  );
+}
+
 export function PageHero({ eyebrow, title, subtitle, children, backgroundImage }) {
+  const heroRef = useRef(null);
+
+  function moveScene(event) {
+    if (!heroRef.current || event.pointerType === "touch") return;
+    const bounds = heroRef.current.getBoundingClientRect();
+    const x = (event.clientX - bounds.left) / bounds.width - 0.5;
+    const y = (event.clientY - bounds.top) / bounds.height - 0.5;
+    heroRef.current.style.setProperty("--scene-x", `${x * 14}deg`);
+    heroRef.current.style.setProperty("--scene-y", `${y * -14}deg`);
+  }
+
+  function resetScene() {
+    heroRef.current?.style.setProperty("--scene-x", "0deg");
+    heroRef.current?.style.setProperty("--scene-y", "0deg");
+  }
+
   return (
     <section
+      ref={heroRef}
       className={`relative overflow-hidden text-white ${
         backgroundImage
           ? "bg-cover bg-center"
           : "bg-gradient-to-br from-village-900 via-village-700 to-village-500"
       }`}
       style={backgroundImage ? { backgroundImage: `url("${backgroundImage}")` } : undefined}
+      onPointerMove={moveScene}
+      onPointerLeave={resetScene}
     >
       {backgroundImage && <div className="absolute inset-0 bg-village-900/70" />}
+      {backgroundImage && (
+        <div className="hero-3d-stage" aria-hidden="true">
+          <div className="hero-sphere-shadow" />
+          <PhotoSphere />
+        </div>
+      )}
       <motion.div
         initial={{ opacity: 0, y: 18 }}
         animate={{ opacity: 1, y: 0 }}
-        className="relative mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:py-20"
+        className={`relative z-10 mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:py-20 ${
+          backgroundImage ? "xl:pr-[470px]" : ""
+        }`}
       >
         {eyebrow && <p className="mb-3 text-sm font-bold uppercase tracking-widest text-village-100">{eyebrow}</p>}
         <h1 className="max-w-4xl text-4xl font-black sm:text-5xl">{title}</h1>

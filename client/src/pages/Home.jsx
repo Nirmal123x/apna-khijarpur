@@ -1,3 +1,4 @@
+import { useRef } from "react";
 import { motion } from "framer-motion";
 import {
   BookOpen,
@@ -20,6 +21,42 @@ const cards = [
   { title: "Kisan Sahayata Kendra", text: "Crop problems, expert help, and verified information.", to: "/kisan-sahayata-kendra", icon: Sprout },
   { title: "Village Community", text: "A shared space for village information.", to: "/village-community", icon: Users },
 ];
+
+function TiltCard({ children, className = "", delay = 0 }) {
+  const cardRef = useRef(null);
+
+  function tilt(event) {
+    if (!cardRef.current || event.pointerType === "touch") return;
+    const bounds = cardRef.current.getBoundingClientRect();
+    const x = (event.clientX - bounds.left) / bounds.width - 0.5;
+    const y = (event.clientY - bounds.top) / bounds.height - 0.5;
+    cardRef.current.style.setProperty("--tilt-x", `${y * -8}deg`);
+    cardRef.current.style.setProperty("--tilt-y", `${x * 8}deg`);
+    cardRef.current.style.setProperty("--light-x", `${(x + 0.5) * 100}%`);
+    cardRef.current.style.setProperty("--light-y", `${(y + 0.5) * 100}%`);
+  }
+
+  function resetTilt() {
+    if (!cardRef.current) return;
+    cardRef.current.style.setProperty("--tilt-x", "0deg");
+    cardRef.current.style.setProperty("--tilt-y", "0deg");
+  }
+
+  return (
+    <motion.div
+      ref={cardRef}
+      className={`tilt-card ${className}`}
+      onPointerMove={tilt}
+      onPointerLeave={resetTilt}
+      initial={{ opacity: 0, y: 18 }}
+      whileInView={{ opacity: 1, y: 0 }}
+      viewport={{ once: true }}
+      transition={{ duration: 0.55, delay, ease: [0.16, 1, 0.3, 1] }}
+    >
+      {children}
+    </motion.div>
+  );
+}
 
 export default function Home() {
   return (
@@ -62,19 +99,16 @@ export default function Home() {
             {cards.map((card, index) => {
               const Icon = card.icon;
               return (
-                <motion.div
+                <TiltCard
                   key={card.to}
-                  initial={{ opacity: 0, y: 18 }}
-                  whileInView={{ opacity: 1, y: 0 }}
-                  viewport={{ once: true }}
-                  transition={{ delay: index * 0.08 }}
+                  delay={index * 0.08}
                 >
-                  <Link to={card.to} className="card block h-full transition hover:-translate-y-1 hover:border-village-500">
+                  <Link to={card.to} className="card tilt-card-surface block h-full">
                     <Icon className="text-village-700" />
                     <h3 className="mt-4 font-bold text-village-900">{card.title}</h3>
                     <p className="mt-2 text-sm text-slate-600">{card.text}</p>
                   </Link>
-                </motion.div>
+                </TiltCard>
               );
             })}
           </div>
