@@ -7,6 +7,7 @@ const CropProblem = require("../models/CropProblem");
 const FarmerQuestion = require("../models/FarmerQuestion");
 const ExpertResponse = require("../models/ExpertResponse");
 const AgricultureShop = require("../models/AgricultureShop");
+const VillageShop = require("../models/VillageShop");
 const Announcement = require("../models/Announcement");
 const { requireRole } = require("../middleware/auth");
 const { upload } = require("../middleware/upload");
@@ -67,6 +68,15 @@ router.get("/crop-problems", async (req, res, next) => {
 router.get("/agriculture-shops", async (_req, res, next) => {
   try {
     const shops = await AgricultureShop.find({ verified: true }).sort({ name: 1 });
+    return res.json({ shops });
+  } catch (error) {
+    return next(error);
+  }
+});
+
+router.get("/village-shops", async (_req, res, next) => {
+  try {
+    const shops = await VillageShop.find({ verified: true }).sort({ shopType: 1, name: 1 });
     return res.json({ shops });
   } catch (error) {
     return next(error);

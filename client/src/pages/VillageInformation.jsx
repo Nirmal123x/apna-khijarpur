@@ -57,7 +57,7 @@ export default function VillageInformation({ type }) {
             <h2 className="text-xl font-bold text-village-900">Village details</h2>
             <dl className="mt-4 space-y-3 text-sm">
               <div className="flex justify-between gap-4"><dt className="text-slate-500">Village</dt><dd className="font-semibold">Khijarpur (खिजरपुर)</dd></div>
-              <div className="flex justify-between gap-4"><dt className="text-slate-500">District</dt><dd className="font-semibold">Jhalawar</dd></div>
+              <div className="flex justify-between gap-4"><dt className="text-slate-500">District</dt><dd className="font-semibold">Jhalawar (झालावाड़)</dd></div>
               <div className="flex justify-between gap-4"><dt className="text-slate-500">State</dt><dd className="font-semibold">Rajasthan</dd></div>
               <div className="flex justify-between gap-4"><dt className="text-slate-500">PIN</dt><dd className="font-semibold">326036</dd></div>
               <div className="flex justify-between gap-4"><dt className="text-slate-500">River</dt><dd className="font-semibold">Chavali River (चवाली नदी)</dd></div>
@@ -66,7 +66,7 @@ export default function VillageInformation({ type }) {
           <div className="card">
             <MapPin className="text-village-700" />
             <h2 className="mt-4 text-xl font-bold text-village-900">Location</h2>
-            <p className="mt-3 text-slate-600">Open the Google Maps search for Khijarpur, Jhalawar, Rajasthan 326036.</p>
+            <p className="mt-3 text-slate-600">Open the Google Maps search for Khijarpur, Jhalawar (झालावाड़), Rajasthan 326036.</p>
             <a href={mapUrl} target="_blank" rel="noreferrer" className="btn-primary mt-5">
               Google Maps <ExternalLink size={18} />
             </a>

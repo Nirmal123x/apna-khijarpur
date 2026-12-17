@@ -83,7 +83,7 @@ export default function Layout() {
         <div className="mx-auto grid max-w-7xl gap-6 px-4 py-10 sm:px-6 md:grid-cols-3">
           <div>
             <h2 className="text-xl font-bold">Apna Khijarpur</h2>
-            <p className="mt-2 text-sm text-village-100">Khijarpur, Jhalawar, Rajasthan – PIN 326036</p>
+            <p className="mt-2 text-sm text-village-100">Khijarpur, Jhalawar (झालावाड़), Rajasthan – PIN 326036</p>
           </div>
           <div>
             <h2 className="font-semibold">Farmer safety</h2>

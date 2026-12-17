@@ -1,6 +1,65 @@
-import { ExternalLink, MapPin, ShoppingBag, Users } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Clock, ExternalLink, MapPin, ShoppingBag, Users } from "lucide-react";
 import { Link } from "react-router-dom";
-import { PageHero, EmptyState } from "../components/Common";
+import { apiFetch } from "../api";
+import { PageHero, EmptyState, ErrorState, LoadingState } from "../components/Common";
+
+function VillageShopsPage() {
+  const [shops, setShops] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+
+  useEffect(() => {
+    apiFetch("/village-shops")
+      .then((data) => setShops(data.shops || []))
+      .catch((requestError) => setError(requestError.message))
+      .finally(() => setLoading(false));
+  }, []);
+
+  return (
+    <>
+      <PageHero eyebrow="Village services" title="All Shops – सभी दुकानें" subtitle="Verified local shop details will appear here when supplied." />
+      <section className="page-shell">
+        {loading && <LoadingState text="Loading village shops..." />}
+        {error && <ErrorState error={error} />}
+        {!loading && !error && shops.length === 0 && (
+          <EmptyState title="No verified village shop has been added" text="The portal does not invent shop names, addresses, phone numbers, or timings." />
+        )}
+        {!loading && !error && shops.length > 0 && (
+          <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+            {shops.map((shop) => (
+              <article key={shop._id} className="card">
+                <span className="rounded-full bg-village-100 px-3 py-1 text-xs font-bold text-village-700">{shop.shopType}</span>
+                <h2 className="mt-4 text-xl font-bold text-village-900">{shop.name}</h2>
+                <p className="mt-2 text-sm text-slate-600">{shop.address}</p>
+                {(shop.openingTime || shop.closingTime) && (
+                  <p className="mt-3 flex items-center gap-2 text-sm text-slate-700">
+                    <Clock size={17} />
+                    {shop.openingTime || "Opening time not added"} – {shop.closingTime || "Closing time not added"}
+                  </p>
+                )}
+                <div className="mt-4 flex flex-wrap gap-3">
+                  {shop.phone && <a href={`tel:${shop.phone}`} className="btn-primary">Call Shop</a>}
+                  {shop.mapUrl && (
+                    <a href={shop.mapUrl} target="_blank" rel="noreferrer" className="btn-secondary">
+                      <MapPin size={17} /> Directions
+                    </a>
+                  )}
+                </div>
+              </article>
+            ))}
+          </div>
+        )}
+        <div className="mt-5 card">
+          <ShoppingBag className="text-village-700" />
+          <h2 className="mt-4 text-xl font-bold text-village-900">Agriculture shops</h2>
+          <p className="mt-2 text-slate-600">Khijarpur currently has no agriculture shop. Use the verified nearby-shop section for farming needs.</p>
+          <Link to="/kisan-sahayata-kendra" className="btn-primary mt-5">Nearby Agriculture Shops</Link>
+        </div>
+      </section>
+    </>
+  );
+}
 
 export default function OtherPages({ page }) {
   if (page === "emitra") {
@@ -21,20 +80,7 @@ export default function OtherPages({ page }) {
   }
 
   if (page === "shops") {
-    return (
-      <>
-        <PageHero eyebrow="Village services" title="All Shops – सभी दुकानें" subtitle="Verified local shop details will appear here when supplied." />
-        <section className="page-shell">
-          <EmptyState title="No shop details have been added" text="The portal does not invent shop names, addresses, or contact numbers." />
-          <div className="mt-5 card">
-            <ShoppingBag className="text-village-700" />
-            <h2 className="mt-4 text-xl font-bold text-village-900">Agriculture shops</h2>
-            <p className="mt-2 text-slate-600">Khijarpur currently has no agriculture shop. Use the verified nearby-shop section for farming needs.</p>
-            <Link to="/kisan-sahayata-kendra" className="btn-primary mt-5">Nearby Agriculture Shops</Link>
-          </div>
-        </section>
-      </>
-    );
+    return <VillageShopsPage />;
   }
 
   if (page === "community") {

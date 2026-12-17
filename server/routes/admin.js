@@ -8,6 +8,7 @@ const CropProblem = require("../models/CropProblem");
 const FarmerQuestion = require("../models/FarmerQuestion");
 const ExpertResponse = require("../models/ExpertResponse");
 const AgricultureShop = require("../models/AgricultureShop");
+const VillageShop = require("../models/VillageShop");
 const Announcement = require("../models/Announcement");
 const { requireRole } = require("../middleware/auth");
 const { upload } = require("../middleware/upload");
@@ -104,6 +105,7 @@ crudRoutes(SchoolNotice, "/school-notices");
 crudRoutes(Crop, "/crops");
 crudRoutes(CropProblem, "/crop-problems");
 crudRoutes(AgricultureShop, "/agriculture-shops");
+crudRoutes(VillageShop, "/village-shops");
 crudRoutes(Announcement, "/announcements");
 
 router.get("/farmer-questions", async (_req, res, next) => {
@@ -176,14 +178,15 @@ router.delete("/expert-responses/:id", async (req, res, next) => {
 
 router.get("/stats", async (_req, res, next) => {
   try {
-    const [teachers, questions, crops, shops, notices] = await Promise.all([
+    const [teachers, questions, crops, shops, villageShops, notices] = await Promise.all([
       Teacher.countDocuments(),
       FarmerQuestion.countDocuments(),
       Crop.countDocuments(),
       AgricultureShop.countDocuments(),
+      VillageShop.countDocuments(),
       SchoolNotice.countDocuments(),
     ]);
-    return res.json({ stats: { teachers, questions, crops, shops, notices } });
+    return res.json({ stats: { teachers, questions, crops, shops, villageShops, notices } });
   } catch (error) {
     return next(error);
   }

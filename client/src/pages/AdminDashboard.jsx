@@ -12,6 +12,7 @@ const tabs = [
   "Farmer Questions",
   "Expert Responses",
   "Nearby Shops",
+  "Village Shops",
   "Announcements",
 ];
 
@@ -117,7 +118,13 @@ function FormFields({ fields, form, setForm, token, onUpload }) {
           ) : (
             <input
               id={field.name}
-              type={field.type === "date" ? "date" : field.type === "number" ? "number" : "text"}
+              type={
+                field.type === "date" ||
+                field.type === "time" ||
+                field.type === "number"
+                  ? field.type
+                  : "text"
+              }
               className="field"
               required={field.required}
               value={form[field.name] ?? ""}
@@ -367,6 +374,22 @@ const shopFields = [
   { name: "verified", label: "Verified shop details", type: "checkbox" },
 ];
 
+const villageShopFields = [
+  { name: "name", label: "Shop name", required: true },
+  {
+    name: "shopType",
+    label: "Shop type",
+    type: "select",
+    options: ["Kirana", "General", "Medical", "Hardware", "Clothing", "Other"],
+  },
+  { name: "address", label: "Address", type: "textarea", required: true },
+  { name: "phone", label: "Phone number" },
+  { name: "openingTime", label: "Shop opens at", type: "time" },
+  { name: "closingTime", label: "Shop closes at", type: "time" },
+  { name: "mapUrl", label: "Google Maps URL" },
+  { name: "verified", label: "Verified shop details", type: "checkbox" },
+];
+
 const announcementFields = [
   { name: "title", label: "Announcement title", required: true },
   { name: "category", label: "Category", type: "select", options: ["Agriculture", "Weather", "Scheme", "Mandi", "General"] },
@@ -547,6 +570,7 @@ export default function AdminDashboard() {
     Crops: <CrudSection token={token} endpoint="crops" title="Manage Crops" fields={cropFields} itemName={(item) => item.name} itemSubtitle={(item) => item.hindiName || item.sowingSeason || "Crop information"} />,
     "Crop Problems": <CrudSection token={token} endpoint="crop-problems" title="Manage Crop Problems" fields={problemFields} itemName={(item) => `${item.cropName} – ${item.problemName}`} itemSubtitle={(item) => item.verified ? "Verified" : "Awaiting verification"} />,
     "Nearby Shops": <CrudSection token={token} endpoint="agriculture-shops" title="Manage Nearby Agriculture Shops" fields={shopFields} itemName={(item) => item.name} itemSubtitle={(item) => `${item.shopType} • ${item.address}`} />,
+    "Village Shops": <CrudSection token={token} endpoint="village-shops" title="Manage Village Shops" fields={villageShopFields} itemName={(item) => item.name} itemSubtitle={(item) => `${item.shopType} • ${item.address}`} />,
     Announcements: <CrudSection token={token} endpoint="announcements" title="Manage Farmer Announcements" fields={announcementFields} itemName={(item) => item.title} itemSubtitle={(item) => `${item.category} • ${item.message}`} />,
   };
 

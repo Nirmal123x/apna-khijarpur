@@ -1,13 +1,21 @@
 import { motion } from "framer-motion";
 import { AlertCircle, LoaderCircle } from "lucide-react";
 
-export function PageHero({ eyebrow, title, subtitle, children }) {
+export function PageHero({ eyebrow, title, subtitle, children, backgroundImage }) {
   return (
-    <section className="bg-gradient-to-br from-village-900 via-village-700 to-village-500 text-white">
+    <section
+      className={`relative overflow-hidden text-white ${
+        backgroundImage
+          ? "bg-cover bg-center"
+          : "bg-gradient-to-br from-village-900 via-village-700 to-village-500"
+      }`}
+      style={backgroundImage ? { backgroundImage: `url("${backgroundImage}")` } : undefined}
+    >
+      {backgroundImage && <div className="absolute inset-0 bg-village-900/70" />}
       <motion.div
         initial={{ opacity: 0, y: 18 }}
         animate={{ opacity: 1, y: 0 }}
-        className="mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:py-20"
+        className="relative mx-auto max-w-7xl px-4 py-14 sm:px-6 lg:py-20"
       >
         {eyebrow && <p className="mb-3 text-sm font-bold uppercase tracking-widest text-village-100">{eyebrow}</p>}
         <h1 className="max-w-4xl text-4xl font-black sm:text-5xl">{title}</h1>

@@ -25,9 +25,10 @@ export default function Home() {
   return (
     <>
       <PageHero
-        eyebrow="Khijarpur • Jhalawar • Rajasthan"
+        eyebrow="Khijarpur • Jhalawar (झालावाड़) • Rajasthan"
         title="Apna Khijarpur – अपना खिजरपुर"
         subtitle="A digital village portal for students, families, teachers, and farmers."
+        backgroundImage="/main-village.jpg"
       >
         <div className="mt-8 flex flex-wrap gap-3">
           <a href={mapUrl} target="_blank" rel="noreferrer" className="btn-primary">
@@ -47,7 +48,7 @@ export default function Home() {
           </div>
           <div className="card">
             <p className="text-sm font-semibold text-village-700">District & State</p>
-            <p className="mt-2 text-xl font-bold text-village-900">Jhalawar, Rajasthan</p>
+            <p className="mt-2 text-xl font-bold text-village-900">Jhalawar (झालावाड़), Rajasthan</p>
           </div>
           <div className="card">
             <p className="text-sm font-semibold text-village-700">PIN & River</p>
