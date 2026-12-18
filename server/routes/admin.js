@@ -1,5 +1,4 @@
 const express = require("express");
-const mongoose = require("mongoose");
 const School = require("../models/School");
 const Teacher = require("../models/Teacher");
 const SchoolNotice = require("../models/SchoolNotice");
@@ -10,23 +9,47 @@ const ExpertResponse = require("../models/ExpertResponse");
 const AgricultureShop = require("../models/AgricultureShop");
 const VillageShop = require("../models/VillageShop");
 const Announcement = require("../models/Announcement");
+const VillagePhoto = require("../models/VillagePhoto");
+const SiteSettings = require("../models/SiteSettings");
+const Farmer = require("../models/Farmer");
 const { requireRole } = require("../middleware/auth");
-const { upload } = require("../middleware/upload");
+const { upload, saveUploadedMedia } = require("../middleware/upload");
+const { validId, registerCrudRoutes } = require("../utils/crudRoutes");
 
 const router = express.Router();
 router.use(requireRole("admin"));
 
-function validId(req, res) {
-  if (!mongoose.isValidObjectId(req.params.id)) {
-    res.status(400).json({ error: "Invalid record ID." });
-    return false;
+router.post("/upload", upload.single("photo"), async (req, res, next) => {
+  try {
+    if (!req.file) return res.status(400).json({ error: "A photograph is required." });
+    const url = await saveUploadedMedia(req.file);
+    return res.json({ url });
+  } catch (error) {
+    return next(error);
   }
-  return true;
-}
+});
 
-router.post("/upload", upload.single("photo"), (req, res) => {
-  if (!req.file) return res.status(400).json({ error: "A photograph is required." });
-  return res.json({ url: `/uploads/${req.file.filename}` });
+router.get("/site-settings", async (_req, res, next) => {
+  try {
+    const existing = await SiteSettings.findOne().lean();
+    return res.json({ settings: existing || new SiteSettings().toObject() });
+  } catch (error) {
+    return next(error);
+  }
+});
+
+router.put("/site-settings", async (req, res, next) => {
+  try {
+    const settings = await SiteSettings.findOneAndUpdate({}, req.body, {
+      upsert: true,
+      new: true,
+      runValidators: true,
+      setDefaultsOnInsert: true,
+    });
+    return res.json({ settings });
+  } catch (error) {
+    return next(error);
+  }
 });
 
 router.get("/school", async (_req, res, next) => {
@@ -45,68 +68,49 @@ router.put("/school", async (req, res, next) => {
       runValidators: true,
       setDefaultsOnInsert: true,
     });
-
-    router.delete("/school", async (_req, res, next) => {
-      try {
-        await School.findOneAndDelete();
-        return res.json({ success: true });
-      } catch (error) {
-        return next(error);
-      }
-    });
     return res.json({ school });
   } catch (error) {
     return next(error);
   }
 });
 
-function crudRoutes(model, path) {
-  router.get(path, async (_req, res, next) => {
-    try {
-      return res.json({ items: await model.find().sort({ createdAt: -1 }) });
-    } catch (error) {
-      return next(error);
-    }
-  });
-  router.post(path, async (req, res, next) => {
-    try {
-      return res.status(201).json({ item: await model.create(req.body) });
-    } catch (error) {
-      return next(error);
-    }
-  });
-  router.put(`${path}/:id`, async (req, res, next) => {
-    if (!validId(req, res)) return;
-    try {
-      const item = await model.findByIdAndUpdate(req.params.id, req.body, {
-        new: true,
-        runValidators: true,
-      });
-      if (!item) return res.status(404).json({ error: "Record not found." });
-      return res.json({ item });
-    } catch (error) {
-      return next(error);
-    }
-  });
-  router.delete(`${path}/:id`, async (req, res, next) => {
-    if (!validId(req, res)) return;
-    try {
-      const item = await model.findByIdAndDelete(req.params.id);
-      if (!item) return res.status(404).json({ error: "Record not found." });
-      return res.json({ success: true });
-    } catch (error) {
-      return next(error);
-    }
-  });
-}
+router.delete("/school", async (_req, res, next) => {
+  try {
+    await School.findOneAndDelete();
+    return res.json({ success: true });
+  } catch (error) {
+    return next(error);
+  }
+});
 
-crudRoutes(Teacher, "/teachers");
-crudRoutes(SchoolNotice, "/school-notices");
-crudRoutes(Crop, "/crops");
-crudRoutes(CropProblem, "/crop-problems");
-crudRoutes(AgricultureShop, "/agriculture-shops");
-crudRoutes(VillageShop, "/village-shops");
-crudRoutes(Announcement, "/announcements");
+registerCrudRoutes(router, Teacher, "/teachers");
+registerCrudRoutes(router, SchoolNotice, "/school-notices");
+registerCrudRoutes(router, VillagePhoto, "/village-photos");
+registerCrudRoutes(router, Crop, "/crops");
+registerCrudRoutes(router, CropProblem, "/crop-problems");
+registerCrudRoutes(router, AgricultureShop, "/agriculture-shops");
+registerCrudRoutes(router, VillageShop, "/village-shops");
+registerCrudRoutes(router, Announcement, "/announcements");
+
+router.get("/farmers", async (_req, res, next) => {
+  try {
+    const farmers = await Farmer.find().select("name phone createdAt").sort({ createdAt: -1 });
+    return res.json({ farmers });
+  } catch (error) {
+    return next(error);
+  }
+});
+
+router.delete("/farmers/:id", async (req, res, next) => {
+  if (!validId(req, res)) return;
+  try {
+    const farmer = await Farmer.findByIdAndDelete(req.params.id);
+    if (!farmer) return res.status(404).json({ error: "Farmer account not found." });
+    return res.json({ success: true });
+  } catch (error) {
+    return next(error);
+  }
+});
 
 router.get("/farmer-questions", async (_req, res, next) => {
   try {
@@ -178,15 +182,20 @@ router.delete("/expert-responses/:id", async (req, res, next) => {
 
 router.get("/stats", async (_req, res, next) => {
   try {
-    const [teachers, questions, crops, shops, villageShops, notices] = await Promise.all([
-      Teacher.countDocuments(),
-      FarmerQuestion.countDocuments(),
-      Crop.countDocuments(),
-      AgricultureShop.countDocuments(),
-      VillageShop.countDocuments(),
-      SchoolNotice.countDocuments(),
-    ]);
-    return res.json({ stats: { teachers, questions, crops, shops, villageShops, notices } });
+    const [teachers, questions, crops, shops, villageShops, notices, villagePhotos, farmers] =
+      await Promise.all([
+        Teacher.countDocuments(),
+        FarmerQuestion.countDocuments(),
+        Crop.countDocuments(),
+        AgricultureShop.countDocuments(),
+        VillageShop.countDocuments(),
+        SchoolNotice.countDocuments(),
+        VillagePhoto.countDocuments(),
+        Farmer.countDocuments(),
+      ]);
+    return res.json({
+      stats: { teachers, notices, villagePhotos, questions, crops, shops, villageShops, farmers },
+    });
   } catch (error) {
     return next(error);
   }

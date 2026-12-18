@@ -1,104 +1,324 @@
-import { useState } from "react";
-import { Link, NavLink, Outlet } from "react-router-dom";
-import { Menu, X } from "lucide-react";
-
-const navigation = [
-  { label: "Home", to: "/" },
-  { label: "About Village", to: "/about-village" },
-  { label: "Chavali River", to: "/chavali-river" },
-  { label: "Temple", to: "/temple" },
-  { label: "Village School", to: "/village-school" },
-  { label: "E-Mitra", to: "/e-mitra" },
-  { label: "All Shops", to: "/all-shops" },
-  { label: "Kisan Sahayata Kendra", to: "/kisan-sahayata-kendra" },
-  { label: "Village Community", to: "/village-community" },
-  { label: "Contact Us", to: "/contact" },
-];
+import { useEffect, useState } from "react";
+import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
+import {
+  Camera,
+  Download,
+  Home as HomeIcon,
+  LayoutGrid,
+  Megaphone,
+  Menu,
+  Moon,
+  School,
+  ShieldCheck,
+  Sprout,
+  Sun,
+  X,
+} from "lucide-react";
+import { useTheme } from "../context/ThemeContext";
+import { useSiteSettings } from "../context/SiteSettingsContext";
+import { VillageBackground } from "./VillageScene";
 
 export default function Layout() {
   const [open, setOpen] = useState(false);
+  const [installPrompt, setInstallPrompt] = useState(null);
+  const [showInstallTip, setShowInstallTip] = useState(false);
+  const [isStandalone, setIsStandalone] = useState(false);
+  const { isDark, toggleTheme } = useTheme();
+  const { settings } = useSiteSettings();
+  const location = useLocation();
+
+  const navigation = [
+    { label: "Home", to: "/" },
+    { label: "About Village", to: "/about-village" },
+    ...(settings.showVillagePhotos !== false ? [{ label: "Village Photos", to: "/village-photos" }] : []),
+    { label: "Chavali River", to: "/chavali-river" },
+    { label: "Temple", to: "/temple" },
+    { label: "Village School", to: "/village-school" },
+    ...(settings.enableSchoolDashboard !== false
+      ? [{ label: "School Dashboard", to: "/school-dashboard" }]
+      : []),
+    { label: "E-Mitra", to: "/e-mitra" },
+    ...(settings.showVillageShops !== false ? [{ label: "All Shops", to: "/all-shops" }] : []),
+    { label: "Kisan Sahayata Kendra", to: "/kisan-sahayata-kendra" },
+    ...(settings.showCommunityPage !== false
+      ? [{ label: "Village Community", to: "/village-community" }]
+      : []),
+    { label: "Farmer Dashboard", to: "/farmer-dashboard" },
+    { label: "Contact Us", to: "/contact" },
+    { label: "Admin", to: "/admin" },
+  ];
+
+  const mobileTabs = [
+    { label: "Home", to: "/", icon: HomeIcon },
+    { label: "Kisan", to: "/kisan-sahayata-kendra", icon: Sprout },
+    { label: "School", to: "/village-school", icon: School },
+    { label: "Photos", to: "/village-photos", icon: Camera },
+  ];
+
+  useEffect(() => {
+    setOpen(false);
+  }, [location.pathname]);
+
+  useEffect(() => {
+    const standalone =
+      window.matchMedia?.("(display-mode: standalone)").matches ||
+      window.navigator.standalone === true;
+    setIsStandalone(standalone);
+
+    function onBeforeInstallPrompt(event) {
+      event.preventDefault();
+      setInstallPrompt(event);
+    }
+
+    function onAppInstalled() {
+      setInstallPrompt(null);
+      setIsStandalone(true);
+      setShowInstallTip(false);
+    }
+
+    window.addEventListener("beforeinstallprompt", onBeforeInstallPrompt);
+    window.addEventListener("appinstalled", onAppInstalled);
+    return () => {
+      window.removeEventListener("beforeinstallprompt", onBeforeInstallPrompt);
+      window.removeEventListener("appinstalled", onAppInstalled);
+    };
+  }, []);
+
+  async function handleInstallClick() {
+    if (installPrompt) {
+      installPrompt.prompt();
+      const choice = await installPrompt.userChoice;
+      if (choice.outcome === "accepted") {
+        setInstallPrompt(null);
+      }
+      return;
+    }
+    setShowInstallTip((prev) => !prev);
+  }
 
   return (
-    <div className="min-h-screen">
-      <header className="sticky top-0 z-50 border-b bg-white/95 backdrop-blur">
-        <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3 sm:px-6">
-          <Link to="/" className="flex items-center gap-3" onClick={() => setOpen(false)}>
-            <span className="grid h-11 w-11 place-items-center rounded-xl bg-village-700 text-xl text-white">खि</span>
-            <span>
-              <span className="block font-bold text-village-900">Apna Khijarpur</span>
-              <span className="block text-xs text-slate-500">अपना खिजरपुर</span>
-            </span>
-          </Link>
-          <button
-            type="button"
-            className="rounded-lg p-2 text-village-900 lg:hidden"
-            onClick={() => setOpen((value) => !value)}
-            aria-label={open ? "Close menu" : "Open menu"}
-          >
-            {open ? <X /> : <Menu />}
-          </button>
-          <nav className="hidden items-center gap-1 lg:flex" aria-label="Main navigation">
-            {navigation.map((item) => (
-              <NavLink
-                key={item.to}
-                to={item.to}
-                className={({ isActive }) =>
-                  `rounded-lg px-2 py-2 text-xs font-semibold transition ${
-                    isActive ? "bg-village-100 text-village-900" : "text-slate-600 hover:bg-village-50"
-                  }`
-                }
-              >
-                {item.label}
-              </NavLink>
-            ))}
-          </nav>
-        </div>
-        {open && (
-          <nav className="border-t bg-white px-4 py-3 lg:hidden" aria-label="Mobile navigation">
-            <div className="grid gap-1">
+    <div className="relative min-h-screen pb-24 lg:pb-0">
+      {isDark && <VillageBackground fixed />}
+
+      <div className="relative z-10 flex min-h-screen flex-col">
+        <header className="sticky top-0 z-50 border-b border-slate-200/80 bg-white/95 backdrop-blur-md dark:border-luxury-gold/20 dark:bg-[#11100d]/85">
+          <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-4 py-3 sm:px-6">
+            <Link to="/" className="flex items-center gap-3" onClick={() => setOpen(false)}>
+              <span className="grid h-10 w-10 place-items-center rounded-xl bg-village-700 text-lg font-bold text-white dark:border dark:border-luxury-gold/40 dark:bg-luxury-gold/15 dark:text-luxury-gold">
+                खि
+              </span>
+              <span>
+                <span className="block font-serif text-base font-bold tracking-[0.14em] text-village-900 dark:text-luxury-ivory sm:text-lg">
+                  K H I J A R P U R
+                </span>
+                <span className="block text-[11px] text-slate-500 dark:text-luxury-muted">
+                  {settings.portalTitle || "Apna Khijarpur • अपना खिजरपुर"}
+                </span>
+              </span>
+            </Link>
+
+            <nav className="hidden flex-wrap items-center gap-1 lg:flex" aria-label="Main navigation">
               {navigation.map((item) => (
                 <NavLink
                   key={item.to}
                   to={item.to}
-                  onClick={() => setOpen(false)}
                   className={({ isActive }) =>
-                    `rounded-lg px-3 py-3 font-semibold ${
-                      isActive ? "bg-village-100 text-village-900" : "text-slate-700"
+                    `rounded-lg px-2 py-2 text-xs font-semibold transition ${
+                      isActive
+                        ? "bg-village-100 text-village-900 dark:bg-luxury-gold/20 dark:text-luxury-gold"
+                        : "text-slate-600 hover:bg-village-50 dark:text-luxury-muted dark:hover:bg-white/5 dark:hover:text-luxury-ivory"
                     }`
                   }
                 >
                   {item.label}
                 </NavLink>
               ))}
+            </nav>
+
+            <div className="flex items-center gap-2">
+              {!isStandalone && (
+                <button
+                  type="button"
+                  onClick={handleInstallClick}
+                  className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-village-300 bg-village-50 px-3 text-xs font-semibold text-village-900 transition active:scale-95 hover:bg-village-100 dark:border-luxury-gold/35 dark:bg-luxury-gold/10 dark:text-luxury-gold dark:hover:bg-luxury-gold/20"
+                  title="Install mobile app"
+                >
+                  <Download size={15} />
+                  <span className="hidden sm:inline">Install App</span>
+                  <span className="sm:hidden">App</span>
+                </button>
+              )}
+
+              <button
+                type="button"
+                onClick={toggleTheme}
+                className="grid h-10 w-10 place-items-center rounded-xl border border-slate-200 text-village-900 transition active:scale-95 hover:bg-slate-100 dark:border-luxury-gold/30 dark:text-luxury-gold dark:hover:bg-white/5"
+                aria-label={isDark ? "Switch to light mode" : "Switch to dark village mode"}
+                title={isDark ? "Light mode" : "Dark village mode"}
+              >
+                {isDark ? <Sun size={18} /> : <Moon size={18} />}
+              </button>
+
+              <button
+                type="button"
+                className="grid h-10 w-10 place-items-center rounded-xl border border-slate-200 text-village-900 lg:hidden dark:border-luxury-gold/30 dark:text-luxury-ivory"
+                onClick={() => setOpen((value) => !value)}
+                aria-label={open ? "Close menu" : "Open menu"}
+              >
+                {open ? <X size={19} /> : <Menu size={19} />}
+              </button>
             </div>
-          </nav>
-        )}
-      </header>
+          </div>
 
-      <main>
-        <Outlet />
-      </main>
+          {settings.showAnnouncementBanner && settings.announcementBanner && (
+            <div className="border-t border-amber-300/60 bg-amber-50 px-4 py-2 text-xs font-medium text-amber-950 dark:border-luxury-gold/25 dark:bg-luxury-gold/15 dark:text-luxury-ivory">
+              <div className="mx-auto flex max-w-7xl items-center gap-2">
+                <Megaphone size={14} className="shrink-0 text-amber-700 dark:text-luxury-gold" />
+                <span>{settings.announcementBanner}</span>
+              </div>
+            </div>
+          )}
 
-      <footer className="mt-16 bg-village-900 text-white">
-        <div className="mx-auto grid max-w-7xl gap-6 px-4 py-10 sm:px-6 md:grid-cols-3">
-          <div>
-            <h2 className="text-xl font-bold">Apna Khijarpur</h2>
-            <p className="mt-2 text-sm text-village-100">Khijarpur, Jhalawar (झालावाड़), Rajasthan – PIN 326036</p>
+          {showInstallTip && !isStandalone && (
+            <div className="border-t border-slate-200 bg-village-50 px-4 py-3 text-xs text-village-900 dark:border-luxury-gold/20 dark:bg-luxury-surface dark:text-luxury-ivory">
+              <div className="mx-auto flex max-w-7xl items-center justify-between gap-3">
+                <p>
+                  To install <strong>Apna Khijarpur</strong> as a mobile app: tap your browser&apos;s{" "}
+                  <strong>Share / Menu</strong> button and choose <strong>Add to Home Screen</strong> or{" "}
+                  <strong>Install app</strong>.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setShowInstallTip(false)}
+                  className="shrink-0 rounded-lg px-2 py-1 font-semibold underline"
+                >
+                  Close
+                </button>
+              </div>
+            </div>
+          )}
+
+          {open && (
+            <nav
+              className="max-h-[75vh] overflow-y-auto border-t border-slate-200 bg-white px-4 py-3 lg:hidden dark:border-luxury-gold/20 dark:bg-[#14120e]"
+              aria-label="Mobile navigation"
+            >
+              <div className="grid gap-1">
+                {navigation.map((item) => (
+                  <NavLink
+                    key={item.to}
+                    to={item.to}
+                    onClick={() => setOpen(false)}
+                    className={({ isActive }) =>
+                      `flex items-center justify-between rounded-xl px-3.5 py-3 text-sm font-semibold transition ${
+                        isActive
+                          ? "bg-village-100 text-village-900 dark:bg-luxury-gold/20 dark:text-luxury-gold"
+                          : "text-slate-700 hover:bg-slate-50 dark:text-luxury-ivory dark:hover:bg-white/5"
+                      }`
+                    }
+                  >
+                    <span>{item.label}</span>
+                    {item.to === "/admin" && <ShieldCheck size={16} />}
+                  </NavLink>
+                ))}
+              </div>
+            </nav>
+          )}
+        </header>
+
+        <main className="flex-1">
+          <Outlet />
+        </main>
+
+        <footer className="mt-16 border-t border-village-700/20 bg-village-900 text-white dark:border-luxury-gold/20 dark:bg-[#0d0c09]/90 dark:backdrop-blur-md">
+          <div className="mx-auto grid max-w-7xl gap-6 px-4 py-10 sm:px-6 md:grid-cols-3">
+            <div>
+              <h2 className="font-serif text-xl font-bold dark:text-luxury-ivory">Apna Khijarpur</h2>
+              <p className="mt-2 text-sm text-village-100 dark:text-luxury-muted">
+                Khijarpur, Jhalawar (झालावाड़), Rajasthan – PIN 326036
+              </p>
+            </div>
+            <div>
+              <h2 className="font-semibold dark:text-luxury-gold">Farmer safety</h2>
+              <p className="mt-2 text-sm text-village-100 dark:text-luxury-muted">
+                Photograph diagnosis is not always accurate. Consult a qualified agriculture officer or KVK expert before chemical use.
+              </p>
+            </div>
+            <div className="space-y-2">
+              <h2 className="font-semibold dark:text-luxury-gold">Dashboards</h2>
+              <div className="flex flex-col gap-1.5 text-sm">
+                <Link to="/school-dashboard" className="text-village-100 underline dark:text-luxury-ivory">
+                  School dashboard
+                </Link>
+                <Link to="/admin" className="text-village-100 underline dark:text-luxury-ivory">
+                  Admin dashboard (Control All Options)
+                </Link>
+              </div>
+            </div>
           </div>
-          <div>
-            <h2 className="font-semibold">Farmer safety</h2>
-            <p className="mt-2 text-sm text-village-100">
-              Photograph diagnosis is not always accurate. Consult a qualified agriculture officer or KVK expert before chemical use.
-            </p>
-          </div>
-          <div>
-            <h2 className="font-semibold">Admin</h2>
-            <Link to="/admin" className="mt-2 inline-block text-sm text-village-100 underline">
-              Admin dashboard
-            </Link>
-          </div>
+        </footer>
+      </div>
+
+      {/* Native-feel Mobile App Bottom Tab Bar */}
+      <nav
+        aria-label="Mobile bottom tab bar"
+        className="fixed inset-x-0 bottom-0 z-50 border-t border-slate-200/90 bg-white/95 backdrop-blur-lg lg:hidden dark:border-luxury-gold/25 dark:bg-[#11100d]/92"
+        style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }}
+      >
+        <div className="mx-auto grid max-w-lg grid-cols-5 items-center px-1 py-1.5">
+          {mobileTabs.map((tab) => {
+            const Icon = tab.icon;
+            return (
+              <NavLink
+                key={tab.to}
+                to={tab.to}
+                end={tab.to === "/"}
+                className={({ isActive }) =>
+                  `flex flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 text-[11px] font-semibold transition active:scale-95 ${
+                    isActive
+                      ? "text-village-700 dark:text-luxury-gold"
+                      : "text-slate-500 dark:text-luxury-muted"
+                  }`
+                }
+              >
+                {({ isActive }) => (
+                  <>
+                    <span
+                      className={`rounded-full px-3 py-1 transition ${
+                        isActive
+                          ? "bg-village-100 dark:bg-luxury-gold/15"
+                          : "bg-transparent"
+                      }`}
+                    >
+                      <Icon size={18} />
+                    </span>
+                    <span>{tab.label}</span>
+                  </>
+                )}
+              </NavLink>
+            );
+          })}
+
+          <button
+            type="button"
+            onClick={() => setOpen((value) => !value)}
+            className={`flex flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 text-[11px] font-semibold transition active:scale-95 ${
+              open
+                ? "text-village-700 dark:text-luxury-gold"
+                : "text-slate-500 dark:text-luxury-muted"
+            }`}
+          >
+            <span
+              className={`rounded-full px-3 py-1 transition ${
+                open ? "bg-village-100 dark:bg-luxury-gold/15" : "bg-transparent"
+              }`}
+            >
+              <LayoutGrid size={18} />
+            </span>
+            <span>More</span>
+          </button>
         </div>
-      </footer>
+      </nav>
     </div>
   );
 }

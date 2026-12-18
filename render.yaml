@@ -16,7 +16,11 @@ services:
         generateValue: true
       - key: ADMIN_PASSWORD
         sync: false
+      - key: SCHOOL_PASSWORD
+        sync: false
       - key: CLIENT_URL
         sync: false
+      - key: ALLOW_VERCEL_PREVIEWS
+        value: "true"
       - key: UPLOAD_DIR
         value: /tmp/apna-khijarpur/uploads

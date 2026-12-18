@@ -9,14 +9,17 @@ import {
   Phone,
   UserRound,
 } from "lucide-react";
+import { Link } from "react-router-dom";
 import { apiFetch, assetUrl } from "../api";
 import { EmptyState, ErrorState, LoadingState, PageHero } from "../components/Common";
+import { useSiteSettings } from "../context/SiteSettingsContext";
 
 function cleanPhone(value) {
   return String(value || "").replace(/[^\d+]/g, "");
 }
 
 export default function VillageSchool() {
+  const { settings } = useSiteSettings();
   const [school, setSchool] = useState(null);
   const [teachers, setTeachers] = useState([]);
   const [notices, setNotices] = useState([]);
@@ -48,7 +51,15 @@ export default function VillageSchool() {
         eyebrow="Education"
         title="Village School – हमारा विद्यालय"
         subtitle="The village has one school providing education from Class 1 to Class 8."
-      />
+      >
+        {settings.enableSchoolDashboard !== false && (
+          <div className="mt-6">
+            <Link to="/school-dashboard" className="btn-primary">
+              <GraduationCap size={18} /> School Dashboard (Add / Edit)
+            </Link>
+          </div>
+        )}
+      </PageHero>
       <section className="page-shell">
         {loading && <LoadingState text="Loading school information..." />}
         {error && <ErrorState error={error} />}

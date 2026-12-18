@@ -9,6 +9,7 @@ const mongoose = require("mongoose");
 const authRoutes = require("./routes/auth");
 const publicRoutes = require("./routes/public");
 const adminRoutes = require("./routes/admin");
+const schoolDashboardRoutes = require("./routes/schoolDashboard");
 const { uploadDirectory } = require("./middleware/upload");
 
 const app = express();
@@ -26,6 +27,12 @@ app.use(
       if (!origin || allowedOrigins.includes(origin)) {
         return callback(null, true);
       }
+      if (
+        process.env.ALLOW_VERCEL_PREVIEWS === "true" &&
+        /^https:\/\/[a-z0-9-]+\.vercel\.app$/i.test(origin)
+      ) {
+        return callback(null, true);
+      }
       return callback(new Error("This frontend origin is not allowed."));
     },
     credentials: true,
@@ -40,6 +47,7 @@ app.get("/api/health", (_req, res) => {
 });
 app.use("/api/auth", authRoutes);
 app.use("/api", publicRoutes);
+app.use("/api/school-dashboard", schoolDashboardRoutes);
 app.use("/api/admin", adminRoutes);
 
 app.use((req, res) => {

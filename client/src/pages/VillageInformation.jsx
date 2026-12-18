@@ -1,10 +1,13 @@
 import { ExternalLink, MapPin, Waves } from "lucide-react";
 import { PageHero, EmptyState } from "../components/Common";
-
-const mapUrl =
-  "https://www.google.com/maps/search/?api=1&query=Khijarpur%2C%20Jhalawar%2C%20Rajasthan%20326036";
+import { useSiteSettings } from "../context/SiteSettingsContext";
 
 export default function VillageInformation({ type }) {
+  const { settings } = useSiteSettings();
+  const mapUrl =
+    settings.mapUrl ||
+    "https://www.google.com/maps/search/?api=1&query=Khijarpur%2C%20Jhalawar%2C%20Rajasthan%20326036";
+
   if (type === "river") {
     return (
       <>
@@ -18,7 +21,8 @@ export default function VillageInformation({ type }) {
             <Waves className="text-village-700" />
             <h2 className="mt-4 text-xl font-bold text-village-900">Chavali River (चवाली नदी)</h2>
             <p className="mt-3 text-slate-600">
-              Detailed river information, photographs, and local guidance should be verified before publishing. This portal intentionally does not invent them.
+              {settings.chavaliRiverText ||
+                "Detailed river information, photographs, and local guidance should be verified before publishing. This portal intentionally does not invent them."}
             </p>
           </div>
         </section>
@@ -35,10 +39,17 @@ export default function VillageInformation({ type }) {
           subtitle="Temple information should be verified by the village community."
         />
         <section className="page-shell">
-          <EmptyState
-            title="Temple details are not available yet"
-            text="Temple name, address, timings, photographs, and contact details have not been supplied."
-          />
+          {settings.templeInfoText ? (
+            <div className="card">
+              <h2 className="text-xl font-bold text-village-900">Temple Information</h2>
+              <p className="mt-3 whitespace-pre-line text-slate-600">{settings.templeInfoText}</p>
+            </div>
+          ) : (
+            <EmptyState
+              title="Temple details are not available yet"
+              text="Temple name, address, timings, photographs, and contact details have not been supplied."
+            />
+          )}
         </section>
       </>
     );
@@ -51,7 +62,13 @@ export default function VillageInformation({ type }) {
         title="Khijarpur – खिजरपुर"
         subtitle="Village information for residents and visitors."
       />
-      <section className="page-shell">
+      <section className="page-shell space-y-5">
+        {settings.aboutVillageText && (
+          <div className="card">
+            <h2 className="text-xl font-bold text-village-900">About Khijarpur</h2>
+            <p className="mt-3 whitespace-pre-line text-slate-600">{settings.aboutVillageText}</p>
+          </div>
+        )}
         <div className="grid gap-5 md:grid-cols-2">
           <div className="card">
             <h2 className="text-xl font-bold text-village-900">Village details</h2>

@@ -5,40 +5,126 @@
 @layer base {
   html {
     scroll-behavior: smooth;
+    -webkit-tap-highlight-color: transparent;
   }
+
   body {
-    @apply bg-village-50 text-slate-800 antialiased;
+    @apply bg-village-50 text-slate-800 antialiased transition-colors duration-300;
+    overscroll-behavior-y: contain;
   }
+
+  html.dark body {
+    background-color: #0e0d0a;
+    color: #f4efe6;
+  }
+
   * {
     @apply border-slate-200;
+  }
+
+  html.dark * {
+    border-color: rgba(212, 175, 106, 0.16);
   }
 }
 
 @layer components {
   .page-shell {
-    @apply mx-auto max-w-7xl px-4 py-10 sm:px-6 lg:px-8;
+    @apply mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 lg:py-10;
   }
+
   .card {
-    @apply rounded-2xl border bg-white p-5 shadow-soft;
+    @apply rounded-2xl border bg-white p-5 shadow-soft transition-colors;
   }
+
+  html.dark .card {
+    background: rgba(22, 19, 14, 0.82);
+    border-color: rgba(212, 175, 106, 0.2);
+    box-shadow: 0 18px 45px rgba(0, 0, 0, 0.45);
+    backdrop-filter: blur(12px);
+    color: #f4efe6;
+  }
+
   .btn-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-village-700 px-5 py-3 font-semibold text-white transition hover:bg-village-900 focus:outline-none focus:ring-2 focus:ring-village-500 focus:ring-offset-2;
+    @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-village-700 px-5 py-3 font-semibold text-white transition active:scale-[0.98] hover:bg-village-900 focus:outline-none focus:ring-2 focus:ring-village-500 focus:ring-offset-2;
+    touch-action: manipulation;
   }
+
+  html.dark .btn-primary {
+    background: linear-gradient(135deg, #c9a15a 0%, #9c7737 100%);
+    color: #110f0c;
+  }
+
+  html.dark .btn-primary:hover {
+    background: linear-gradient(135deg, #dbba7b 0%, #b58c44 100%);
+  }
+
   .btn-secondary {
-    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-village-700 px-5 py-3 font-semibold text-village-700 transition hover:bg-village-100;
+    @apply inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-village-700 px-5 py-3 font-semibold text-village-700 transition active:scale-[0.98] hover:bg-village-100;
+    touch-action: manipulation;
   }
+
+  html.dark .btn-secondary {
+    border-color: rgba(212, 175, 106, 0.45);
+    color: #e6cba0;
+    background: rgba(212, 175, 106, 0.08);
+  }
+
+  html.dark .btn-secondary:hover {
+    background: rgba(212, 175, 106, 0.18);
+  }
+
   .field {
     @apply w-full rounded-xl border border-slate-300 bg-white px-4 py-3 outline-none transition focus:border-village-500 focus:ring-2 focus:ring-village-100;
   }
+
+  html.dark .field {
+    background: rgba(17, 15, 11, 0.9);
+    border-color: rgba(212, 175, 106, 0.28);
+    color: #f4efe6;
+  }
+
+  html.dark .field:focus {
+    border-color: #d4af6a;
+    box-shadow: 0 0 0 2px rgba(212, 175, 106, 0.22);
+  }
+
   .label {
     @apply mb-1 block text-sm font-semibold text-slate-700;
   }
+
+  html.dark .label {
+    color: #e0d3bc;
+  }
+
   .section-title {
     @apply text-2xl font-bold text-village-900 sm:text-3xl;
   }
+
+  html.dark .section-title {
+    color: #f4efe6;
+  }
+}
+
+/* Dark theme readability adjustments for existing utility classes */
+html.dark .text-village-900 {
+  color: #f4efe6;
+}
+html.dark .text-village-700 {
+  color: #d4af6a;
+}
+html.dark .text-slate-600,
+html.dark .text-slate-700 {
+  color: #bfb4a2;
+}
+html.dark .text-slate-500 {
+  color: #9b907f;
+}
+html.dark .bg-village-100 {
+  background-color: rgba(212, 175, 106, 0.15);
 }
 
 @layer utilities {
+  /* Legacy 3D Photo Sphere (used when Hero shows photo sphere in light mode) */
   .hero-3d-stage {
     position: absolute;
     z-index: 1;
@@ -100,6 +186,84 @@
     filter: blur(18px);
   }
 
+  /* Luxury 3D Golden Orbital Sphere from screenshot */
+  .orbital-sphere-wrap {
+    position: relative;
+    width: 300px;
+    height: 300px;
+    perspective: 900px;
+    transform-style: preserve-3d;
+  }
+
+  .orbital-core-glow {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 210px;
+    height: 210px;
+    transform: translate(-50%, -50%);
+    border-radius: 9999px;
+    background: radial-gradient(circle, rgba(212, 175, 106, 0.34) 0%, rgba(212, 175, 106, 0.08) 52%, transparent 74%);
+    filter: blur(14px);
+  }
+
+  .orbital-sphere-body {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 96px;
+    height: 96px;
+    transform: translate(-50%, -50%);
+    border-radius: 9999px;
+    background: radial-gradient(circle at 36% 32%, #f4dfb4 0%, #c6a05b 48%, #6d5326 88%, #3c2c13 100%);
+    box-shadow:
+      0 0 42px rgba(212, 175, 106, 0.35),
+      inset -10px -14px 22px rgba(20, 14, 7, 0.55);
+  }
+
+  .orbital-axis {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 2px;
+    height: 270px;
+    transform: translate(-50%, -50%) rotate(28deg);
+    background: linear-gradient(to bottom, transparent, rgba(212, 175, 106, 0.55), transparent);
+  }
+
+  .orbital-ring {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    border-radius: 9999px;
+    border: 1.5px solid rgba(212, 175, 106, 0.45);
+    box-shadow: 0 0 18px rgba(212, 175, 106, 0.12);
+    transform-style: preserve-3d;
+  }
+
+  .orbital-ring-1 {
+    width: 268px;
+    height: 112px;
+    transform: translate(-50%, -50%) rotate(-18deg);
+    animation: orbit-tilt-1 18s linear infinite;
+  }
+
+  .orbital-ring-2 {
+    width: 230px;
+    height: 132px;
+    transform: translate(-50%, -50%) rotate(32deg);
+    border-color: rgba(212, 175, 106, 0.35);
+    animation: orbit-tilt-2 24s linear infinite reverse;
+  }
+
+  .orbital-ring-3 {
+    width: 196px;
+    height: 196px;
+    transform: translate(-50%, -50%) rotateX(68deg) rotateZ(12deg);
+    border-color: rgba(244, 223, 180, 0.28);
+    animation: orbit-tilt-3 28s linear infinite;
+  }
+
   .tilt-card {
     --tilt-x: 0deg;
     --tilt-y: 0deg;
@@ -139,6 +303,11 @@
     box-shadow: 0 22px 55px rgba(35, 48, 28, 0.16);
   }
 
+  html.dark .tilt-card-surface:hover {
+    border-color: rgba(212, 175, 106, 0.55);
+    box-shadow: 0 22px 55px rgba(0, 0, 0, 0.55);
+  }
+
   .tilt-card-surface:hover::after {
     opacity: 0.45;
   }
@@ -148,6 +317,34 @@
     z-index: 1;
   }
 
+  /* Village SVG scene animations */
+  .village-star {
+    animation: star-twinkle 4.5s ease-in-out infinite;
+  }
+
+  .village-smoke {
+    animation: smoke-rise 7s ease-in-out infinite;
+  }
+
+  .village-smoke-delayed {
+    animation-delay: 3.1s;
+  }
+
+  .wheat-stalk {
+    transform-box: fill-box;
+    transform-origin: bottom center;
+    animation: wheat-sway 4.4s ease-in-out infinite;
+  }
+
+  .temple-flag {
+    transform-box: fill-box;
+    transform-origin: left center;
+    animation: flag-flutter 2.8s ease-in-out infinite;
+  }
+
+  .village-birds {
+    animation: birds-glide 16s ease-in-out infinite alternate;
+  }
 }
 
 @keyframes sphere-spin {
@@ -160,6 +357,84 @@
   }
   100% {
     transform: translate(-50%, -50%) rotateX(-12deg) rotateY(360deg);
+  }
+}
+
+@keyframes orbit-tilt-1 {
+  0% {
+    transform: translate(-50%, -50%) rotate(-18deg) rotateY(0deg);
+  }
+  100% {
+    transform: translate(-50%, -50%) rotate(-18deg) rotateY(360deg);
+  }
+}
+
+@keyframes orbit-tilt-2 {
+  0% {
+    transform: translate(-50%, -50%) rotate(32deg) rotateX(24deg) rotateZ(0deg);
+  }
+  100% {
+    transform: translate(-50%, -50%) rotate(32deg) rotateX(24deg) rotateZ(360deg);
+  }
+}
+
+@keyframes orbit-tilt-3 {
+  0% {
+    transform: translate(-50%, -50%) rotateX(68deg) rotateZ(12deg);
+  }
+  100% {
+    transform: translate(-50%, -50%) rotateX(68deg) rotateZ(372deg);
+  }
+}
+
+@keyframes star-twinkle {
+  0%, 100% {
+    opacity: 0.4;
+  }
+  50% {
+    opacity: 1;
+  }
+}
+
+@keyframes smoke-rise {
+  0% {
+    opacity: 0.1;
+    transform: translateY(4px) scale(0.95);
+  }
+  50% {
+    opacity: 0.34;
+    transform: translateY(-10px) scale(1.04);
+  }
+  100% {
+    opacity: 0.08;
+    transform: translateY(-22px) scale(1.12);
+  }
+}
+
+@keyframes wheat-sway {
+  0%, 100% {
+    transform: rotate(-3deg);
+  }
+  50% {
+    transform: rotate(4deg);
+  }
+}
+
+@keyframes flag-flutter {
+  0%, 100% {
+    transform: skewY(0deg) scaleX(1);
+  }
+  50% {
+    transform: skewY(-5deg) scaleX(0.92);
+  }
+}
+
+@keyframes birds-glide {
+  0% {
+    transform: translate(0px, 0px);
+  }
+  100% {
+    transform: translate(48px, -14px);
   }
 }
 
@@ -181,6 +456,11 @@
       rotateX(var(--sphere-latitude))
       translateZ(80px);
   }
+
+  .orbital-sphere-wrap {
+    width: 240px;
+    height: 240px;
+  }
 }
 
 @media (hover: none), (pointer: coarse) {
@@ -190,7 +470,15 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero-sphere {
+  .hero-sphere,
+  .orbital-ring-1,
+  .orbital-ring-2,
+  .orbital-ring-3,
+  .village-star,
+  .village-smoke,
+  .wheat-stalk,
+  .temple-flag,
+  .village-birds {
     animation: none;
   }
 

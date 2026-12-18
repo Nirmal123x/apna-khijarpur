@@ -43,3 +43,33 @@ test("requireRole accepts a valid matching role", () => {
   assert.equal(nextCalled, true);
   assert.equal(request.user.role, "admin");
 });
+
+test("requireRole supports multiple allowed roles for school dashboard", () => {
+  process.env.JWT_SECRET = "test-secret";
+  const schoolToken = jwt.sign({ role: "school" }, process.env.JWT_SECRET);
+  const request = { headers: { authorization: `Bearer ${schoolToken}` } };
+  const response = responseRecorder();
+  let nextCalled = false;
+
+  requireRole("school", "admin")(request, response, () => {
+    nextCalled = true;
+  });
+
+  assert.equal(nextCalled, true);
+  assert.equal(request.user.role, "school");
+});
+
+test("requireRole rejects farmer role on school/admin routes", () => {
+  process.env.JWT_SECRET = "test-secret";
+  const farmerToken = jwt.sign({ role: "farmer" }, process.env.JWT_SECRET);
+  const request = { headers: { authorization: `Bearer ${farmerToken}` } };
+  const response = responseRecorder();
+  let nextCalled = false;
+
+  requireRole("school", "admin")(request, response, () => {
+    nextCalled = true;
+  });
+
+  assert.equal(nextCalled, false);
+  assert.equal(response.statusCode, 403);
+});

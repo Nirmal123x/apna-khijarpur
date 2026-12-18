@@ -1,9 +1,22 @@
 import { useEffect, useState } from "react";
-import { ChevronRight, LogOut, Pencil, Plus, Trash2, Upload } from "lucide-react";
+import { ArrowLeft, ChevronRight, LogOut, Sliders, Trash2 } from "lucide-react";
+import { Link } from "react-router-dom";
 import { apiFetch, assetUrl } from "../api";
 import { EmptyState, ErrorState, LoadingState } from "../components/Common";
+import {
+  CrudSection,
+  FormFields,
+  SchoolSection,
+  makeInitial,
+  noticeFields,
+  payloadFromForm,
+  teacherFields,
+} from "../components/ManagementForms";
+import { useSiteSettings } from "../context/SiteSettingsContext";
 
 const tabs = [
+  "Portal Controls",
+  "Village Photos",
   "School",
   "Teachers",
   "School Notices",
@@ -14,322 +27,21 @@ const tabs = [
   "Nearby Shops",
   "Village Shops",
   "Announcements",
+  "Farmers",
 ];
 
-function makeInitial(fields, item = {}) {
-  const initial = {};
-  fields.forEach((field) => {
-    const value = item[field.name] ?? field.defaultValue ?? "";
-    if (field.type === "array" || field.type === "numberArray") {
-      initial[field.name] = Array.isArray(value) ? value.join(", ") : value;
-    } else if (field.type === "date" && value) {
-      initial[field.name] = new Date(value).toISOString().slice(0, 10);
-    } else {
-      initial[field.name] = value;
-    }
-  });
-  return initial;
-}
-
-function payloadFromForm(form, fields) {
-  const payload = {};
-  fields.forEach((field) => {
-    const value = form[field.name];
-    if (field.type === "array") {
-      payload[field.name] = String(value || "").split(",").map((item) => item.trim()).filter(Boolean);
-    } else if (field.type === "numberArray") {
-      payload[field.name] = String(value || "").split(",").map((item) => Number(item.trim())).filter(Number.isFinite);
-    } else if (field.type === "checkbox") {
-      payload[field.name] = Boolean(value);
-    } else {
-      payload[field.name] = value ?? "";
-    }
-  });
-  return payload;
-}
-
-function FormFields({ fields, form, setForm, token, onUpload }) {
-  const [uploading, setUploading] = useState("");
-
-  async function uploadPhoto(event, fieldName) {
-    const file = event.target.files?.[0];
-    if (!file) return;
-    setUploading(fieldName);
-    const body = new FormData();
-    body.set("photo", file);
-    try {
-      const data = await apiFetch("/admin/upload", { method: "POST", body }, token);
-      setForm((current) => ({ ...current, [fieldName]: data.url }));
-    } finally {
-      setUploading("");
-    }
-  }
-
-  return (
-    <div className="grid gap-4 md:grid-cols-2">
-      {fields.map((field) => (
-        <div key={field.name} className={field.type === "textarea" ? "md:col-span-2" : ""}>
-          <label className="label" htmlFor={field.name}>{field.label}</label>
-          {field.type === "textarea" ? (
-            <textarea
-              id={field.name}
-              className="field min-h-28"
-              required={field.required}
-              value={form[field.name] ?? ""}
-              onChange={(event) => setForm((current) => ({ ...current, [field.name]: event.target.value }))}
-            />
-          ) : field.type === "select" ? (
-            <select
-              id={field.name}
-              className="field"
-              required={field.required}
-              value={form[field.name] ?? ""}
-              onChange={(event) => setForm((current) => ({ ...current, [field.name]: event.target.value }))}
-            >
-              <option value="">Choose</option>
-              {field.options.map((option) => (
-                <option key={option.value ?? option} value={option.value ?? option}>{option.label ?? option}</option>
-              ))}
-            </select>
-          ) : field.type === "checkbox" ? (
-            <label className="flex items-center gap-2 rounded-xl border p-3">
-              <input
-                type="checkbox"
-                checked={Boolean(form[field.name])}
-                onChange={(event) => setForm((current) => ({ ...current, [field.name]: event.target.checked }))}
-              />
-              {field.help || field.label}
-            </label>
-          ) : field.type === "photo" ? (
-            <div className="space-y-2">
-              <input
-                id={field.name}
-                className="field"
-                value={form[field.name] ?? ""}
-                onChange={(event) => setForm((current) => ({ ...current, [field.name]: event.target.value }))}
-                placeholder="Image URL or upload a photograph"
-              />
-              <label className="btn-secondary cursor-pointer">
-                <Upload size={17} /> {uploading === field.name ? "Uploading..." : "Upload photograph"}
-                <input type="file" accept="image/jpeg,image/png,image/webp" className="hidden" onChange={(event) => uploadPhoto(event, field.name)} />
-              </label>
-              {form[field.name] && <img src={assetUrl(form[field.name])} alt="Preview" className="h-40 w-full rounded-xl object-cover" />}
-            </div>
-          ) : (
-            <input
-              id={field.name}
-              type={
-                field.type === "date" ||
-                field.type === "time" ||
-                field.type === "number"
-                  ? field.type
-                  : "text"
-              }
-              className="field"
-              required={field.required}
-              value={form[field.name] ?? ""}
-              onChange={(event) => setForm((current) => ({ ...current, [field.name]: event.target.value }))}
-              placeholder={field.help}
-            />
-          )}
-          {field.type === "array" && <p className="mt-1 text-xs text-slate-500">Separate values with commas.</p>}
-          {field.type === "numberArray" && <p className="mt-1 text-xs text-slate-500">Enter numbers separated by commas.</p>}
-        </div>
-      ))}
-    </div>
-  );
-}
-
-function CrudSection({ token, endpoint, title, fields, itemName, itemSubtitle }) {
-  const [items, setItems] = useState([]);
-  const [form, setForm] = useState(() => makeInitial(fields));
-  const [editingId, setEditingId] = useState("");
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-  const [status, setStatus] = useState("");
-
-  async function load() {
-    setLoading(true);
-    setError("");
-    try {
-      const data = await apiFetch(`/admin/${endpoint}`, {}, token);
-      setItems(data.items || []);
-    } catch (requestError) {
-      setError(requestError.message);
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  useEffect(() => {
-    load();
-  }, [endpoint, token]);
-
-  async function submit(event) {
-    event.preventDefault();
-    setError("");
-    setStatus("");
-    try {
-      const payload = payloadFromForm(form, fields);
-      await apiFetch(
-        `/admin/${endpoint}${editingId ? `/${editingId}` : ""}`,
-        { method: editingId ? "PUT" : "POST", body: JSON.stringify(payload) },
-        token
-      );
-      setStatus(editingId ? "Record updated." : "Record added.");
-      setEditingId("");
-      setForm(makeInitial(fields));
-      await load();
-    } catch (requestError) {
-      setError(requestError.message);
-    }
-  }
-
-  async function remove(id) {
-    if (!window.confirm("Delete this record?")) return;
-    try {
-      await apiFetch(`/admin/${endpoint}/${id}`, { method: "DELETE" }, token);
-      setStatus("Record deleted.");
-      await load();
-    } catch (requestError) {
-      setError(requestError.message);
-    }
-  }
-
-  function edit(item) {
-    setEditingId(item._id);
-    setForm(makeInitial(fields, item));
-    setStatus("");
-    window.scrollTo({ top: 0, behavior: "smooth" });
-  }
-
-  return (
-    <div>
-      <div className="mb-6 flex items-center justify-between">
-        <h2 className="text-2xl font-bold text-village-900">{title}</h2>
-        {editingId && (
-          <button type="button" onClick={() => { setEditingId(""); setForm(makeInitial(fields)); }} className="btn-secondary">
-            Cancel edit
-          </button>
-        )}
-      </div>
-      {error && <div className="mb-5"><ErrorState error={error} /></div>}
-      {status && <p className="mb-5 rounded-xl bg-green-50 p-4 text-green-800">{status}</p>}
-      <form onSubmit={submit} className="card">
-        <h3 className="mb-5 text-lg font-bold text-village-900">{editingId ? "Edit record" : "Add record"}</h3>
-        <FormFields fields={fields} form={form} setForm={setForm} token={token} />
-        <button type="submit" className="btn-primary mt-5"><Plus size={18} /> {editingId ? "Save changes" : "Add record"}</button>
-      </form>
-
-      <div className="mt-8">
-        {loading ? <LoadingState text="Loading records..." /> : items.length ? (
-          <div className="grid gap-4 lg:grid-cols-2">
-            {items.map((item) => (
-              <article key={item._id} className="card">
-                <h3 className="text-lg font-bold text-village-900">{itemName(item)}</h3>
-                {itemSubtitle && <p className="mt-2 text-sm text-slate-600">{itemSubtitle(item)}</p>}
-                <div className="mt-5 flex gap-3">
-                  <button type="button" onClick={() => edit(item)} className="btn-secondary"><Pencil size={16} /> Edit</button>
-                  <button type="button" onClick={() => remove(item._id)} className="btn-secondary text-red-700"><Trash2 size={16} /> Delete</button>
-                </div>
-              </article>
-            ))}
-          </div>
-        ) : <EmptyState title={`No ${title.toLowerCase()} yet`} text="Use the form above to add the first record." />}
-      </div>
-    </div>
-  );
-}
-
-const schoolFields = [
-  { name: "name", label: "School name", required: true },
-  { name: "photoUrl", label: "School photograph", type: "photo" },
-  { name: "address", label: "School address", type: "textarea" },
-  { name: "mapUrl", label: "Google Maps URL" },
-  { name: "phone", label: "School phone" },
-  { name: "whatsapp", label: "WhatsApp number" },
-  { name: "principalName", label: "Principal name" },
-  { name: "principalPhone", label: "Principal phone" },
-  { name: "schoolType", label: "School type", type: "select", options: ["Government", "Private", "Other"] },
-  { name: "classesAvailable", label: "Classes available", type: "numberArray", defaultValue: "1, 2, 3, 4, 5, 6, 7, 8" },
-  { name: "openingTime", label: "Opening time" },
-  { name: "closingTime", label: "Closing time" },
-  { name: "admissionInfo", label: "Admission information", type: "textarea" },
-  { name: "subjects", label: "Subjects", type: "array" },
-  { name: "facilities", label: "Facilities", type: "array" },
-  { name: "about", label: "About the school", type: "textarea" },
-];
-
-function SchoolSection({ token }) {
-  const [form, setForm] = useState(() => makeInitial(schoolFields));
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
-  const [status, setStatus] = useState("");
-
-  useEffect(() => {
-    apiFetch("/admin/school", {}, token)
-      .then((data) => setForm(makeInitial(schoolFields, data.school || {})))
-      .catch((requestError) => setError(requestError.message))
-      .finally(() => setLoading(false));
-  }, [token]);
-
-  async function save(event) {
-    event.preventDefault();
-    setError("");
-    setStatus("");
-    try {
-      await apiFetch("/admin/school", { method: "PUT", body: JSON.stringify(payloadFromForm(form, schoolFields)) }, token);
-      setStatus("School information saved.");
-    } catch (requestError) {
-      setError(requestError.message);
-    }
-  }
-
-  async function clear() {
-    if (!window.confirm("Clear all school information?")) return;
-    try {
-      await apiFetch("/admin/school", { method: "DELETE" }, token);
-      setForm(makeInitial(schoolFields));
-      setStatus("School information cleared.");
-    } catch (requestError) {
-      setError(requestError.message);
-    }
-  }
-
-  if (loading) return <LoadingState text="Loading school information..." />;
-  return (
-    <div>
-      <h2 className="text-2xl font-bold text-village-900">Manage School Information</h2>
-      {error && <div className="mt-5"><ErrorState error={error} /></div>}
-      {status && <p className="mt-5 rounded-xl bg-green-50 p-4 text-green-800">{status}</p>}
-      <form className="card mt-6" onSubmit={save}>
-        <FormFields fields={schoolFields} form={form} setForm={setForm} token={token} />
-        <div className="mt-5 flex flex-wrap gap-3">
-          <button type="submit" className="btn-primary">Save school information</button>
-          <button type="button" onClick={clear} className="btn-secondary text-red-700"><Trash2 size={17} /> Clear information</button>
-        </div>
-      </form>
-    </div>
-  );
-}
-
-const teacherFields = [
-  { name: "name", label: "Teacher name", required: true },
-  { name: "photoUrl", label: "Teacher photograph", type: "photo" },
-  { name: "subject", label: "Subject taught", required: true },
-  { name: "classesTaught", label: "Classes taught", type: "array" },
-  { name: "contactNumber", label: "Contact number" },
-  { name: "permissionToDisplayPhone", label: "Permission to display phone", type: "checkbox" },
-  { name: "experience", label: "Teaching experience" },
-  { name: "availability", label: "Availability/contact information" },
-];
-
-const noticeFields = [
-  { name: "title", label: "Notice title", required: true },
-  { name: "category", label: "Category", type: "select", options: ["General", "Holiday", "Exam", "Admission", "Other"] },
-  { name: "message", label: "Notice message", type: "textarea", required: true },
-  { name: "date", label: "Notice date", type: "date" },
-  { name: "publish", label: "Publish notice", type: "checkbox", defaultValue: true },
+const villagePhotoFields = [
+  { name: "title", label: "Photo title", required: true },
+  {
+    name: "category",
+    label: "Category",
+    type: "select",
+    options: ["Village Life", "Farming & Crops", "Temple", "Chavali River", "School", "Festival", "Other"],
+  },
+  { name: "uploadedBy", label: "Uploaded by (Name)" },
+  { name: "photoUrl", label: "Photograph", type: "photo", required: true },
+  { name: "caption", label: "Caption / Description", type: "textarea" },
+  { name: "approved", label: "Approved (visible to all villagers)", type: "checkbox", defaultValue: true },
 ];
 
 const cropFields = [
@@ -398,6 +110,168 @@ const announcementFields = [
   { name: "publish", label: "Publish announcement", type: "checkbox", defaultValue: true },
 ];
 
+const portalControlFields = [
+  { name: "portalTitle", label: "Portal Title", required: true },
+  { name: "defaultTheme", label: "Default Theme", type: "select", options: ["dark", "light"] },
+  { name: "portalTagline", label: "Portal Tagline", type: "textarea" },
+  { name: "showAnnouncementBanner", label: "Show Top Announcement Banner", type: "checkbox", defaultValue: false },
+  { name: "announcementBanner", label: "Top Announcement Banner Text" },
+  { name: "allowVillagerPhotoUploads", label: "Allow All Villagers to Upload Photos", type: "checkbox", defaultValue: true },
+  { name: "autoApproveVillagePhotos", label: "Auto-Approve Villager Photos Immediately", type: "checkbox", defaultValue: true },
+  { name: "enableSchoolDashboard", label: "Enable School Dashboard Access", type: "checkbox", defaultValue: true },
+  { name: "enableFarmerQuestions", label: "Enable Farmer Crop Questions", type: "checkbox", defaultValue: true },
+  { name: "enableFarmerRegistration", label: "Enable New Farmer Registrations", type: "checkbox", defaultValue: true },
+  { name: "showFarmerServices", label: "Show 6 Official Farmer Portals (PM-KISAN, Weather, etc.)", type: "checkbox", defaultValue: true },
+  { name: "showVillagePhotos", label: "Show Village Photos Gallery", type: "checkbox", defaultValue: true },
+  { name: "showVillageShops", label: "Show All Shops Section", type: "checkbox", defaultValue: true },
+  { name: "showCommunityPage", label: "Show Village Community Section", type: "checkbox", defaultValue: true },
+  { name: "contactPhone", label: "Village / Helpline Phone" },
+  { name: "mapUrl", label: "Village Google Maps URL" },
+  { name: "aboutVillageText", label: "About Village Page Custom Info", type: "textarea" },
+  { name: "chavaliRiverText", label: "Chavali River Page Custom Info", type: "textarea" },
+  { name: "templeInfoText", label: "Temple Page Custom Info", type: "textarea" },
+  { name: "communityInfoText", label: "Village Community Custom Info", type: "textarea" },
+  { name: "contactInfoText", label: "Contact Us Custom Info", type: "textarea" },
+];
+
+function PortalControlsSection({ token }) {
+  const { refreshSettings } = useSiteSettings();
+  const [form, setForm] = useState(() => makeInitial(portalControlFields));
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [status, setStatus] = useState("");
+
+  useEffect(() => {
+    apiFetch("/admin/site-settings", {}, token)
+      .then((data) => setForm(makeInitial(portalControlFields, data.settings || {})))
+      .catch((requestError) => setError(requestError.message))
+      .finally(() => setLoading(false));
+  }, [token]);
+
+  async function save(event) {
+    event.preventDefault();
+    setError("");
+    setStatus("");
+    try {
+      await apiFetch(
+        "/admin/site-settings",
+        { method: "PUT", body: JSON.stringify(payloadFromForm(form, portalControlFields)) },
+        token
+      );
+      await refreshSettings();
+      setStatus("All portal controls and options saved.");
+    } catch (requestError) {
+      setError(requestError.message);
+    }
+  }
+
+  if (loading) return <LoadingState text="Loading portal controls..." />;
+
+  return (
+    <div>
+      <div className="flex items-center gap-3">
+        <Sliders className="text-village-700" />
+        <div>
+          <h2 className="text-2xl font-bold text-village-900">Control All Portal Options</h2>
+          <p className="text-sm text-slate-600">
+            Enable or disable village photos, school dashboard, farmer portals, registrations, and edit village page info.
+          </p>
+        </div>
+      </div>
+
+      {error && <div className="mt-5"><ErrorState error={error} /></div>}
+      {status && (
+        <p className="mt-5 rounded-xl bg-green-50 p-4 text-sm font-medium text-green-800 dark:bg-emerald-950/40 dark:text-emerald-200">
+          {status}
+        </p>
+      )}
+
+      <form className="card mt-6" onSubmit={save}>
+        <FormFields fields={portalControlFields} form={form} setForm={setForm} token={token} />
+        <button type="submit" className="btn-primary mt-6">
+          Save All Portal Controls
+        </button>
+      </form>
+    </div>
+  );
+}
+
+function FarmersSection({ token }) {
+  const [farmers, setFarmers] = useState([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState("");
+  const [status, setStatus] = useState("");
+
+  async function load() {
+    setLoading(true);
+    setError("");
+    try {
+      const data = await apiFetch("/admin/farmers", {}, token);
+      setFarmers(data.farmers || []);
+    } catch (requestError) {
+      setError(requestError.message);
+    } finally {
+      setLoading(false);
+    }
+  }
+
+  useEffect(() => {
+    load();
+  }, [token]);
+
+  async function removeFarmer(id) {
+    if (!window.confirm("Remove this farmer account?")) return;
+    setStatus("");
+    try {
+      await apiFetch(`/admin/farmers/${id}`, { method: "DELETE" }, token);
+      setStatus("Farmer account removed.");
+      await load();
+    } catch (requestError) {
+      setError(requestError.message);
+    }
+  }
+
+  if (loading) return <LoadingState text="Loading registered farmers..." />;
+
+  return (
+    <div>
+      <h2 className="text-2xl font-bold text-village-900">Manage Registered Farmers</h2>
+      {error && <div className="mt-5"><ErrorState error={error} /></div>}
+      {status && (
+        <p className="mt-5 rounded-xl bg-green-50 p-4 text-sm font-medium text-green-800 dark:bg-emerald-950/40 dark:text-emerald-200">
+          {status}
+        </p>
+      )}
+      {farmers.length === 0 ? (
+        <div className="mt-6">
+          <EmptyState title="No registered farmers yet" text="Registered farmer accounts will appear here." />
+        </div>
+      ) : (
+        <div className="mt-6 grid gap-4 md:grid-cols-2">
+          {farmers.map((farmer) => (
+            <article key={farmer._id} className="card flex items-center justify-between gap-4">
+              <div>
+                <h3 className="text-lg font-bold text-village-900">{farmer.name}</h3>
+                <p className="text-sm text-slate-600">{farmer.phone}</p>
+                <p className="mt-1 text-xs text-slate-500">
+                  Joined {new Date(farmer.createdAt).toLocaleDateString()}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={() => removeFarmer(farmer._id)}
+                className="btn-secondary text-red-600 dark:text-red-300"
+              >
+                <Trash2 size={16} /> Remove
+              </button>
+            </article>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
 function FarmerQuestionsSection({ token }) {
   const [questions, setQuestions] = useState([]);
   const [selected, setSelected] = useState("");
@@ -453,7 +327,11 @@ function FarmerQuestionsSection({ token }) {
     <div>
       <h2 className="text-2xl font-bold text-village-900">Manage Farmer Questions</h2>
       {error && <div className="mt-5"><ErrorState error={error} /></div>}
-      {status && <p className="mt-5 rounded-xl bg-green-50 p-4 text-green-800">{status}</p>}
+      {status && (
+        <p className="mt-5 rounded-xl bg-green-50 p-4 text-green-800 dark:bg-emerald-950/40 dark:text-emerald-200">
+          {status}
+        </p>
+      )}
       {questions.length ? (
         <div className="mt-6 grid gap-5 lg:grid-cols-2">
           {questions.map((question) => (
@@ -522,7 +400,7 @@ function ExpertResponsesSection({ token }) {
 export default function AdminDashboard() {
   const [token, setToken] = useState(() => localStorage.getItem("adminToken") || "");
   const [password, setPassword] = useState("");
-  const [tab, setTab] = useState("School");
+  const [tab, setTab] = useState("Portal Controls");
   const [stats, setStats] = useState(null);
   const [error, setError] = useState("");
 
@@ -551,13 +429,16 @@ export default function AdminDashboard() {
 
   if (!token) {
     return (
-      <main className="grid min-h-screen place-items-center bg-village-900 px-4">
-        <form onSubmit={login} className="w-full max-w-md rounded-2xl bg-white p-7 shadow-soft">
+      <main className="grid min-h-screen place-items-center bg-village-900 px-4 dark:bg-[#0e0d0a]">
+        <form onSubmit={login} className="card w-full max-w-md p-7">
           <h1 className="text-2xl font-bold text-village-900">Admin Dashboard</h1>
           <p className="mt-2 text-sm text-slate-600">Enter the administrator password configured on the server.</p>
           <label className="label mt-5" htmlFor="adminPassword">Admin password</label>
           <input id="adminPassword" type="password" className="field" value={password} onChange={(event) => setPassword(event.target.value)} />
-          <button type="submit" className="btn-primary mt-5">Login</button>
+          <div className="mt-5 flex flex-wrap gap-3">
+            <button type="submit" className="btn-primary flex-1">Login</button>
+            <Link to="/" className="btn-secondary">Back to App</Link>
+          </div>
           {error && <div className="mt-5"><ErrorState error={error} /></div>}
         </form>
       </main>
@@ -565,43 +446,166 @@ export default function AdminDashboard() {
   }
 
   const resource = {
-    Teachers: <CrudSection token={token} endpoint="teachers" title="Manage Teachers" fields={teacherFields} itemName={(item) => item.name} itemSubtitle={(item) => `${item.subject} • ${item.classesTaught?.join(", ") || "No classes added"}`} />,
-    "School Notices": <CrudSection token={token} endpoint="school-notices" title="Manage School Notices" fields={noticeFields} itemName={(item) => item.title} itemSubtitle={(item) => `${item.category} • ${item.message}`} />,
-    Crops: <CrudSection token={token} endpoint="crops" title="Manage Crops" fields={cropFields} itemName={(item) => item.name} itemSubtitle={(item) => item.hindiName || item.sowingSeason || "Crop information"} />,
-    "Crop Problems": <CrudSection token={token} endpoint="crop-problems" title="Manage Crop Problems" fields={problemFields} itemName={(item) => `${item.cropName} – ${item.problemName}`} itemSubtitle={(item) => item.verified ? "Verified" : "Awaiting verification"} />,
-    "Nearby Shops": <CrudSection token={token} endpoint="agriculture-shops" title="Manage Nearby Agriculture Shops" fields={shopFields} itemName={(item) => item.name} itemSubtitle={(item) => `${item.shopType} • ${item.address}`} />,
-    "Village Shops": <CrudSection token={token} endpoint="village-shops" title="Manage Village Shops" fields={villageShopFields} itemName={(item) => item.name} itemSubtitle={(item) => `${item.shopType} • ${item.address}`} />,
-    Announcements: <CrudSection token={token} endpoint="announcements" title="Manage Farmer Announcements" fields={announcementFields} itemName={(item) => item.title} itemSubtitle={(item) => `${item.category} • ${item.message}`} />,
+    "Village Photos": (
+      <CrudSection
+        token={token}
+        endpoint="village-photos"
+        title="Manage Village Photos"
+        fields={villagePhotoFields}
+        itemName={(item) => item.title}
+        itemSubtitle={(item) =>
+          `${item.category} • ${item.uploadedBy || "Villager"} • ${item.approved ? "Approved" : "Pending approval"}`
+        }
+        itemImage={(item) => item.photoUrl}
+      />
+    ),
+    Teachers: (
+      <CrudSection
+        token={token}
+        endpoint="teachers"
+        title="Manage Teachers"
+        fields={teacherFields}
+        itemName={(item) => item.name}
+        itemSubtitle={(item) => `${item.subject} • ${item.classesTaught?.join(", ") || "No classes added"}`}
+        itemImage={(item) => item.photoUrl}
+      />
+    ),
+    "School Notices": (
+      <CrudSection
+        token={token}
+        endpoint="school-notices"
+        title="Manage School Notices"
+        fields={noticeFields}
+        itemName={(item) => item.title}
+        itemSubtitle={(item) => `${item.category} • ${item.message}`}
+      />
+    ),
+    Crops: (
+      <CrudSection
+        token={token}
+        endpoint="crops"
+        title="Manage Crops"
+        fields={cropFields}
+        itemName={(item) => item.name}
+        itemSubtitle={(item) => item.hindiName || item.sowingSeason || "Crop information"}
+      />
+    ),
+    "Crop Problems": (
+      <CrudSection
+        token={token}
+        endpoint="crop-problems"
+        title="Manage Crop Problems"
+        fields={problemFields}
+        itemName={(item) => `${item.cropName} – ${item.problemName}`}
+        itemSubtitle={(item) => (item.verified ? "Verified" : "Awaiting verification")}
+      />
+    ),
+    "Nearby Shops": (
+      <CrudSection
+        token={token}
+        endpoint="agriculture-shops"
+        title="Manage Nearby Agriculture Shops"
+        fields={shopFields}
+        itemName={(item) => item.name}
+        itemSubtitle={(item) => `${item.shopType} • ${item.address}`}
+      />
+    ),
+    "Village Shops": (
+      <CrudSection
+        token={token}
+        endpoint="village-shops"
+        title="Manage Village Shops"
+        fields={villageShopFields}
+        itemName={(item) => item.name}
+        itemSubtitle={(item) => `${item.shopType} • ${item.address}`}
+      />
+    ),
+    Announcements: (
+      <CrudSection
+        token={token}
+        endpoint="announcements"
+        title="Manage Farmer Announcements"
+        fields={announcementFields}
+        itemName={(item) => item.title}
+        itemSubtitle={(item) => `${item.category} • ${item.message}`}
+      />
+    ),
   };
 
   return (
-    <main className="min-h-screen bg-village-50">
-      <header className="bg-village-900 px-4 py-5 text-white">
-        <div className="mx-auto flex max-w-7xl items-center justify-between">
-          <div><h1 className="text-xl font-bold">Apna Khijarpur Admin</h1><p className="text-sm text-village-100">Verified content management</p></div>
-          <button type="button" onClick={logout} className="inline-flex items-center gap-2 rounded-lg border border-village-100 px-4 py-2"><LogOut size={17} /> Logout</button>
+    <main className="min-h-screen bg-village-50 dark:bg-[#0e0d0a]">
+      <header className="bg-village-900 px-4 py-4 text-white dark:border-b dark:border-luxury-gold/25 dark:bg-[#14120e]">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-3">
+          <div>
+            <h1 className="text-xl font-bold dark:text-luxury-ivory">Apna Khijarpur Admin</h1>
+            <p className="text-xs text-village-100 dark:text-luxury-muted">Control all options & verified village content</p>
+          </div>
+          <div className="flex items-center gap-2">
+            <Link to="/" className="inline-flex items-center gap-1.5 rounded-lg border border-village-100/40 px-3 py-2 text-xs font-semibold hover:bg-white/10">
+              <ArrowLeft size={15} /> Portal
+            </Link>
+            <button type="button" onClick={logout} className="inline-flex items-center gap-1.5 rounded-lg border border-village-100/40 px-3 py-2 text-xs font-semibold hover:bg-white/10">
+              <LogOut size={15} /> Logout
+            </button>
+          </div>
         </div>
       </header>
-      <div className="mx-auto max-w-7xl px-4 py-8 sm:px-6">
+      <div className="mx-auto max-w-7xl px-4 py-6 sm:px-6">
         {stats && (
-          <div className="mb-8 grid grid-cols-2 gap-3 sm:grid-cols-5">
-            {Object.entries(stats).map(([name, count]) => <div key={name} className="card text-center"><strong className="text-2xl text-village-900">{count}</strong><p className="text-xs uppercase text-slate-500">{name}</p></div>)}
+          <div className="mb-6 grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-8">
+            {Object.entries(stats).map(([name, count]) => (
+              <div key={name} className="card p-3 text-center">
+                <strong className="text-xl text-village-900">{count}</strong>
+                <p className="text-[11px] uppercase text-slate-500">{name}</p>
+              </div>
+            ))}
           </div>
         )}
-        <div className="grid gap-6 lg:grid-cols-[220px_1fr]">
-          <aside className="card h-fit">
+
+        {/* Mobile horizontal tab bar */}
+        <div className="mb-5 flex gap-2 overflow-x-auto pb-2 lg:hidden">
+          {tabs.map((item) => (
+            <button
+              key={item}
+              type="button"
+              onClick={() => setTab(item)}
+              className={`shrink-0 rounded-full px-4 py-2 text-xs font-semibold transition ${
+                tab === item
+                  ? "bg-village-700 text-white dark:bg-luxury-gold dark:text-[#11100d]"
+                  : "border border-slate-200 bg-white text-slate-700 dark:border-luxury-gold/25 dark:bg-luxury-surface dark:text-luxury-ivory"
+              }`}
+            >
+              {item}
+            </button>
+          ))}
+        </div>
+
+        <div className="grid gap-6 lg:grid-cols-[230px_1fr]">
+          <aside className="card hidden h-fit lg:block">
             <nav className="grid gap-1">
               {tabs.map((item) => (
-                <button key={item} type="button" onClick={() => setTab(item)} className={`flex items-center justify-between rounded-lg px-3 py-3 text-left font-semibold ${tab === item ? "bg-village-700 text-white" : "hover:bg-village-50"}`}>
-                  {item}<ChevronRight size={16} />
+                <button
+                  key={item}
+                  type="button"
+                  onClick={() => setTab(item)}
+                  className={`flex items-center justify-between rounded-lg px-3 py-3 text-left text-sm font-semibold transition ${
+                    tab === item
+                      ? "bg-village-700 text-white dark:bg-luxury-gold dark:text-[#11100d]"
+                      : "hover:bg-village-50 dark:text-luxury-ivory dark:hover:bg-white/5"
+                  }`}
+                >
+                  {item}
+                  <ChevronRight size={16} />
                 </button>
               ))}
             </nav>
           </aside>
           <section>
+            {tab === "Portal Controls" && <PortalControlsSection token={token} />}
             {tab === "School" && <SchoolSection token={token} />}
             {tab === "Farmer Questions" && <FarmerQuestionsSection token={token} />}
             {tab === "Expert Responses" && <ExpertResponsesSection token={token} />}
+            {tab === "Farmers" && <FarmersSection token={token} />}
             {resource[tab]}
           </section>
         </div>

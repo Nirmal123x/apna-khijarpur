@@ -1,6 +1,7 @@
 const fs = require("node:fs");
 const path = require("node:path");
 const multer = require("multer");
+const Media = require("../models/Media");
 
 const uploadDirectory =
   process.env.UPLOAD_DIR ||
@@ -8,19 +9,8 @@ const uploadDirectory =
 
 fs.mkdirSync(uploadDirectory, { recursive: true });
 
-const storage = multer.diskStorage({
-  destination: (_req, _file, callback) => callback(null, uploadDirectory),
-  filename: (_req, file, callback) => {
-    const safeBase = path
-      .basename(file.originalname, path.extname(file.originalname))
-      .replace(/[^a-zA-Z0-9_-]/g, "-")
-      .slice(0, 60);
-    callback(null, `${Date.now()}-${safeBase}${path.extname(file.originalname).toLowerCase()}`);
-  },
-});
-
 const upload = multer({
-  storage,
+  storage: multer.memoryStorage(),
   limits: { fileSize: 5 * 1024 * 1024 },
   fileFilter: (_req, file, callback) => {
     if (!["image/jpeg", "image/png", "image/webp"].includes(file.mimetype)) {
@@ -30,4 +20,20 @@ const upload = multer({
   },
 });
 
-module.exports = { upload, uploadDirectory };
+async function saveUploadedMedia(file) {
+  if (!file) return "";
+  const safeBase = path
+    .basename(file.originalname || "photo", path.extname(file.originalname || ".jpg"))
+    .replace(/[^a-zA-Z0-9_-]/g, "-")
+    .slice(0, 60);
+  const ext = path.extname(file.originalname || ".jpg").toLowerCase() || ".jpg";
+  const media = await Media.create({
+    filename: `${Date.now()}-${safeBase}${ext}`,
+    contentType: file.mimetype,
+    size: file.size,
+    data: file.buffer,
+  });
+  return `/api/media/${media.id}`;
+}
+
+module.exports = { upload, uploadDirectory, saveUploadedMedia };

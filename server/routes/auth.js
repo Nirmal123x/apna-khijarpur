@@ -2,6 +2,7 @@ const express = require("express");
 const bcrypt = require("bcryptjs");
 const jwt = require("jsonwebtoken");
 const Farmer = require("../models/Farmer");
+const SiteSettings = require("../models/SiteSettings");
 const { requireRole } = require("../middleware/auth");
 
 const router = express.Router();
@@ -24,8 +25,49 @@ router.post("/admin/login", (req, res) => {
   });
 });
 
+router.post("/school/login", async (req, res, next) => {
+  try {
+    const password = String(req.body?.password || "");
+    const expectedSchool = process.env.SCHOOL_PASSWORD || "";
+    const expectedAdmin = process.env.ADMIN_PASSWORD || "";
+
+    if ((!expectedSchool && !expectedAdmin) || !process.env.JWT_SECRET) {
+      return res.status(503).json({ error: "School authentication is not configured." });
+    }
+
+    const settings = await SiteSettings.findOne().lean();
+    if (settings && settings.enableSchoolDashboard === false && password !== expectedAdmin) {
+      return res.status(403).json({
+        error: "School dashboard editing is currently disabled by the administrator.",
+      });
+    }
+
+    const matchesSchool = expectedSchool && password === expectedSchool;
+    const matchesAdmin = expectedAdmin && password === expectedAdmin;
+
+    if (!password || (!matchesSchool && !matchesAdmin)) {
+      return res.status(401).json({ error: "Incorrect school dashboard password." });
+    }
+
+    const role = matchesAdmin && !matchesSchool ? "admin" : "school";
+    return res.json({
+      token: createToken({ role, subject: role }),
+      role,
+    });
+  } catch (error) {
+    return next(error);
+  }
+});
+
 router.post("/farmer/register", async (req, res, next) => {
   try {
+    const settings = await SiteSettings.findOne().lean();
+    if (settings && settings.enableFarmerRegistration === false) {
+      return res.status(403).json({
+        error: "New farmer registration is currently disabled by the administrator.",
+      });
+    }
+
     const name = String(req.body?.name || "").trim();
     const phone = String(req.body?.phone || "").replace(/\s+/g, "");
     const password = String(req.body?.password || "");

@@ -1,8 +1,9 @@
 import { useEffect, useState } from "react";
-import { Clock, ExternalLink, MapPin, ShoppingBag, Users } from "lucide-react";
+import { Clock, ExternalLink, MapPin, Phone, ShoppingBag, Users } from "lucide-react";
 import { Link } from "react-router-dom";
 import { apiFetch } from "../api";
 import { PageHero, EmptyState, ErrorState, LoadingState } from "../components/Common";
+import { useSiteSettings } from "../context/SiteSettingsContext";
 
 function VillageShopsPage() {
   const [shops, setShops] = useState([]);
@@ -62,6 +63,11 @@ function VillageShopsPage() {
 }
 
 export default function OtherPages({ page }) {
+  const { settings } = useSiteSettings();
+  const mapUrl =
+    settings.mapUrl ||
+    "https://www.google.com/maps/search/?api=1&query=Khijarpur%2C%20Jhalawar%2C%20Rajasthan%20326036";
+
   if (page === "emitra") {
     return (
       <>
@@ -87,11 +93,19 @@ export default function OtherPages({ page }) {
     return (
       <>
         <PageHero eyebrow="Together" title="Village Community – गांव समुदाय" subtitle="A place for verified village notices and community information." />
-        <section className="page-shell">
+        <section className="page-shell space-y-5">
           <div className="card">
             <Users className="text-village-700" />
             <h2 className="mt-4 text-xl font-bold text-village-900">Community information</h2>
-            <p className="mt-3 text-slate-600">Community contacts and group links should be added only with permission. No such details are currently supplied.</p>
+            <p className="mt-3 whitespace-pre-line text-slate-600">
+              {settings.communityInfoText ||
+                "Community contacts and group links should be added only with permission. No such details are currently supplied."}
+            </p>
+            {settings.showVillagePhotos !== false && (
+              <Link to="/village-photos" className="btn-primary mt-5">
+                Open Village Photos Gallery
+              </Link>
+            )}
           </div>
         </section>
       </>
@@ -106,15 +120,25 @@ export default function OtherPages({ page }) {
           <div className="card">
             <MapPin className="text-village-700" />
             <h2 className="mt-4 text-xl font-bold text-village-900">Khijarpur location</h2>
-            <p className="mt-3 text-slate-600">No personal or office phone number has been supplied for this portal.</p>
-            <a
-              href="https://www.google.com/maps/search/?api=1&query=Khijarpur%2C%20Jhalawar%2C%20Rajasthan%20326036"
-              target="_blank"
-              rel="noreferrer"
-              className="btn-primary mt-5"
-            >
-              Google Maps <ExternalLink size={18} />
-            </a>
+            <p className="mt-3 whitespace-pre-line text-slate-600">
+              {settings.contactInfoText ||
+                "No personal or office phone number has been supplied for this portal."}
+            </p>
+            <div className="mt-5 flex flex-wrap gap-3">
+              {settings.contactPhone && (
+                <a href={`tel:${settings.contactPhone}`} className="btn-secondary">
+                  <Phone size={18} /> {settings.contactPhone}
+                </a>
+              )}
+              <a
+                href={mapUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="btn-primary"
+              >
+                Google Maps <ExternalLink size={18} />
+              </a>
+            </div>
           </div>
         </section>
       </>

@@ -1,32 +1,44 @@
 # Apna Khijarpur – अपना खिजरपुर
 
-A responsive village portal for Khijarpur, Jhalawar, Rajasthan.
+A responsive village mobile web app (PWA) and full-stack portal for Khijarpur, Jhalawar, Rajasthan.
+
+## Features
+
+- **Village SVG Scene & 3D Orbital Sphere**: Golden-hour sunset sky transitioning to starry night on scroll, glowing mud huts, temple with flag, neem trees, swaying wheat field, and toggleable Light/Dark mode.
+- **Official Farmer Portals**: Quick access to PM-KISAN, Crop Insurance (PMFBY), Mandi Prices (Agmarknet), e-NAM, Soil Health Card, and Weather (IMD).
+- **Village Photos (`/village-photos`)**: All villagers can view and upload village photographs stored durably in MongoDB (`/api/media/:id`).
+- **School Dashboard (`/school-dashboard`)**: Dedicated dashboard for school staff/admin to update school details, teachers, and school notices.
+- **Admin Control Panel (`/admin`)**: Full control over all portal options, feature toggles, villager photo moderation, school data, crops, shops, announcements, and farmer accounts.
+- **Mobile App (PWA)**: Installable on Android & iOS with bottom tab navigation and offline shell support.
 
 ## Setup
 
 1. Install Node.js 20 or newer and MongoDB.
 2. Copy `.env.example` to `.env`.
-3. Set `MONGODB_URI`, `JWT_SECRET`, and `ADMIN_PASSWORD`.
+3. Set `MONGODB_URI`, `JWT_SECRET`, `ADMIN_PASSWORD`, and optional `SCHOOL_PASSWORD`.
 4. Run `npm install`.
 5. Run `npm run dev`.
 
 The client runs at `http://localhost:5173`; the API runs at `http://localhost:5000`.
 
-## Render and Vercel deployment
+## Render (Backend) and Vercel (Frontend) deployment
 
-The repository includes `render.yaml` and `vercel.json`.
+The repository includes `render.yaml` and `client/vercel.json`.
 
-1. Push this repository to GitHub.
-2. In Render, create a Blueprint from the GitHub repository. Set `MONGODB_URI`
-   and `ADMIN_PASSWORD`. Set `CLIENT_URL` to the final Vercel URL.
-3. In Vercel, import the same GitHub repository. Set the project root to
-   `apna-khijarpur/client`. Set `VITE_API_URL` to the Render API URL ending in
-   `/api`.
-4. Update `CLIENT_URL` in Render to the Vercel URL and redeploy the API.
+1. Push this repository to GitHub (`git push origin main`).
+2. **Backend on Render**:
+   - In Render, create a **Blueprint** (or Web Service) from the GitHub repository (`apna-khijarpur`).
+   - Set `MONGODB_URI`, `ADMIN_PASSWORD`, and optional `SCHOOL_PASSWORD`.
+   - Leave `ALLOW_VERCEL_PREVIEWS=true` (or set `CLIENT_URL` to your exact Vercel URL once created).
+   - Verify `/api/health` returns `{ "status": "ok", "database": true }`.
+3. **Frontend on Vercel**:
+   - In Vercel, import the same GitHub repository.
+   - Set **Root Directory** to `client`.
+   - Set **Environment Variable** `VITE_API_URL` to `https://<your-render-service>.onrender.com/api`.
+   - Deploy.
+4. Update `CLIENT_URL` in Render to your final Vercel URL (comma-separated if multiple domains) and redeploy the API.
 
-Render's free filesystem is ephemeral. Uploaded photographs should eventually
-be moved to persistent object storage; they are not durable on a free Render
-instance.
+Uploaded photographs (village gallery, school, teachers, farmer crop photos) are stored in MongoDB (`Media` collection) and served from `/api/media/:id`, so they persist across Render restarts.
 
 ## Safety and data policy
 

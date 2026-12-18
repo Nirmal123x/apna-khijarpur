@@ -1,4 +1,5 @@
 const express = require("express");
+const mongoose = require("mongoose");
 const School = require("../models/School");
 const Teacher = require("../models/Teacher");
 const SchoolNotice = require("../models/SchoolNotice");
@@ -9,10 +10,86 @@ const ExpertResponse = require("../models/ExpertResponse");
 const AgricultureShop = require("../models/AgricultureShop");
 const VillageShop = require("../models/VillageShop");
 const Announcement = require("../models/Announcement");
+const VillagePhoto = require("../models/VillagePhoto");
+const SiteSettings = require("../models/SiteSettings");
+const Media = require("../models/Media");
 const { requireRole } = require("../middleware/auth");
-const { upload } = require("../middleware/upload");
+const { upload, saveUploadedMedia } = require("../middleware/upload");
 
 const router = express.Router();
+
+router.get("/media/:id", async (req, res, next) => {
+  try {
+    if (!mongoose.isValidObjectId(req.params.id)) {
+      return res.status(404).json({ error: "Media not found." });
+    }
+    const media = await Media.findById(req.params.id).lean();
+    if (!media) {
+      return res.status(404).json({ error: "Media not found." });
+    }
+    res.set("Content-Type", media.contentType);
+    res.set("Cache-Control", "public, max-age=31536000, immutable");
+    return res.send(media.data.buffer ? Buffer.from(media.data.buffer) : media.data);
+  } catch (error) {
+    return next(error);
+  }
+});
+
+router.get("/site-settings", async (_req, res, next) => {
+  try {
+    const existing = await SiteSettings.findOne().lean();
+    const settings = existing || new SiteSettings().toObject();
+    return res.json({ settings });
+  } catch (error) {
+    return next(error);
+  }
+});
+
+router.get("/village-photos", async (req, res, next) => {
+  try {
+    const filter = { approved: true };
+    if (req.query.category && req.query.category !== "All") {
+      filter.category = String(req.query.category);
+    }
+    const photos = await VillagePhoto.find(filter).sort({ createdAt: -1 });
+    return res.json({ photos });
+  } catch (error) {
+    return next(error);
+  }
+});
+
+router.post("/village-photos", upload.single("photo"), async (req, res, next) => {
+  try {
+    const settings = await SiteSettings.findOne().lean();
+    if (settings && settings.allowVillagerPhotoUploads === false) {
+      return res.status(403).json({
+        error: "Village photo uploads are currently paused by the administrator.",
+      });
+    }
+    const title = String(req.body?.title || "").trim();
+    if (!title) {
+      return res.status(400).json({ error: "Photo title is required." });
+    }
+    if (!req.file) {
+      return res.status(400).json({ error: "Please select a photograph to upload." });
+    }
+
+    const photoUrl = await saveUploadedMedia(req.file);
+    const approved = settings ? settings.autoApproveVillagePhotos !== false : true;
+    const photo = await VillagePhoto.create({
+      title,
+      caption: String(req.body?.caption || "").trim(),
+      category: String(req.body?.category || "Village Life").trim() || "Village Life",
+      uploadedBy: String(req.body?.uploadedBy || "Khijarpur Villager").trim() || "Khijarpur Villager",
+      photoUrl,
+      approved,
+    });
+
+    return res.status(201).json({ photo, requiresApproval: !approved });
+  } catch (error) {
+    return next(error);
+  }
+});
 
 router.get("/school", async (_req, res, next) => {
   try {
@@ -94,11 +171,19 @@ router.get("/announcements", async (_req, res, next) => {
 
 async function createFarmerQuestion(req, res, next, farmerId = null) {
   try {
+    const settings = await SiteSettings.findOne().lean();
+    if (settings && settings.enableFarmerQuestions === false) {
+      return res.status(403).json({
+        error: "Farmer question submissions are currently disabled by the administrator.",
+      });
+    }
+
     const cropName = String(req.body?.cropName || "").trim();
     const problemDescription = String(req.body?.problemDescription || "").trim();
     if (!cropName || !problemDescription) {
       return res.status(400).json({ error: "Crop and problem description are required." });
     }
+    const photoUrl = await saveUploadedMedia(req.file);
     const question = await FarmerQuestion.create({
       farmer: farmerId,
       name: String(req.body?.name || "").trim(),
@@ -106,7 +191,7 @@ async function createFarmerQuestion(req, res, next, farmerId = null) {
       cropName,
       problemDescription,
       callbackRequested: req.body?.callbackRequested === "true",
-      photoUrl: req.file ? `/uploads/${req.file.filename}` : "",
+      photoUrl,
     });
     return res.status(201).json({
       question: {

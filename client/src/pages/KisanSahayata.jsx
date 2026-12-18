@@ -2,6 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { Bookmark, ExternalLink, MapPin, Search, ShieldAlert, Upload } from "lucide-react";
 import { apiFetch, assetUrl } from "../api";
 import { EmptyState, ErrorState, LoadingState, PageHero } from "../components/Common";
+import FarmerServices from "../components/FarmerServices";
 
 const cropOptions = [
   "Soybean", "Wheat", "Mustard", "Gram", "Maize", "Coriander", "Other",
@@ -106,7 +107,7 @@ export default function KisanSahayata() {
         subtitle="Select a crop and problem, upload a photograph, and ask an agriculture expert."
       />
       <section className="page-shell">
-        <div className="rounded-2xl border border-amber-300 bg-amber-50 p-5 text-amber-950">
+        <div className="rounded-2xl border border-amber-300 bg-amber-50 p-5 text-amber-950 dark:border-amber-500/40 dark:bg-amber-950/40 dark:text-amber-100">
           <div className="flex items-start gap-3">
             <ShieldAlert className="mt-1 shrink-0" />
             <div>
@@ -116,6 +117,10 @@ export default function KisanSahayata() {
               </p>
             </div>
           </div>
+        </div>
+
+        <div className="mt-8">
+          <FarmerServices compact heading="Official Farmer Portals – सरकारी पोर्टल" />
         </div>
 
         {loading && <div className="mt-6"><LoadingState text="Loading farming information..." /></div>}

@@ -2,21 +2,24 @@ import { useRef } from "react";
 import { motion } from "framer-motion";
 import {
   BookOpen,
+  Camera,
   ExternalLink,
   MapPin,
   MessageCircle,
   School,
+  ShieldCheck,
   Sprout,
   Users,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { PageHero } from "../components/Common";
-
-const mapUrl =
-  "https://www.google.com/maps/search/?api=1&query=Khijarpur%2C%20Jhalawar%2C%20Rajasthan%20326036";
+import FarmerServices from "../components/FarmerServices";
+import { useTheme } from "../context/ThemeContext";
+import { useSiteSettings } from "../context/SiteSettingsContext";
 
 const cards = [
   { title: "About Village", text: "Village identity and location.", to: "/about-village", icon: MapPin },
+  { title: "Village Photos", text: "Share and view photos from all villagers.", to: "/village-photos", icon: Camera },
   { title: "Village School", text: "School, teachers, classes, and notices.", to: "/village-school", icon: School },
   { title: "Kisan Sahayata Kendra", text: "Crop problems, expert help, and verified information.", to: "/kisan-sahayata-kendra", icon: Sprout },
   { title: "Village Community", text: "A shared space for village information.", to: "/village-community", icon: Users },
@@ -59,25 +62,82 @@ function TiltCard({ children, className = "", delay = 0 }) {
 }
 
 export default function Home() {
+  const { isDark } = useTheme();
+  const { settings } = useSiteSettings();
+  const mapUrl =
+    settings.mapUrl ||
+    "https://www.google.com/maps/search/?api=1&query=Khijarpur%2C%20Jhalawar%2C%20Rajasthan%20326036";
+
+  const visibleCards = cards.filter((card) => {
+    if (card.to === "/village-photos" && settings.showVillagePhotos === false) return false;
+    if (card.to === "/village-community" && settings.showCommunityPage === false) return false;
+    return true;
+  });
+
   return (
     <>
-      <PageHero
-        eyebrow="Khijarpur • Jhalawar (झालावाड़) • Rajasthan"
-        title="Apna Khijarpur – अपना खिजरपुर"
-        subtitle="A digital village portal for students, families, teachers, and farmers."
-        backgroundImage="/main-village.jpg"
-      >
-        <div className="mt-8 flex flex-wrap gap-3">
-          <a href={mapUrl} target="_blank" rel="noreferrer" className="btn-primary">
-            <MapPin size={19} /> View on Google Maps
-          </a>
-          <Link to="/kisan-sahayata-kendra" className="btn-secondary bg-white/10 text-white hover:bg-white/20">
-            <Sprout size={19} /> Farmer Help
-          </Link>
-        </div>
-      </PageHero>
+      {isDark ? (
+        <section className="mx-auto max-w-7xl px-4 pt-8 pb-4 sm:px-6 lg:pt-12">
+          <motion.div
+            initial={{ opacity: 0, y: 18 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ duration: 0.5 }}
+            className="max-w-3xl"
+          >
+            <p className="text-xs font-semibold uppercase tracking-[0.35em] text-luxury-gold sm:text-sm">
+              K H I J A R P U R • JHALAWAR • RAJASTHAN
+            </p>
+            <h1 className="mt-3 font-serif text-4xl font-semibold tracking-tight text-luxury-ivory sm:text-6xl">
+              {settings.portalTitle || "Apna Khijarpur – अपना खिजरपुर"}
+            </h1>
+            <p className="mt-4 max-w-2xl text-base text-luxury-muted sm:text-lg">
+              {settings.portalTagline ||
+                "A digital village portal for students, families, teachers, and farmers. Scroll to watch dusk settle over Khijarpur."}
+            </p>
+            <div className="mt-6 flex flex-wrap gap-3">
+              <a href={mapUrl} target="_blank" rel="noreferrer" className="btn-primary">
+                <MapPin size={18} /> View on Google Maps
+              </a>
+              <Link to="/kisan-sahayata-kendra" className="btn-secondary">
+                <Sprout size={18} /> Farmer Help
+              </Link>
+              {settings.showVillagePhotos !== false && (
+                <Link to="/village-photos" className="btn-secondary">
+                  <Camera size={18} /> Village Photos
+                </Link>
+              )}
+            </div>
+          </motion.div>
+        </section>
+      ) : (
+        <PageHero
+          eyebrow="Khijarpur • Jhalawar (झालावाड़) • Rajasthan"
+          title={settings.portalTitle || "Apna Khijarpur – अपना खिजरपुर"}
+          subtitle={
+            settings.portalTagline ||
+            "A digital village portal for students, families, teachers, and farmers."
+          }
+          backgroundImage="/main-village.jpg"
+        >
+          <div className="mt-8 flex flex-wrap gap-3">
+            <a href={mapUrl} target="_blank" rel="noreferrer" className="btn-primary">
+              <MapPin size={19} /> View on Google Maps
+            </a>
+            <Link to="/kisan-sahayata-kendra" className="btn-secondary bg-white/10 text-white hover:bg-white/20">
+              <Sprout size={19} /> Farmer Help
+            </Link>
+            {settings.showVillagePhotos !== false && (
+              <Link to="/village-photos" className="btn-secondary bg-white/10 text-white hover:bg-white/20">
+                <Camera size={19} /> Village Photos
+              </Link>
+            )}
+          </div>
+        </PageHero>
+      )}
 
-      <section className="page-shell">
+      <section className="page-shell space-y-12">
+        {settings.showFarmerServices !== false && <FarmerServices heading="Farmer Services" />}
+
         <div className="grid gap-5 md:grid-cols-3">
           <div className="card">
             <p className="text-sm font-semibold text-village-700">Village</p>
@@ -93,16 +153,13 @@ export default function Home() {
           </div>
         </div>
 
-        <div className="mt-12">
+        <div>
           <h2 className="section-title">Explore Khijarpur</h2>
-          <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-            {cards.map((card, index) => {
+          <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-5">
+            {visibleCards.map((card, index) => {
               const Icon = card.icon;
               return (
-                <TiltCard
-                  key={card.to}
-                  delay={index * 0.08}
-                >
+                <TiltCard key={card.to} delay={index * 0.08}>
                   <Link to={card.to} className="card tilt-card-surface block h-full">
                     <Icon className="text-village-700" />
                     <h3 className="mt-4 font-bold text-village-900">{card.title}</h3>
@@ -114,16 +171,23 @@ export default function Home() {
           </div>
         </div>
 
-        <div className="mt-12 grid gap-5 md:grid-cols-2">
+        <div className="grid gap-5 md:grid-cols-3">
           <div className="card">
             <BookOpen className="text-village-700" />
             <h2 className="mt-4 text-xl font-bold text-village-900">Village School</h2>
             <p className="mt-2 text-slate-600">
-              The village has one school providing education from Class 1 to Class 8. School details are shown only when an administrator adds and verifies them.
+              The village has one school providing education from Class 1 to Class 8. School staff can add or update details in the School Dashboard.
             </p>
-            <Link to="/village-school" className="mt-5 inline-flex items-center gap-2 font-semibold text-village-700">
-              Open school page <ExternalLink size={17} />
-            </Link>
+            <div className="mt-5 flex flex-wrap gap-4">
+              <Link to="/village-school" className="inline-flex items-center gap-2 font-semibold text-village-700">
+                Open school <ExternalLink size={17} />
+              </Link>
+              {settings.enableSchoolDashboard !== false && (
+                <Link to="/school-dashboard" className="inline-flex items-center gap-2 font-semibold text-village-700">
+                  School dashboard <ExternalLink size={17} />
+                </Link>
+              )}
+            </div>
           </div>
           <div className="card">
             <MessageCircle className="text-village-700" />
@@ -133,6 +197,16 @@ export default function Home() {
             </p>
             <Link to="/farmer-dashboard" className="mt-5 inline-flex items-center gap-2 font-semibold text-village-700">
               Farmer dashboard <ExternalLink size={17} />
+            </Link>
+          </div>
+          <div className="card">
+            <ShieldCheck className="text-village-700" />
+            <h2 className="mt-4 text-xl font-bold text-village-900">Admin control</h2>
+            <p className="mt-2 text-slate-600">
+              Administrators can control all portal options, approve villager photos, manage school info, crops, shops, and notices.
+            </p>
+            <Link to="/admin" className="mt-5 inline-flex items-center gap-2 font-semibold text-village-700">
+              Open Admin Panel <ExternalLink size={17} />
             </Link>
           </div>
         </div>
