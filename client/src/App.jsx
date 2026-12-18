@@ -1,5 +1,6 @@
 import { Route, Routes } from "react-router-dom";
 import { ThemeProvider } from "./context/ThemeContext";
+import { LanguageProvider } from "./context/LanguageContext";
 import { SiteSettingsProvider } from "./context/SiteSettingsContext";
 import Layout from "./components/Layout";
 import Home from "./pages/Home";
@@ -15,8 +16,9 @@ import OtherPages from "./pages/OtherPages";
 export default function App() {
   return (
     <ThemeProvider>
-      <SiteSettingsProvider>
-        <Routes>
+      <LanguageProvider>
+        <SiteSettingsProvider>
+          <Routes>
           <Route element={<Layout />}>
             <Route index element={<Home />} />
             <Route path="about-village" element={<VillageInformation type="about" />} />
@@ -34,8 +36,9 @@ export default function App() {
           </Route>
           <Route path="admin" element={<AdminDashboard />} />
           <Route path="*" element={<OtherPages page="notfound" />} />
-        </Routes>
-      </SiteSettingsProvider>
+          </Routes>
+        </SiteSettingsProvider>
+      </LanguageProvider>
     </ThemeProvider>
   );
 }

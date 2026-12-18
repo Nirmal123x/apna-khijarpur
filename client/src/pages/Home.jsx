@@ -6,6 +6,7 @@ import {
   ExternalLink,
   MapPin,
   MessageCircle,
+  PlayCircle,
   School,
   ShieldCheck,
   Sprout,
@@ -136,6 +137,33 @@ export default function Home() {
       )}
 
       <section className="page-shell space-y-12">
+        <div className="card overflow-hidden p-0">
+          <div className="grid gap-0 md:grid-cols-[0.9fr_1.1fr]">
+            <div className="p-6 sm:p-8">
+              <p className="inline-flex items-center gap-2 text-sm font-semibold text-village-700 dark:text-luxury-gold">
+                <PlayCircle size={18} /> हिंदी वीडियो गाइड
+              </p>
+              <h2 className="mt-3 text-2xl font-bold text-village-900">
+                इस साइट का उपयोग कैसे करें
+              </h2>
+              <p className="mt-3 text-sm leading-6 text-slate-600">
+                वीडियो में मोबाइल मेन्यू, भाषा बदलना, गांव की तस्वीरें, किसान सहायता और स्कूल डैशबॉर्ड का उपयोग बताया गया है।
+              </p>
+            </div>
+            <video
+              controls
+              playsInline
+              preload="auto"
+              poster="/main-village.jpg"
+              className="h-full min-h-64 w-full bg-black object-cover"
+              aria-label="अपना खिजरपुर वेबसाइट उपयोग करने की हिंदी वीडियो गाइड"
+            >
+              <source src="/how-to-use-hindi.webm" type="video/webm" />
+              आपका ब्राउज़र वीडियो चलाने का समर्थन नहीं करता।
+            </video>
+          </div>
+        </div>
+
         {settings.showFarmerServices !== false && <FarmerServices heading="Farmer Services" />}
 
         <div className="grid gap-5 md:grid-cols-3">

@@ -1,44 +1,45 @@
 import { useEffect, useState } from "react";
 import { Pencil, Plus, Trash2, Upload } from "lucide-react";
 import { apiFetch, assetUrl } from "../api";
+import { useLanguage } from "../context/LanguageContext";
 import { EmptyState, ErrorState, LoadingState } from "./Common";
 
 export const schoolFields = [
-  { name: "name", label: "School name", required: true },
-  { name: "photoUrl", label: "School photograph", type: "photo" },
-  { name: "address", label: "School address", type: "textarea" },
-  { name: "mapUrl", label: "Google Maps URL" },
-  { name: "phone", label: "School phone" },
-  { name: "whatsapp", label: "WhatsApp number" },
-  { name: "principalName", label: "Principal name" },
-  { name: "principalPhone", label: "Principal phone" },
-  { name: "schoolType", label: "School type", type: "select", options: ["Government", "Private", "Other"] },
-  { name: "classesAvailable", label: "Classes available", type: "numberArray", defaultValue: "1, 2, 3, 4, 5, 6, 7, 8" },
-  { name: "openingTime", label: "Opening time" },
-  { name: "closingTime", label: "Closing time" },
-  { name: "admissionInfo", label: "Admission information", type: "textarea" },
-  { name: "subjects", label: "Subjects", type: "array" },
-  { name: "facilities", label: "Facilities", type: "array" },
-  { name: "about", label: "About the school", type: "textarea" },
+  { name: "name", label: "School name", hindiLabel: "स्कूल का नाम", required: true },
+  { name: "photoUrl", label: "School photograph", hindiLabel: "स्कूल की फोटो", type: "photo" },
+  { name: "address", label: "School address", hindiLabel: "स्कूल का पता", type: "textarea" },
+  { name: "mapUrl", label: "Google Maps URL", hindiLabel: "Google Maps लिंक" },
+  { name: "phone", label: "School phone", hindiLabel: "स्कूल फोन" },
+  { name: "whatsapp", label: "WhatsApp number", hindiLabel: "WhatsApp नंबर" },
+  { name: "principalName", label: "Principal name", hindiLabel: "प्रधानाचार्य का नाम" },
+  { name: "principalPhone", label: "Principal phone", hindiLabel: "प्रधानाचार्य फोन" },
+  { name: "schoolType", label: "School type", hindiLabel: "स्कूल का प्रकार", type: "select", options: ["Government", "Private", "Other"] },
+  { name: "classesAvailable", label: "Classes available", hindiLabel: "उपलब्ध कक्षाएं", type: "numberArray", defaultValue: "1, 2, 3, 4, 5, 6, 7, 8" },
+  { name: "openingTime", label: "Opening time", hindiLabel: "खुलने का समय" },
+  { name: "closingTime", label: "Closing time", hindiLabel: "बंद होने का समय" },
+  { name: "admissionInfo", label: "Admission information", hindiLabel: "प्रवेश जानकारी", type: "textarea" },
+  { name: "subjects", label: "Subjects", hindiLabel: "विषय", type: "array" },
+  { name: "facilities", label: "Facilities", hindiLabel: "सुविधाएं", type: "array" },
+  { name: "about", label: "About the school", hindiLabel: "स्कूल के बारे में", type: "textarea" },
 ];
 
 export const teacherFields = [
-  { name: "name", label: "Teacher name", required: true },
-  { name: "photoUrl", label: "Teacher photograph", type: "photo" },
-  { name: "subject", label: "Subject taught", required: true },
-  { name: "classesTaught", label: "Classes taught", type: "array" },
-  { name: "contactNumber", label: "Contact number" },
-  { name: "permissionToDisplayPhone", label: "Permission to display phone", type: "checkbox" },
-  { name: "experience", label: "Teaching experience" },
-  { name: "availability", label: "Availability/contact information" },
+  { name: "name", label: "Teacher name", hindiLabel: "शिक्षक का नाम", required: true },
+  { name: "photoUrl", label: "Teacher photograph", hindiLabel: "शिक्षक की फोटो", type: "photo" },
+  { name: "subject", label: "Subject taught", hindiLabel: "पढ़ाया जाने वाला विषय", required: true },
+  { name: "classesTaught", label: "Classes taught", hindiLabel: "पढ़ाई जाने वाली कक्षाएं", type: "array" },
+  { name: "contactNumber", label: "Contact number", hindiLabel: "संपर्क नंबर" },
+  { name: "permissionToDisplayPhone", label: "Permission to display phone", hindiLabel: "फोन नंबर दिखाने की अनुमति", type: "checkbox" },
+  { name: "experience", label: "Teaching experience", hindiLabel: "पढ़ाने का अनुभव" },
+  { name: "availability", label: "Availability/contact information", hindiLabel: "उपलब्धता / संपर्क जानकारी" },
 ];
 
 export const noticeFields = [
-  { name: "title", label: "Notice title", required: true },
-  { name: "category", label: "Category", type: "select", options: ["General", "Holiday", "Exam", "Admission", "Other"] },
-  { name: "message", label: "Notice message", type: "textarea", required: true },
-  { name: "date", label: "Notice date", type: "date" },
-  { name: "publish", label: "Publish notice", type: "checkbox", defaultValue: true },
+  { name: "title", label: "Notice title", hindiLabel: "नोटिस का शीर्षक", required: true },
+  { name: "category", label: "Category", hindiLabel: "श्रेणी", type: "select", options: ["General", "Holiday", "Exam", "Admission", "Other"] },
+  { name: "message", label: "Notice message", hindiLabel: "नोटिस का संदेश", type: "textarea", required: true },
+  { name: "date", label: "Notice date", hindiLabel: "नोटिस की तारीख", type: "date" },
+  { name: "publish", label: "Publish notice", hindiLabel: "नोटिस प्रकाशित करें", type: "checkbox", defaultValue: true },
 ];
 
 export function makeInitial(fields, item = {}) {
@@ -74,6 +75,7 @@ export function payloadFromForm(form, fields) {
 }
 
 export function FormFields({ fields, form, setForm, token, uploadEndpoint = "/admin/upload" }) {
+  const { language, t } = useLanguage();
   const [uploading, setUploading] = useState("");
   const [uploadError, setUploadError] = useState("");
 
@@ -100,7 +102,9 @@ export function FormFields({ fields, form, setForm, token, uploadEndpoint = "/ad
       <div className="grid gap-4 md:grid-cols-2">
         {fields.map((field) => (
           <div key={field.name} className={field.type === "textarea" ? "md:col-span-2" : ""}>
-            <label className="label" htmlFor={field.name}>{field.label}</label>
+            <label className="label" htmlFor={field.name}>
+              {language === "hi" ? field.hindiLabel || field.label : field.label}
+            </label>
             {field.type === "textarea" ? (
               <textarea
                 id={field.name}
@@ -117,7 +121,7 @@ export function FormFields({ fields, form, setForm, token, uploadEndpoint = "/ad
                 value={form[field.name] ?? ""}
                 onChange={(event) => setForm((current) => ({ ...current, [field.name]: event.target.value }))}
               >
-                <option value="">Choose</option>
+                <option value="">{t("choose")}</option>
                 {field.options.map((option) => (
                   <option key={option.value ?? option} value={option.value ?? option}>
                     {option.label ?? option}
@@ -131,7 +135,7 @@ export function FormFields({ fields, form, setForm, token, uploadEndpoint = "/ad
                   checked={Boolean(form[field.name])}
                   onChange={(event) => setForm((current) => ({ ...current, [field.name]: event.target.checked }))}
                 />
-                <span>{field.help || field.label}</span>
+                <span>{field.help || (language === "hi" ? field.hindiLabel || field.label : field.label)}</span>
               </label>
             ) : field.type === "photo" ? (
               <div className="space-y-2">
@@ -140,10 +144,10 @@ export function FormFields({ fields, form, setForm, token, uploadEndpoint = "/ad
                   className="field"
                   value={form[field.name] ?? ""}
                   onChange={(event) => setForm((current) => ({ ...current, [field.name]: event.target.value }))}
-                  placeholder="Image URL or upload a photograph"
+                  placeholder={language === "hi" ? "फोटो लिंक या फोटो अपलोड करें" : "Image URL or upload a photograph"}
                 />
                 <label className="btn-secondary cursor-pointer">
-                  <Upload size={17} /> {uploading === field.name ? "Uploading..." : "Upload photograph"}
+                  <Upload size={17} /> {uploading === field.name ? t("uploading") : t("uploadPhotograph")}
                   <input
                     type="file"
                     accept="image/jpeg,image/png,image/webp"
@@ -174,8 +178,8 @@ export function FormFields({ fields, form, setForm, token, uploadEndpoint = "/ad
                 placeholder={field.help}
               />
             )}
-            {field.type === "array" && <p className="mt-1 text-xs text-slate-500">Separate values with commas.</p>}
-            {field.type === "numberArray" && <p className="mt-1 text-xs text-slate-500">Enter numbers separated by commas.</p>}
+            {field.type === "array" && <p className="mt-1 text-xs text-slate-500">{t("separateComma")}</p>}
+            {field.type === "numberArray" && <p className="mt-1 text-xs text-slate-500">{t("enterCommaNumbers")}</p>}
           </div>
         ))}
       </div>
@@ -193,6 +197,7 @@ export function CrudSection({
   itemImage,
   apiPrefix = "/admin",
 }) {
+  const { t } = useLanguage();
   const [items, setItems] = useState([]);
   const [form, setForm] = useState(() => makeInitial(fields));
   const [editingId, setEditingId] = useState("");
@@ -270,7 +275,7 @@ export function CrudSection({
             }}
             className="btn-secondary"
           >
-            Cancel edit
+            {t("cancelEdit")}
           </button>
         )}
       </div>
@@ -282,7 +287,7 @@ export function CrudSection({
       )}
       <form onSubmit={submit} className="card">
         <h3 className="mb-5 text-lg font-bold text-village-900">
-          {editingId ? "Edit record" : "Add record"}
+          {editingId ? t("editRecord") : t("addRecord")}
         </h3>
         <FormFields
           fields={fields}
@@ -292,7 +297,7 @@ export function CrudSection({
           uploadEndpoint={`${apiPrefix}/upload`}
         />
         <button type="submit" className="btn-primary mt-5">
-          <Plus size={18} /> {editingId ? "Save changes" : "Add record"}
+          <Plus size={18} /> {editingId ? t("saveChanges") : t("addRecord")}
         </button>
       </form>
 
@@ -314,14 +319,14 @@ export function CrudSection({
                 {itemSubtitle && <p className="mt-2 text-sm text-slate-600">{itemSubtitle(item)}</p>}
                 <div className="mt-5 flex gap-3">
                   <button type="button" onClick={() => edit(item)} className="btn-secondary">
-                    <Pencil size={16} /> Edit
+                    <Pencil size={16} /> {t("edit")}
                   </button>
                   <button
                     type="button"
                     onClick={() => remove(item._id)}
                     className="btn-secondary text-red-600 dark:text-red-300"
                   >
-                    <Trash2 size={16} /> Delete
+                    <Trash2 size={16} /> {t("delete")}
                   </button>
                 </div>
               </article>
@@ -339,6 +344,7 @@ export function CrudSection({
 }
 
 export function SchoolSection({ token, apiPrefix = "/admin", allowDelete = true }) {
+  const { t } = useLanguage();
   const [form, setForm] = useState(() => makeInitial(schoolFields));
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
@@ -382,7 +388,7 @@ export function SchoolSection({ token, apiPrefix = "/admin", allowDelete = true 
   if (loading) return <LoadingState text="Loading school information..." />;
   return (
     <div>
-      <h2 className="text-2xl font-bold text-village-900">Manage School Information</h2>
+      <h2 className="text-2xl font-bold text-village-900">{t("manageSchoolInfo")}</h2>
       {error && <div className="mt-5"><ErrorState error={error} /></div>}
       {status && (
         <p className="mt-5 rounded-xl bg-green-50 p-4 text-sm font-medium text-green-800 dark:bg-emerald-950/40 dark:text-emerald-200">
@@ -398,14 +404,14 @@ export function SchoolSection({ token, apiPrefix = "/admin", allowDelete = true 
           uploadEndpoint={`${apiPrefix}/upload`}
         />
         <div className="mt-5 flex flex-wrap gap-3">
-          <button type="submit" className="btn-primary">Save school information</button>
+          <button type="submit" className="btn-primary">{t("saveSchoolInfo")}</button>
           {allowDelete && (
             <button
               type="button"
               onClick={clear}
               className="btn-secondary text-red-600 dark:text-red-300"
             >
-              <Trash2 size={17} /> Clear information
+              <Trash2 size={17} /> {t("clearInfo")}
             </button>
           )}
         </div>

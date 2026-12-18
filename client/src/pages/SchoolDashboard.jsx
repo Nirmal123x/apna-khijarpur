@@ -10,15 +10,17 @@ import {
   teacherFields,
 } from "../components/ManagementForms";
 import { useSiteSettings } from "../context/SiteSettingsContext";
+import { useLanguage } from "../context/LanguageContext";
 
 const SCHOOL_TABS = [
-  { id: "school", label: "School Info", icon: School },
-  { id: "teachers", label: "Teachers", icon: Users },
-  { id: "notices", label: "School Notices", icon: Bell },
+  { id: "school", labelKey: "schoolInfo", icon: School },
+  { id: "teachers", labelKey: "teachers", icon: Users },
+  { id: "notices", labelKey: "schoolNotices", icon: Bell },
 ];
 
 export default function SchoolDashboard() {
   const { settings } = useSiteSettings();
+  const { t } = useLanguage();
   const [token, setToken] = useState(
     () => localStorage.getItem("schoolToken") || localStorage.getItem("adminToken") || ""
   );
@@ -73,8 +75,8 @@ export default function SchoolDashboard() {
       <>
         <PageHero
           eyebrow="School Management"
-          title="School Dashboard – विद्यालय डैशबोर्ड"
-          subtitle="Sign in with the school or administrator password to update school details, teachers, and notices."
+          title={t("schoolDashboardTitle")}
+          subtitle={t("schoolLoginSubtitle")}
         />
         <section className="page-shell">
           <form onSubmit={login} className="card mx-auto max-w-md space-y-4">
@@ -83,12 +85,12 @@ export default function SchoolDashboard() {
                 <GraduationCap size={22} />
               </span>
               <div>
-                <h2 className="text-xl font-bold text-village-900">School Staff Sign In</h2>
-                <p className="text-xs text-slate-500">Uses SCHOOL_PASSWORD or ADMIN_PASSWORD</p>
+                <h2 className="text-xl font-bold text-village-900">{t("schoolStaffSignIn")}</h2>
+                <p className="text-xs text-slate-500">{t("schoolPasswordHelp")}</p>
               </div>
             </div>
             <div>
-              <label className="label" htmlFor="schoolPassword">School password</label>
+              <label className="label" htmlFor="schoolPassword">{t("schoolPassword")}</label>
               <input
                 id="schoolPassword"
                 type="password"
@@ -99,7 +101,7 @@ export default function SchoolDashboard() {
               />
             </div>
             <button type="submit" disabled={loggingIn} className="btn-primary w-full">
-              {loggingIn ? "Signing in..." : "Open School Dashboard"}
+              {loggingIn ? t("signingIn") : t("openSchoolDashboard")}
             </button>
             {error && <ErrorState error={error} />}
           </form>
@@ -113,14 +115,14 @@ export default function SchoolDashboard() {
       <PageHero
         eyebrow="School Management – विद्यालय प्रबंधन"
         title="School Dashboard"
-        subtitle="Add or update school details, teachers, timings, subjects, facilities, and school notices."
+        subtitle={t("schoolDashboardSubtitle")}
       >
         <div className="mt-6 flex flex-wrap gap-3">
           <Link to="/village-school" className="btn-secondary">
-            <ArrowLeft size={17} /> View Public School Page
+            <ArrowLeft size={17} /> {t("viewPublicSchool")}
           </Link>
           <button type="button" onClick={logout} className="btn-secondary">
-            <LogOut size={17} /> Logout
+            <LogOut size={17} /> {t("logout")}
           </button>
         </div>
       </PageHero>
@@ -140,7 +142,7 @@ export default function SchoolDashboard() {
                     : "border border-slate-200 bg-white text-slate-700 hover:bg-village-50 dark:border-luxury-gold/25 dark:bg-luxury-surface dark:text-luxury-ivory"
                 }`}
               >
-                <Icon size={17} /> {tab.label}
+                <Icon size={17} /> {t(tab.labelKey)}
               </button>
             );
           })}
@@ -154,7 +156,7 @@ export default function SchoolDashboard() {
             token={token}
             apiPrefix="/school-dashboard"
             endpoint="teachers"
-            title="Manage Teachers"
+            title={t("manageTeachers")}
             fields={teacherFields}
             itemName={(item) => item.name}
             itemSubtitle={(item) =>
@@ -168,7 +170,7 @@ export default function SchoolDashboard() {
             token={token}
             apiPrefix="/school-dashboard"
             endpoint="school-notices"
-            title="Manage School Notices"
+            title={t("manageSchoolNotices")}
             fields={noticeFields}
             itemName={(item) => item.title}
             itemSubtitle={(item) => `${item.category} • ${item.message}`}

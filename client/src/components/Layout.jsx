@@ -4,6 +4,7 @@ import {
   Camera,
   Download,
   Home as HomeIcon,
+  Languages,
   LayoutGrid,
   Megaphone,
   Menu,
@@ -16,6 +17,7 @@ import {
 } from "lucide-react";
 import { useTheme } from "../context/ThemeContext";
 import { useSiteSettings } from "../context/SiteSettingsContext";
+import { useLanguage } from "../context/LanguageContext";
 import { VillageBackground } from "./VillageScene";
 
 export default function Layout() {
@@ -25,34 +27,36 @@ export default function Layout() {
   const [isStandalone, setIsStandalone] = useState(false);
   const { isDark, toggleTheme } = useTheme();
   const { settings } = useSiteSettings();
+  const { language, toggleLanguage, t } = useLanguage();
   const location = useLocation();
 
   const navigation = [
-    { label: "Home", to: "/" },
-    { label: "About Village", to: "/about-village" },
-    ...(settings.showVillagePhotos !== false ? [{ label: "Village Photos", to: "/village-photos" }] : []),
-    { label: "Chavali River", to: "/chavali-river" },
-    { label: "Temple", to: "/temple" },
-    { label: "Village School", to: "/village-school" },
+    { label: t("home"), to: "/" },
+    { label: t("aboutVillage"), to: "/about-village" },
+    ...(settings.showVillagePhotos !== false ? [{ label: t("villagePhotos"), to: "/village-photos" }] : []),
+    { label: t("chavaliRiver"), to: "/chavali-river" },
+    { label: t("temple"), to: "/temple" },
+    { label: t("villageSchool"), to: "/village-school" },
     ...(settings.enableSchoolDashboard !== false
-      ? [{ label: "School Dashboard", to: "/school-dashboard" }]
+      ? [{ label: t("schoolDashboard"), to: "/school-dashboard" }]
       : []),
-    { label: "E-Mitra", to: "/e-mitra" },
-    ...(settings.showVillageShops !== false ? [{ label: "All Shops", to: "/all-shops" }] : []),
-    { label: "Kisan Sahayata Kendra", to: "/kisan-sahayata-kendra" },
+    { label: t("emitra"), to: "/e-mitra" },
+    ...(settings.showVillageShops !== false ? [{ label: t("allShops"), to: "/all-shops" }] : []),
+    { label: t("kisanKendra"), to: "/kisan-sahayata-kendra" },
     ...(settings.showCommunityPage !== false
-      ? [{ label: "Village Community", to: "/village-community" }]
+      ? [{ label: t("villageCommunity"), to: "/village-community" }]
       : []),
-    { label: "Farmer Dashboard", to: "/farmer-dashboard" },
-    { label: "Contact Us", to: "/contact" },
-    { label: "Admin", to: "/admin" },
+    { label: t("farmerDashboard"), to: "/farmer-dashboard" },
+    { label: t("contactUs"), to: "/contact" },
+    { label: t("admin"), to: "/admin" },
   ];
 
   const mobileTabs = [
-    { label: "Home", to: "/", icon: HomeIcon },
-    { label: "Kisan", to: "/kisan-sahayata-kendra", icon: Sprout },
-    { label: "School", to: "/village-school", icon: School },
-    { label: "Photos", to: "/village-photos", icon: Camera },
+    { label: t("home"), to: "/", icon: HomeIcon },
+    { label: t("kisan"), to: "/kisan-sahayata-kendra", icon: Sprout },
+    { label: t("school"), to: "/village-school", icon: School },
+    { label: t("photos"), to: "/village-photos", icon: Camera },
+    { label: t("dashboard"), to: "/school-dashboard", icon: LayoutGrid },
   ];
 
   useEffect(() => {
@@ -136,6 +140,17 @@ export default function Layout() {
             </nav>
 
             <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={toggleLanguage}
+                className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-slate-200 px-3 text-xs font-semibold text-village-900 transition active:scale-95 hover:bg-slate-100 dark:border-luxury-gold/30 dark:text-luxury-gold dark:hover:bg-white/5"
+                aria-label={language === "en" ? "Switch to Hindi" : "Switch to English"}
+                title={language === "en" ? "हिंदी में बदलें" : "Switch to English"}
+              >
+                <Languages size={16} />
+                {language === "en" ? "हिं" : "EN"}
+              </button>
+
               {!isStandalone && (
                 <button
                   type="button"
@@ -144,8 +159,8 @@ export default function Layout() {
                   title="Install mobile app"
                 >
                   <Download size={15} />
-                  <span className="hidden sm:inline">Install App</span>
-                  <span className="sm:hidden">App</span>
+                  <span className="hidden sm:inline">{t("installApp")}</span>
+                  <span className="sm:hidden">{t("app")}</span>
                 </button>
               )}
 
@@ -163,7 +178,7 @@ export default function Layout() {
                 type="button"
                 className="grid h-10 w-10 place-items-center rounded-xl border border-slate-200 text-village-900 lg:hidden dark:border-luxury-gold/30 dark:text-luxury-ivory"
                 onClick={() => setOpen((value) => !value)}
-                aria-label={open ? "Close menu" : "Open menu"}
+                aria-label={open ? t("closeMenu") : t("openMenu")}
               >
                 {open ? <X size={19} /> : <Menu size={19} />}
               </button>
@@ -201,7 +216,7 @@ export default function Layout() {
           {open && (
             <nav
               className="max-h-[75vh] overflow-y-auto border-t border-slate-200 bg-white px-4 py-3 lg:hidden dark:border-luxury-gold/20 dark:bg-[#14120e]"
-              aria-label="Mobile navigation"
+              aria-label={t("mobileMenu")}
             >
               <div className="grid gap-1">
                 {navigation.map((item) => (
@@ -245,13 +260,13 @@ export default function Layout() {
               </p>
             </div>
             <div className="space-y-2">
-              <h2 className="font-semibold dark:text-luxury-gold">Dashboards</h2>
+              <h2 className="font-semibold dark:text-luxury-gold">{t("footerDashboards")}</h2>
               <div className="flex flex-col gap-1.5 text-sm">
                 <Link to="/school-dashboard" className="text-village-100 underline dark:text-luxury-ivory">
-                  School dashboard
+                  {t("footerSchoolDashboard")}
                 </Link>
                 <Link to="/admin" className="text-village-100 underline dark:text-luxury-ivory">
-                  Admin dashboard (Control All Options)
+                  {t("footerAdminDashboard")}
                 </Link>
               </div>
             </div>
@@ -261,11 +276,11 @@ export default function Layout() {
 
       {/* Native-feel Mobile App Bottom Tab Bar */}
       <nav
-        aria-label="Mobile bottom tab bar"
+        aria-label={t("bottomTabs")}
         className="fixed inset-x-0 bottom-0 z-50 border-t border-slate-200/90 bg-white/95 backdrop-blur-lg lg:hidden dark:border-luxury-gold/25 dark:bg-[#11100d]/92"
         style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }}
       >
-        <div className="mx-auto grid max-w-lg grid-cols-5 items-center px-1 py-1.5">
+        <div className="mx-auto grid max-w-lg grid-cols-6 items-center px-1 py-1.5">
           {mobileTabs.map((tab) => {
             const Icon = tab.icon;
             return (
@@ -315,7 +330,7 @@ export default function Layout() {
             >
               <LayoutGrid size={18} />
             </span>
-            <span>More</span>
+            <span>{t("more")}</span>
           </button>
         </div>
       </nav>
