@@ -158,6 +158,7 @@ export default function Home() {
               className="h-full min-h-64 w-full bg-black object-cover"
               aria-label="अपना खिजरपुर वेबसाइट उपयोग करने की हिंदी वीडियो गाइड"
             >
+              <source src="/how-to-use-hindi.mp4" type="video/mp4" />
               <source src="/how-to-use-hindi.webm" type="video/webm" />
               आपका ब्राउज़र वीडियो चलाने का समर्थन नहीं करता।
             </video>

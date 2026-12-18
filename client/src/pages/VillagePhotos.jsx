@@ -16,6 +16,7 @@ const CATEGORIES = [
 ];
 
 const UPLOAD_CATEGORIES = CATEGORIES.filter((item) => item !== "All");
+const MAX_PHOTO_SIZE = 10 * 1024 * 1024;
 
 export default function VillagePhotos() {
   const { settings } = useSiteSettings();
@@ -66,6 +67,17 @@ export default function VillagePhotos() {
   function handleFileChange(event) {
     const picked = event.target.files?.[0];
     if (!picked) return;
+    setError("");
+    if (!["image/jpeg", "image/png", "image/webp"].includes(picked.type)) {
+      setError("Choose a JPG, PNG, or WEBP photograph.");
+      event.target.value = "";
+      return;
+    }
+    if (picked.size > MAX_PHOTO_SIZE) {
+      setError("The photograph is too large. Choose an image smaller than 10 MB.");
+      event.target.value = "";
+      return;
+    }
     if (previewUrl) URL.revokeObjectURL(previewUrl);
     setFile(picked);
     setPreviewUrl(URL.createObjectURL(picked));
@@ -200,14 +212,32 @@ export default function VillagePhotos() {
               </div>
 
               <div>
-                <label className="label" htmlFor="villagePhotoFile">Choose photograph (JPG / PNG / WEBP) *</label>
-                <label
-                  htmlFor="villagePhotoFile"
-                  className="btn-secondary w-full cursor-pointer justify-start"
-                >
-                  <Camera size={18} />
-                  {file ? file.name : "Select from gallery or camera"}
+                <label className="label" htmlFor="villagePhotoFile">
+                  Choose photograph (JPG / PNG / WEBP) *
                 </label>
+                <div className="grid gap-2 sm:grid-cols-2">
+                  <label
+                    htmlFor="villagePhotoCamera"
+                    className="btn-secondary cursor-pointer justify-center"
+                  >
+                    <Camera size={18} /> Open camera
+                  </label>
+                  <label
+                    htmlFor="villagePhotoFile"
+                    className="btn-secondary cursor-pointer justify-center"
+                  >
+                    <ImagePlus size={18} /> Choose from gallery
+                  </label>
+                </div>
+                {file && <p className="mt-2 truncate text-xs text-slate-500">{file.name}</p>}
+                <input
+                  id="villagePhotoCamera"
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp"
+                  capture="environment"
+                  className="hidden"
+                  onChange={handleFileChange}
+                />
                 <input
                   id="villagePhotoFile"
                   type="file"

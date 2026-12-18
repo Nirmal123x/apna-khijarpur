@@ -62,6 +62,11 @@ app.use((error, _req, res, _next) => {
   if (error?.code === 11000) {
     return res.status(409).json({ error: "A record with this value already exists." });
   }
+  if (error?.code === "LIMIT_FILE_SIZE") {
+    return res.status(400).json({
+      error: "The photograph is too large. Choose an image smaller than 10 MB.",
+    });
+  }
   if (error?.message?.includes("photograph")) {
     return res.status(400).json({ error: error.message });
   }
