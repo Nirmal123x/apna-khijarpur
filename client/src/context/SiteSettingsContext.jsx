@@ -26,7 +26,10 @@ const DEFAULT_SETTINGS = {
   templeInfoText: "",
   communityInfoText: "",
   contactInfoText: "",
-  contactPhone: "",
+  adminName: "Nirmal Dangi",
+  contactPhone: "7568031559",
+  showAdminContact: true,
+  liveUpdateNote: "",
   mapUrl:
     "https://www.google.com/maps/search/?api=1&query=Khijarpur%2C%20Jhalawar%2C%20Rajasthan%20326036",
 };

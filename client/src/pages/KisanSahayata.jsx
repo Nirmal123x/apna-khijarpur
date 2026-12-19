@@ -4,6 +4,7 @@ import { apiFetch, assetUrl } from "../api";
 import { EmptyState, ErrorState, LoadingState, PageHero } from "../components/Common";
 import FarmerServices from "../components/FarmerServices";
 import { GeminiPromptButton } from "../components/GeminiAssistant";
+import ShopStatusBadge from "../components/ShopStatusBadge";
 import { useSiteSettings } from "../context/SiteSettingsContext";
 
 const cropOptions = [
@@ -257,8 +258,14 @@ export default function KisanSahayata() {
                 <div className="mt-5 grid gap-5 md:grid-cols-2">
                   {filteredShops.map((shop) => (
                     <article key={shop._id} className="card">
-                      <h3 className="text-xl font-bold text-village-900">{shop.name}</h3>
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <h3 className="text-xl font-bold text-village-900">{shop.name}</h3>
+                        <ShopStatusBadge shop={shop} />
+                      </div>
                       <p className="mt-2 text-sm text-slate-600">{shop.shopType} • {shop.address}</p>
+                      {shop.statusNote && (
+                        <p className="mt-2 text-xs font-medium text-amber-800 dark:text-luxury-gold">{shop.statusNote}</p>
+                      )}
                       {shop.openingHours && <p className="mt-2 text-sm">Opening hours: {shop.openingHours}</p>}
                       {shop.distanceFromKhijarpur && <p className="mt-2 text-sm">Distance: {shop.distanceFromKhijarpur}</p>}
                       <div className="mt-4 flex flex-wrap gap-3">

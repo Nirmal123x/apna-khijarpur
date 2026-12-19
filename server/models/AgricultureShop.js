@@ -11,6 +11,12 @@ const agricultureShopSchema = new mongoose.Schema(
     address: { type: String, required: true },
     phone: { type: String, trim: true, default: "" },
     openingHours: { type: String, default: "" },
+    openStatus: {
+      type: String,
+      enum: ["auto", "open", "closed"],
+      default: "auto",
+    },
+    statusNote: { type: String, trim: true, default: "" },
     mapUrl: { type: String, default: "" },
     distanceFromKhijarpur: { type: String, default: "" },
     verified: { type: Boolean, default: false },

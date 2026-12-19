@@ -11,16 +11,28 @@ import {
   AlertTriangle,
   Camera,
   ImagePlus,
+  Mic,
+  MicOff,
   Send,
   ShieldAlert,
   Sparkles,
+  Square,
   Trash2,
+  Volume2,
   X,
 } from "lucide-react";
 import { apiFetch } from "../api";
 import { useLanguage } from "../context/LanguageContext";
 import { useSiteSettings } from "../context/SiteSettingsContext";
 import { parseChatBlocks } from "../utils/creativeEffects";
+import {
+  getSpeechRecognitionConstructor,
+  getVoiceLangCode,
+  isSpeechRecognitionSupported,
+  isSpeechSynthesisSupported,
+  pickPreferredVoice,
+  stripMarkdownForSpeech,
+} from "../utils/voice";
 
 const MAX_PHOTO_SIZE = 10 * 1024 * 1024;
 const ALLOWED_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
@@ -318,6 +330,7 @@ export function GeminiChatPanel({ onClose, embedded = false }) {
     clearMessages,
     sending,
     error,
+    setError,
     draft,
     setDraft,
     photo,
@@ -327,15 +340,192 @@ export function GeminiChatPanel({ onClose, embedded = false }) {
   } = useGeminiAssistant();
   const endRef = useRef(null);
   const inputRef = useRef(null);
+  const recognitionRef = useRef(null);
+  const baseDraftRef = useRef("");
+  const finalTranscriptRef = useRef("");
 
+  const [isListening, setIsListening] = useState(false);
+  const [interimText, setInterimText] = useState("");
+  const [voiceLang, setVoiceLang] = useState(() => (language === "hi" ? "hi" : "en"));
+  const [speakingId, setSpeakingId] = useState(null);
+
+  const micSupported = isSpeechRecognitionSupported();
+  const ttsSupported = isSpeechSynthesisSupported();
   const prompts = QUICK_PROMPTS[language] || QUICK_PROMPTS.en;
+
+  useEffect(() => {
+    if (!isListening) {
+      setVoiceLang(language === "hi" ? "hi" : "en");
+    }
+  }, [language, isListening]);
+
+  const stopListening = useCallback((abort = false) => {
+    const recognition = recognitionRef.current;
+    recognitionRef.current = null;
+    if (recognition) {
+      try {
+        if (abort) recognition.abort();
+        else recognition.stop();
+      } catch {
+        // Ignore already-stopped recognition errors
+      }
+    }
+    setIsListening(false);
+    setInterimText("");
+  }, []);
+
+  const stopSpeaking = useCallback(() => {
+    if (typeof window !== "undefined" && "speechSynthesis" in window) {
+      try {
+        window.speechSynthesis.cancel();
+      } catch {
+        // Ignore speech synthesis cancel errors
+      }
+    }
+    setSpeakingId(null);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      stopListening(true);
+      stopSpeaking();
+    };
+  }, [stopListening, stopSpeaking]);
 
   useEffect(() => {
     endRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages.length, sending]);
 
+  function startListening(targetLang = voiceLang) {
+    const SpeechRecognitionCtor = getSpeechRecognitionConstructor();
+    if (!SpeechRecognitionCtor) {
+      setError(t("geminiMicUnsupported"));
+      return;
+    }
+
+    stopSpeaking();
+    setError("");
+    baseDraftRef.current = draft.trim();
+    finalTranscriptRef.current = "";
+    setInterimText("");
+
+    const recognition = new SpeechRecognitionCtor();
+    recognition.lang = getVoiceLangCode(targetLang);
+    recognition.continuous = true;
+    recognition.interimResults = true;
+    recognition.maxAlternatives = 1;
+
+    recognition.onstart = () => {
+      setIsListening(true);
+    };
+
+    recognition.onresult = (event) => {
+      let sessionFinal = "";
+      let sessionInterim = "";
+      for (let i = 0; i < event.results.length; i += 1) {
+        const chunk = event.results[i][0]?.transcript || "";
+        if (event.results[i].isFinal) {
+          sessionFinal += `${chunk} `;
+        } else {
+          sessionInterim += chunk;
+        }
+      }
+      finalTranscriptRef.current = sessionFinal.trim();
+      setInterimText(sessionInterim.trim());
+
+      const combined = [baseDraftRef.current, finalTranscriptRef.current]
+        .filter(Boolean)
+        .join(" ");
+      setDraft(combined);
+    };
+
+    recognition.onerror = (event) => {
+      if (recognitionRef.current !== recognition) return;
+      const code = event?.error;
+      if (code === "aborted") return;
+      if (code === "not-allowed" || code === "service-not-allowed") {
+        setError(t("geminiMicDenied"));
+      } else if (code === "no-speech") {
+        setError(t("geminiMicNoSpeech"));
+      } else {
+        setError(t("geminiMicError"));
+      }
+      setIsListening(false);
+      setInterimText("");
+    };
+
+    recognition.onend = () => {
+      if (recognitionRef.current !== recognition) return;
+      recognitionRef.current = null;
+      setIsListening(false);
+      setInterimText("");
+      inputRef.current?.focus();
+    };
+
+    recognitionRef.current = recognition;
+    try {
+      recognition.start();
+    } catch {
+      recognitionRef.current = null;
+      setIsListening(false);
+      setError(t("geminiMicError"));
+    }
+  }
+
+  function toggleListening() {
+    if (isListening) {
+      stopListening(false);
+    } else {
+      startListening(voiceLang);
+    }
+  }
+
+  function toggleVoiceLang() {
+    const next = voiceLang === "hi" ? "en" : "hi";
+    setVoiceLang(next);
+    if (isListening) {
+      stopListening(true);
+      setTimeout(() => startListening(next), 120);
+    }
+  }
+
+  function toggleSpeakMessage(msg) {
+    if (!ttsSupported) return;
+    if (speakingId === msg.id) {
+      stopSpeaking();
+      return;
+    }
+
+    stopListening(false);
+    stopSpeaking();
+
+    const cleanText = stripMarkdownForSpeech(msg.text);
+    if (!cleanText) return;
+
+    const utterance = new window.SpeechSynthesisUtterance(cleanText);
+    const hasDevanagari = /[\u0900-\u097F]/.test(cleanText);
+    const targetLang = getVoiceLangCode(hasDevanagari ? "hi" : language);
+    utterance.lang = targetLang;
+    const preferredVoice = pickPreferredVoice(window.speechSynthesis.getVoices(), targetLang);
+    if (preferredVoice) utterance.voice = preferredVoice;
+    utterance.rate = 0.98;
+
+    utterance.onend = () => setSpeakingId(null);
+    utterance.onerror = () => setSpeakingId(null);
+    setSpeakingId(msg.id);
+    window.speechSynthesis.speak(utterance);
+  }
+
+  function handleClear() {
+    stopListening(true);
+    stopSpeaking();
+    clearMessages();
+  }
+
   function handleSubmit(event) {
     event.preventDefault();
+    if (isListening) stopListening(false);
+    stopSpeaking();
     sendMessage();
   }
 
@@ -370,7 +560,7 @@ export function GeminiChatPanel({ onClose, embedded = false }) {
           {messages.length > 0 && (
             <button
               type="button"
-              onClick={clearMessages}
+              onClick={handleClear}
               className="grid h-9 w-9 place-items-center rounded-xl text-slate-500 transition hover:bg-slate-100 hover:text-village-900 dark:text-luxury-muted dark:hover:bg-white/10 dark:hover:text-luxury-ivory"
               title={t("clearChat")}
               aria-label={t("clearChat")}
@@ -381,7 +571,11 @@ export function GeminiChatPanel({ onClose, embedded = false }) {
           {onClose && (
             <button
               type="button"
-              onClick={onClose}
+              onClick={() => {
+                stopListening(true);
+                stopSpeaking();
+                onClose();
+              }}
               className="grid h-9 w-9 place-items-center rounded-xl text-slate-500 transition hover:bg-slate-100 hover:text-village-900 dark:text-luxury-muted dark:hover:bg-white/10 dark:hover:text-luxury-ivory"
               aria-label={t("close")}
             >
@@ -456,7 +650,29 @@ export function GeminiChatPanel({ onClose, embedded = false }) {
                 {msg.role === "user" ? (
                   <p className="whitespace-pre-line text-sm leading-relaxed">{msg.text}</p>
                 ) : (
-                  <FormattedMessage text={msg.text} />
+                  <>
+                    <FormattedMessage text={msg.text} />
+                    {ttsSupported && (
+                      <div className="mt-2 flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => toggleSpeakMessage(msg)}
+                          className="inline-flex items-center gap-1 rounded-full border border-slate-200 px-2.5 py-1 text-[10px] font-semibold text-village-700 transition hover:bg-village-50 dark:border-luxury-gold/30 dark:text-luxury-gold dark:hover:bg-white/5"
+                          aria-label={speakingId === msg.id ? t("geminiStopSpeak") : t("geminiSpeak")}
+                        >
+                          {speakingId === msg.id ? (
+                            <>
+                              <Square size={10} /> {t("geminiStopSpeak")}
+                            </>
+                          ) : (
+                            <>
+                              <Volume2 size={11} /> {t("geminiSpeak")}
+                            </>
+                          )}
+                        </button>
+                      </div>
+                    )}
+                  </>
                 )}
                 {msg.disclaimer && (
                   <p className="mt-2 border-t border-slate-200/70 pt-2 text-[10px] leading-snug text-slate-500 dark:border-luxury-gold/15 dark:text-luxury-muted">
@@ -518,6 +734,38 @@ export function GeminiChatPanel({ onClose, embedded = false }) {
           </div>
         )}
 
+        {isListening && (
+          <div className="mb-2.5 flex items-center justify-between gap-2 rounded-xl border border-red-300/70 bg-red-50/90 px-3 py-2 text-xs text-red-900 dark:border-red-500/40 dark:bg-red-950/45 dark:text-red-100">
+            <div className="flex min-w-0 items-center gap-2">
+              <span className="voice-eq" aria-hidden="true">
+                <span className="voice-eq-bar" />
+                <span className="voice-eq-bar" />
+                <span className="voice-eq-bar" />
+              </span>
+              <span className="truncate font-medium">
+                {interimText || `${t("geminiListening")} (${voiceLang === "hi" ? "हिंदी" : "English"})`}
+              </span>
+            </div>
+            <div className="flex shrink-0 items-center gap-1.5">
+              <button
+                type="button"
+                onClick={toggleVoiceLang}
+                className="rounded-full border border-red-300/80 bg-white/80 px-2 py-0.5 text-[10px] font-bold text-red-800 dark:border-red-400/40 dark:bg-black/30 dark:text-red-100"
+                title={t("geminiVoiceLangHint")}
+              >
+                {voiceLang === "hi" ? "HI" : "EN"}
+              </button>
+              <button
+                type="button"
+                onClick={() => stopListening(false)}
+                className="rounded-full bg-red-600 px-2 py-0.5 text-[10px] font-bold text-white"
+              >
+                {t("close")}
+              </button>
+            </div>
+          </div>
+        )}
+
         <div className="flex items-end gap-2">
           <label
             className="grid h-11 w-11 shrink-0 cursor-pointer place-items-center rounded-xl border border-slate-200 bg-white text-village-700 transition hover:bg-village-50 dark:border-luxury-gold/30 dark:bg-luxury-surface dark:text-luxury-gold dark:hover:bg-white/5"
@@ -535,6 +783,26 @@ export function GeminiChatPanel({ onClose, embedded = false }) {
               }}
             />
           </label>
+
+          <button
+            type="button"
+            disabled={sending}
+            onClick={toggleListening}
+            className={`gemini-mic-btn grid h-11 w-11 shrink-0 place-items-center rounded-xl border border-slate-200 bg-white text-village-700 transition hover:bg-village-50 disabled:opacity-50 dark:border-luxury-gold/30 dark:bg-luxury-surface dark:text-luxury-gold dark:hover:bg-white/5 ${
+              isListening ? "is-listening" : ""
+            }`}
+            title={
+              micSupported
+                ? isListening
+                  ? t("geminiMicStop")
+                  : `${t("geminiMicStart")} (${voiceLang === "hi" ? "HI" : "EN"})`
+                : t("geminiMicUnsupported")
+            }
+            aria-label={isListening ? t("geminiMicStop") : t("geminiMicStart")}
+            aria-pressed={isListening}
+          >
+            {isListening ? <MicOff size={18} /> : <Mic size={18} />}
+          </button>
 
           <textarea
             ref={inputRef}

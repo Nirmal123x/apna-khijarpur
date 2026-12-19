@@ -195,6 +195,7 @@ export function CrudSection({
   itemName,
   itemSubtitle,
   itemImage,
+  renderItemExtra,
   apiPrefix = "/admin",
 }) {
   const { t } = useLanguage();
@@ -317,6 +318,11 @@ export function CrudSection({
                 )}
                 <h3 className="text-lg font-bold text-village-900">{itemName(item)}</h3>
                 {itemSubtitle && <p className="mt-2 text-sm text-slate-600">{itemSubtitle(item)}</p>}
+                {renderItemExtra && (
+                  <div className="mt-3">
+                    {renderItemExtra(item, { reload: load, setError, setStatus })}
+                  </div>
+                )}
                 <div className="mt-5 flex gap-3">
                   <button type="button" onClick={() => edit(item)} className="btn-secondary">
                     <Pencil size={16} /> {t("edit")}

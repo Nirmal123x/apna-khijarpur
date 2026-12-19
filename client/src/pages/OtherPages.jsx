@@ -1,12 +1,18 @@
 import { useEffect, useState } from "react";
-import { Clock, ExternalLink, MapPin, Phone, ShoppingBag, Users } from "lucide-react";
+import { Clock, ExternalLink, MapPin, ShoppingBag, Users } from "lucide-react";
 import { Link } from "react-router-dom";
 import { apiFetch } from "../api";
 import { PageHero, EmptyState, ErrorState, LoadingState } from "../components/Common";
+import ShopStatusBadge from "../components/ShopStatusBadge";
+import { AdminContactCard } from "../components/AdminHelplineAndUpdates";
 import { useSiteSettings } from "../context/SiteSettingsContext";
+import { useLanguage } from "../context/LanguageContext";
+import { getShopStatus } from "../utils/shopStatus";
 
 function VillageShopsPage() {
+  const { language } = useLanguage();
   const [shops, setShops] = useState([]);
+  const [statusFilter, setStatusFilter] = useState("all");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -17,9 +23,21 @@ function VillageShopsPage() {
       .finally(() => setLoading(false));
   }, []);
 
+  const filteredShops = shops.filter((shop) => {
+    if (statusFilter === "all") return true;
+    const status = getShopStatus(shop);
+    return status.state === statusFilter;
+  });
+
+  const filterButtons = [
+    { value: "all", labelEn: "All Shops", labelHi: "सभी दुकानें" },
+    { value: "open", labelEn: "Open Now", labelHi: "अभी खुली" },
+    { value: "closed", labelEn: "Closed", labelHi: "बंद हैं" },
+  ];
+
   return (
     <>
-      <PageHero eyebrow="Village services" title="All Shops – सभी दुकानें" subtitle="Verified local shop details will appear here when supplied." />
+      <PageHero eyebrow="Village services" title="All Shops – सभी दुकानें" subtitle="Verified local shop details and live Open / Closed status." />
       <section className="page-shell">
         {loading && <LoadingState text="Loading village shops..." />}
         {error && <ErrorState error={error} />}
@@ -27,35 +45,69 @@ function VillageShopsPage() {
           <EmptyState title="No verified village shop has been added" text="The portal does not invent shop names, addresses, phone numbers, or timings." />
         )}
         {!loading && !error && shops.length > 0 && (
-          <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
-            {shops.map((shop) => (
-              <article key={shop._id} className="card">
-                <span className="rounded-full bg-village-100 px-3 py-1 text-xs font-bold text-village-700">{shop.shopType}</span>
-                <h2 className="mt-4 text-xl font-bold text-village-900">{shop.name}</h2>
-                <p className="mt-2 text-sm text-slate-600">{shop.address}</p>
-                {(shop.openingTime || shop.closingTime) && (
-                  <p className="mt-3 flex items-center gap-2 text-sm text-slate-700">
-                    <Clock size={17} />
-                    {shop.openingTime || "Opening time not added"} – {shop.closingTime || "Closing time not added"}
-                  </p>
-                )}
-                <div className="mt-4 flex flex-wrap gap-3">
-                  {shop.phone && <a href={`tel:${shop.phone}`} className="btn-primary">Call Shop</a>}
-                  {shop.mapUrl && (
-                    <a href={shop.mapUrl} target="_blank" rel="noreferrer" className="btn-secondary">
-                      <MapPin size={17} /> Directions
-                    </a>
-                  )}
-                </div>
-              </article>
-            ))}
-          </div>
+          <>
+            <div className="mb-5 flex flex-wrap gap-2">
+              {filterButtons.map((btn) => (
+                <button
+                  key={btn.value}
+                  type="button"
+                  onClick={() => setStatusFilter(btn.value)}
+                  className={`rounded-full px-4 py-2 text-xs font-semibold transition ${
+                    statusFilter === btn.value
+                      ? "bg-village-700 text-white dark:bg-luxury-gold dark:text-[#11100d]"
+                      : "border border-slate-200 bg-white text-slate-700 hover:bg-village-50 dark:border-luxury-gold/25 dark:bg-luxury-surface dark:text-luxury-ivory"
+                  }`}
+                >
+                  {language === "hi" ? btn.labelHi : btn.labelEn}
+                </button>
+              ))}
+            </div>
+            {filteredShops.length === 0 ? (
+              <EmptyState
+                title={language === "hi" ? "इस श्रेणी में कोई दुकान नहीं मिली" : "No shops match this status"}
+                text={language === "hi" ? "सभी दुकानें देखने के लिए 'सभी दुकानें' चुनें।" : "Switch back to 'All Shops' to view every verified shop."}
+              />
+            ) : (
+              <div className="grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+                {filteredShops.map((shop) => (
+                  <article key={shop._id} className="card">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <span className="rounded-full bg-village-100 px-3 py-1 text-xs font-bold text-village-700">{shop.shopType}</span>
+                      <ShopStatusBadge shop={shop} />
+                    </div>
+                    <h2 className="mt-4 text-xl font-bold text-village-900">{shop.name}</h2>
+                    <p className="mt-2 text-sm text-slate-600">{shop.address}</p>
+                    {shop.statusNote && (
+                      <p className="mt-2 text-xs font-medium text-amber-800 dark:text-luxury-gold">{shop.statusNote}</p>
+                    )}
+                    {(shop.openingTime || shop.closingTime) && (
+                      <p className="mt-3 flex items-center gap-2 text-sm text-slate-700">
+                        <Clock size={17} />
+                        {shop.openingTime || "Opening time not added"} – {shop.closingTime || "Closing time not added"}
+                      </p>
+                    )}
+                    <div className="mt-4 flex flex-wrap gap-3">
+                      {shop.phone && <a href={`tel:${shop.phone}`} className="btn-primary">Call Shop</a>}
+                      {shop.mapUrl && (
+                        <a href={shop.mapUrl} target="_blank" rel="noreferrer" className="btn-secondary">
+                          <MapPin size={17} /> Directions
+                        </a>
+                      )}
+                    </div>
+                  </article>
+                ))}
+              </div>
+            )}
+          </>
         )}
         <div className="mt-5 card">
           <ShoppingBag className="text-village-700" />
           <h2 className="mt-4 text-xl font-bold text-village-900">Agriculture shops</h2>
           <p className="mt-2 text-slate-600">Khijarpur currently has no agriculture shop. Use the verified nearby-shop section for farming needs.</p>
           <Link to="/kisan-sahayata-kendra" className="btn-primary mt-5">Nearby Agriculture Shops</Link>
+        </div>
+        <div className="mt-5">
+          <AdminContactCard compact />
         </div>
       </section>
     </>
@@ -115,21 +167,17 @@ export default function OtherPages({ page }) {
   if (page === "contact") {
     return (
       <>
-        <PageHero eyebrow="Get directions" title="Contact Us – संपर्क करें" subtitle="Use the village map or official services for verified information." />
-        <section className="page-shell">
+        <PageHero eyebrow="Get directions & help" title="Contact Us – संपर्क करें" subtitle="Call the portal administrator for details, live village updates, or directions." />
+        <section className="page-shell space-y-5">
+          <AdminContactCard />
           <div className="card">
             <MapPin className="text-village-700" />
             <h2 className="mt-4 text-xl font-bold text-village-900">Khijarpur location</h2>
             <p className="mt-3 whitespace-pre-line text-slate-600">
               {settings.contactInfoText ||
-                "No personal or office phone number has been supplied for this portal."}
+                "Khijarpur, District Jhalawar (झालावाड़), Rajasthan – PIN 326036."}
             </p>
             <div className="mt-5 flex flex-wrap gap-3">
-              {settings.contactPhone && (
-                <a href={`tel:${settings.contactPhone}`} className="btn-secondary">
-                  <Phone size={18} /> {settings.contactPhone}
-                </a>
-              )}
               <a
                 href={mapUrl}
                 target="_blank"

@@ -1,6 +1,8 @@
 const mongoose = require("mongoose");
 
 const {
+  DEFAULT_ADMIN_NAME,
+  DEFAULT_CONTACT_PHONE,
   ALLOWED_THEMES,
   ALLOWED_THEME_TEMPLATES,
   ALLOWED_LAYOUT_STYLES,
@@ -54,7 +56,10 @@ const siteSettingsSchema = new mongoose.Schema(
     templeInfoText: { type: String, trim: true, default: "" },
     communityInfoText: { type: String, trim: true, default: "" },
     contactInfoText: { type: String, trim: true, default: "" },
-    contactPhone: { type: String, trim: true, default: "" },
+    adminName: { type: String, trim: true, default: DEFAULT_ADMIN_NAME },
+    contactPhone: { type: String, trim: true, default: DEFAULT_CONTACT_PHONE },
+    showAdminContact: { type: Boolean, default: true },
+    liveUpdateNote: { type: String, trim: true, default: "" },
     mapUrl: {
       type: String,
       trim: true,

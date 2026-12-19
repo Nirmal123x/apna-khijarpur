@@ -131,6 +131,28 @@ const translations = {
   colorPaletteLabel: { en: "Color Palette", hi: "कलर पैलेट" },
   typographyLabel: { en: "Typography Style", hi: "फॉन्ट स्टाइल" },
   resetLook: { en: "Reset", hi: "रीसेट" },
+  geminiMicStart: { en: "Speak with microphone", hi: "माइक से बोलें" },
+  geminiMicStop: { en: "Stop listening", hi: "सुनना बंद करें" },
+  geminiListening: { en: "Listening...", hi: "सुन रहे हैं..." },
+  geminiMicUnsupported: {
+    en: "Voice input is not supported in this browser. Try Chrome, Edge, or Safari.",
+    hi: "इस ब्राउज़र में माइक से बोलने की सुविधा नहीं है। Chrome, Edge, या Safari का उपयोग करें।",
+  },
+  geminiMicDenied: {
+    en: "Microphone permission was denied. Please allow mic access in browser settings.",
+    hi: "माइक्रोफ़ोन की अनुमति नहीं मिली। ब्राउज़र सेटिंग्स में माइक चालू करें।",
+  },
+  geminiMicNoSpeech: {
+    en: "No speech detected. Tap the mic and speak clearly.",
+    hi: "आवाज़ सुनाई नहीं दी। माइक दबाएं और साफ बोलें।",
+  },
+  geminiMicError: {
+    en: "Could not access the microphone. Please check your device mic and try again.",
+    hi: "माइक्रोफ़ोन काम नहीं कर सका। कृपया माइक जांचकर फिर से कोशिश करें।",
+  },
+  geminiSpeak: { en: "Read aloud", hi: "सुनें" },
+  geminiStopSpeak: { en: "Stop audio", hi: "रोकें" },
+  geminiVoiceLangHint: { en: "Voice language", hi: "बोलने की भाषा" },
 };
 
 export function LanguageProvider({ children }) {

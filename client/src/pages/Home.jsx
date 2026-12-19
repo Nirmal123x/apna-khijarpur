@@ -23,6 +23,7 @@ import {
   SpotlightCard,
 } from "../components/CreativeTemplate";
 import { GeminiPromptButton } from "../components/GeminiAssistant";
+import { LiveUpdatesSection } from "../components/AdminHelplineAndUpdates";
 import { useLookStudio } from "../components/LookStudio";
 import { FULL_LOOK_PRESETS, useTheme } from "../context/ThemeContext";
 import { useSiteSettings } from "../context/SiteSettingsContext";
@@ -171,6 +172,9 @@ export default function Home() {
           <AnimatedStat value={6} label="Full Website Looks" sublabel="Switch layouts, outlines, colors & fonts live" />
           <AnimatedStat value="EN / हिं" label="Bilingual + AI" sublabel="Gemini backend assistant & dark village mode" />
         </div>
+
+        {/* Live Village Updates & Admin Helpline */}
+        <LiveUpdatesSection />
 
         {/* Live Website Look & Outline Switcher Bar */}
         <SpotlightCard className="p-6">

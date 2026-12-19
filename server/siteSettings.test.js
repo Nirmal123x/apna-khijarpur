@@ -32,4 +32,18 @@ test("normalizeSiteSettings falls back safely for legacy or invalid documents", 
   assert.equal(normalized.layoutStyle, "classic");
   assert.equal(normalized.outlineStyle, "soft");
   assert.equal(normalized.fontPreset, "heritage");
+  assert.equal(normalized.adminName, "Nirmal Dangi");
+  assert.equal(normalized.contactPhone, "7568031559");
+  assert.equal(normalized.showAdminContact, true);
+});
+
+test("normalizeSiteSettings preserves custom admin contact and allows hiding it", () => {
+  const normalized = normalizeSiteSettings({
+    adminName: "Nirmal Dangi",
+    contactPhone: "7568031559",
+    showAdminContact: false,
+    liveUpdateNote: "Mandis open today",
+  });
+  assert.equal(normalized.showAdminContact, false);
+  assert.equal(normalized.liveUpdateNote, "Mandis open today");
 });

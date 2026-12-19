@@ -473,6 +473,64 @@ html.dark .gemini-msg-ai {
   animation-delay: 0.3s;
 }
 
+/* Gemini Voice Mic & Equalizer */
+.gemini-mic-btn {
+  position: relative;
+}
+
+.gemini-mic-btn.is-listening {
+  background: linear-gradient(135deg, #dc2626 0%, #ea580c 100%) !important;
+  color: #ffffff !important;
+  border-color: transparent !important;
+  box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.55);
+  animation: mic-pulse 1.5s ease-out infinite;
+}
+
+@keyframes mic-pulse {
+  0% {
+    box-shadow: 0 0 0 0 rgba(220, 38, 38, 0.55);
+  }
+  70% {
+    box-shadow: 0 0 0 10px rgba(220, 38, 38, 0);
+  }
+  100% {
+    box-shadow: 0 0 0 0 rgba(220, 38, 38, 0);
+  }
+}
+
+.voice-eq {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 14px;
+}
+
+.voice-eq-bar {
+  width: 3px;
+  height: 100%;
+  border-radius: 9999px;
+  background: #dc2626;
+  animation: eq-bounce 0.85s ease-in-out infinite;
+}
+
+.voice-eq-bar:nth-child(2) {
+  animation-delay: 0.16s;
+}
+
+.voice-eq-bar:nth-child(3) {
+  animation-delay: 0.32s;
+}
+
+@keyframes eq-bounce {
+  0%,
+  100% {
+    transform: scaleY(0.35);
+  }
+  50% {
+    transform: scaleY(1);
+  }
+}
+
 @keyframes typing-bounce {
   0%,
   80%,
@@ -504,7 +562,9 @@ html.dark .gemini-msg-ai {
   .creative-hero-frame::after,
   .shimmer-surface,
   .gemini-orb-btn::before,
-  .typing-dot {
+  .typing-dot,
+  .gemini-mic-btn.is-listening,
+  .voice-eq-bar {
     animation: none;
   }
 

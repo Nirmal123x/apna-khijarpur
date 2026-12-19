@@ -3,6 +3,7 @@ import { ArrowLeft, ChevronRight, LogOut, Sliders, Sparkles, Trash2 } from "luci
 import { Link } from "react-router-dom";
 import { apiFetch, assetUrl } from "../api";
 import { EmptyState, ErrorState, LoadingState } from "../components/Common";
+import ShopStatusBadge from "../components/ShopStatusBadge";
 import {
   FONT_PRESET_OPTIONS,
   LAYOUT_STYLE_OPTIONS,
@@ -81,12 +82,20 @@ const problemFields = [
   { name: "published", label: "Publish recommendation", type: "checkbox", defaultValue: true },
 ];
 
+const shopStatusOptions = [
+  { value: "auto", label: "Auto (use timings / समय के अनुसार)" },
+  { value: "open", label: "Open (खुला है)" },
+  { value: "closed", label: "Closed (बंद है)" },
+];
+
 const shopFields = [
   { name: "name", label: "Shop name", required: true },
   { name: "shopType", label: "Shop type", type: "select", options: ["Fertilizer", "Pesticide", "Seed", "All", "Other"] },
   { name: "address", label: "Address", type: "textarea", required: true },
   { name: "phone", label: "Phone number" },
   { name: "openingHours", label: "Opening hours" },
+  { name: "openStatus", label: "Shop open / closed status", type: "select", defaultValue: "auto", options: shopStatusOptions },
+  { name: "statusNote", label: "Status note (optional, e.g. Closed for festival)" },
   { name: "mapUrl", label: "Google Maps URL" },
   { name: "distanceFromKhijarpur", label: "Distance from Khijarpur" },
   { name: "verified", label: "Verified shop details", type: "checkbox" },
@@ -104,9 +113,76 @@ const villageShopFields = [
   { name: "phone", label: "Phone number" },
   { name: "openingTime", label: "Shop opens at", type: "time" },
   { name: "closingTime", label: "Shop closes at", type: "time" },
+  { name: "openStatus", label: "Shop open / closed status", type: "select", defaultValue: "auto", options: shopStatusOptions },
+  { name: "statusNote", label: "Status note (optional, e.g. Reopens at 4 PM)" },
   { name: "mapUrl", label: "Google Maps URL" },
   { name: "verified", label: "Verified shop details", type: "checkbox" },
 ];
+
+function ShopQuickStatusControls({ token, endpoint, item, reload, setError, setStatus }) {
+  const [updating, setUpdating] = useState(false);
+
+  async function changeStatus(nextStatus) {
+    setUpdating(true);
+    setError("");
+    setStatus("");
+    try {
+      await apiFetch(
+        `/admin/${endpoint}/${item._id}`,
+        { method: "PUT", body: JSON.stringify({ openStatus: nextStatus }) },
+        token
+      );
+      setStatus(
+        `${item.name} marked as ${
+          nextStatus === "open" ? "Open" : nextStatus === "closed" ? "Closed" : "Auto (by timing)"
+        }.`
+      );
+      await reload();
+    } catch (requestError) {
+      setError(requestError.message);
+    } finally {
+      setUpdating(false);
+    }
+  }
+
+  const current = item.openStatus || "auto";
+  const buttons = [
+    { value: "open", label: "Open / खुला", activeClass: "bg-emerald-600 text-white border-emerald-600" },
+    { value: "closed", label: "Closed / बंद", activeClass: "bg-red-600 text-white border-red-600" },
+    { value: "auto", label: "Auto", activeClass: "bg-village-700 text-white border-village-700 dark:bg-luxury-gold dark:text-[#11100d]" },
+  ];
+
+  return (
+    <div className="space-y-2.5">
+      <div className="flex flex-wrap items-center gap-2">
+        <ShopStatusBadge shop={item} />
+        {item.statusNote && (
+          <span className="text-xs text-slate-500 dark:text-luxury-muted">{item.statusNote}</span>
+        )}
+      </div>
+      <div className="flex flex-wrap gap-1.5">
+        {buttons.map((btn) => {
+          const active = current === btn.value;
+          return (
+            <button
+              key={btn.value}
+              type="button"
+              disabled={updating || active}
+              onClick={() => changeStatus(btn.value)}
+              className={`rounded-lg border px-2.5 py-1.5 text-[11px] font-bold transition disabled:cursor-default ${
+                active
+                  ? btn.activeClass
+                  : "border-slate-300 bg-white text-slate-700 hover:bg-slate-50 dark:border-luxury-gold/25 dark:bg-luxury-surface dark:text-luxury-ivory dark:hover:bg-white/5"
+              }`}
+            >
+              {btn.label}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
 
 const announcementFields = [
   { name: "title", label: "Announcement title", required: true },
@@ -160,7 +236,10 @@ const portalControlFields = [
   { name: "showVillagePhotos", label: "Show Village Photos Gallery", type: "checkbox", defaultValue: true },
   { name: "showVillageShops", label: "Show All Shops Section", type: "checkbox", defaultValue: true },
   { name: "showCommunityPage", label: "Show Village Community Section", type: "checkbox", defaultValue: true },
-  { name: "contactPhone", label: "Village / Helpline Phone" },
+  { name: "showAdminContact", label: "Show Admin Contact / Call Button on Website", type: "checkbox", defaultValue: true },
+  { name: "adminName", label: "Admin Name (displayed for helpline)" },
+  { name: "contactPhone", label: "Admin / Helpline Phone Number" },
+  { name: "liveUpdateNote", label: "Live Update Message (shown on Home Live Updates card)", type: "textarea" },
   { name: "mapUrl", label: "Village Google Maps URL" },
   { name: "aboutVillageText", label: "About Village Page Custom Info", type: "textarea" },
   { name: "chavaliRiverText", label: "Chavali River Page Custom Info", type: "textarea" },
@@ -592,6 +671,14 @@ export default function AdminDashboard() {
         fields={shopFields}
         itemName={(item) => item.name}
         itemSubtitle={(item) => `${item.shopType} • ${item.address}`}
+        renderItemExtra={(item, helpers) => (
+          <ShopQuickStatusControls
+            token={token}
+            endpoint="agriculture-shops"
+            item={item}
+            {...helpers}
+          />
+        )}
       />
     ),
     "Village Shops": (
@@ -602,6 +689,14 @@ export default function AdminDashboard() {
         fields={villageShopFields}
         itemName={(item) => item.name}
         itemSubtitle={(item) => `${item.shopType} • ${item.address}`}
+        renderItemExtra={(item, helpers) => (
+          <ShopQuickStatusControls
+            token={token}
+            endpoint="village-shops"
+            item={item}
+            {...helpers}
+          />
+        )}
       />
     ),
     Announcements: (

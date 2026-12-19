@@ -22,9 +22,16 @@ function pickAllowed(value, allowed, fallback) {
   return allowed.includes(value) ? value : fallback;
 }
 
+const DEFAULT_ADMIN_NAME = "Nirmal Dangi";
+const DEFAULT_CONTACT_PHONE = "7568031559";
+
 function normalizeSiteSettings(settings = {}) {
   return {
     ...settings,
+    adminName: String(settings.adminName || "").trim() || DEFAULT_ADMIN_NAME,
+    contactPhone: String(settings.contactPhone || "").trim() || DEFAULT_CONTACT_PHONE,
+    showAdminContact: settings.showAdminContact !== false,
+    liveUpdateNote: String(settings.liveUpdateNote || "").trim(),
     defaultTheme: pickAllowed(settings.defaultTheme, ALLOWED_THEMES, "dark"),
     themeTemplate: pickAllowed(
       settings.themeTemplate,
@@ -50,6 +57,8 @@ function normalizeSiteSettings(settings = {}) {
 }
 
 module.exports = {
+  DEFAULT_ADMIN_NAME,
+  DEFAULT_CONTACT_PHONE,
   ALLOWED_THEMES,
   ALLOWED_THEME_TEMPLATES,
   ALLOWED_LAYOUT_STYLES,

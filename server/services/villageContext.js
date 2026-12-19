@@ -51,7 +51,13 @@ async function loadVillageContext() {
         settings.templeInfoText && `Temple: ${truncate(settings.templeInfoText, 300)}`,
         settings.communityInfoText && `Community: ${truncate(settings.communityInfoText, 250)}`,
         settings.contactInfoText && `Contact info: ${truncate(settings.contactInfoText, 200)}`,
-        settings.contactPhone && `Helpline phone: ${settings.contactPhone}`,
+        settings.liveUpdateNote && `Live update: ${truncate(settings.liveUpdateNote, 200)}`,
+        settings.showAdminContact !== false && settings.adminName
+          ? `Portal admin: ${settings.adminName}`
+          : "",
+        settings.showAdminContact !== false && settings.contactPhone
+          ? `Admin/Helpline phone (can call for details): ${settings.contactPhone}`
+          : "",
         settings.showAnnouncementBanner && settings.announcementBanner
           ? `Active banner: ${truncate(settings.announcementBanner, 200)}`
           : "",
@@ -108,7 +114,7 @@ async function loadVillageContext() {
     if (agriShops.length) {
       sections.push(
         `Verified nearby agriculture shops:\n- ${agriShops
-          .map((s) => `${s.name} (${s.shopType}) - ${truncate(s.address, 100)}${s.phone ? `, phone: ${s.phone}` : ""}`)
+          .map((s) => `${s.name} (${s.shopType}, status: ${s.openStatus || "auto"}${s.statusNote ? ` - ${truncate(s.statusNote, 60)}` : ""}) - ${truncate(s.address, 100)}${s.phone ? `, phone: ${s.phone}` : ""}`)
           .join("\n- ")}`
       );
     }
@@ -116,7 +122,7 @@ async function loadVillageContext() {
     if (villageShops.length) {
       sections.push(
         `Verified village shops:\n- ${villageShops
-          .map((s) => `${s.name} (${s.shopType}) - ${truncate(s.address, 100)}${s.phone ? `, phone: ${s.phone}` : ""}`)
+          .map((s) => `${s.name} (${s.shopType}, status: ${s.openStatus || "auto"}${s.statusNote ? ` - ${truncate(s.statusNote, 60)}` : ""}) - ${truncate(s.address, 100)}${s.phone ? `, phone: ${s.phone}` : ""}`)
           .join("\n- ")}`
       );
     }

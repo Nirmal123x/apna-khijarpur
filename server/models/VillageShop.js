@@ -12,6 +12,12 @@ const villageShopSchema = new mongoose.Schema(
     phone: { type: String, trim: true, default: "" },
     openingTime: { type: String, default: "" },
     closingTime: { type: String, default: "" },
+    openStatus: {
+      type: String,
+      enum: ["auto", "open", "closed"],
+      default: "auto",
+    },
+    statusNote: { type: String, trim: true, default: "" },
     mapUrl: { type: String, default: "" },
     verified: { type: Boolean, default: false },
   },

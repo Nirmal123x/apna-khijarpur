@@ -286,6 +286,18 @@ export default function Layout() {
               <p className="mt-2 text-sm text-village-100 dark:text-luxury-muted">
                 Khijarpur, Jhalawar (झालावाड़), Rajasthan – PIN 326036
               </p>
+              {settings.showAdminContact !== false && (
+                <p className="mt-3 text-sm text-village-100 dark:text-luxury-ivory">
+                  Admin: <strong>{settings.adminName || "Nirmal Dangi"}</strong>{" "}
+                  •{" "}
+                  <a
+                    href={`tel:${String(settings.contactPhone || "7568031559").replace(/\s+/g, "")}`}
+                    className="underline"
+                  >
+                    {settings.contactPhone || "7568031559"}
+                  </a>
+                </p>
+              )}
             </div>
             <div>
               <h2 className="font-semibold dark:text-luxury-gold">Farmer safety</h2>
