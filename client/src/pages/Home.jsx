@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import FarmerServices from "../components/FarmerServices";
 import { LiveUpdatesSection } from "../components/AdminHelplineAndUpdates";
@@ -8,10 +8,11 @@ import { FULL_LOOK_PRESETS, useTheme } from "../context/ThemeContext";
 import { useSiteSettings } from "../context/SiteSettingsContext";
 import { useLookStudio } from "../components/LookStudio";
 import { GeminiPromptButton } from "../components/GeminiAssistant";
+import { observeOffscreenAnimations } from "../utils/perf";
 
 const QUICK_TILES = [
   { emoji: "🏘️", title: "गाँव के बारे में", text: "पता, नक्शा और चवाली नदी", to: "/about-village" },
-  { emoji: "📚", title: "पढ़ाई और करियर", text: "कक्षा 1–8, ITI, पुलिस और नौकरी", to: "/padhai" },
+  { emoji: "📚", title: "मुफ़्त किताबें और YouTube", text: "NCERT PDF, कक्षा वीडियो और करियर", to: "/padhai" },
   { emoji: "🌾", title: "किसान सहायता", text: "PM-KISAN, बीमा, मंडी और फसल मदद", to: "/kisan-sahayata-kendra" },
   { emoji: "📞", title: "मदद और 112 / 108", text: "आपात और गाँव के ज़रूरी नंबर", to: "/madad" },
   { emoji: "🏪", title: "दुकानें (खुली / बंद)", text: "कौन-सी दुकान अभी खुली है", to: "/all-shops" },
@@ -27,6 +28,11 @@ export default function Home() {
   const [videoLoaded, setVideoLoaded] = useState(false);
   const [installPrompt, setInstallPrompt] = useState(null);
   const [showInstallSteps, setShowInstallSteps] = useState(false);
+  const pageRef = useRef(null);
+
+  useEffect(() => {
+    return observeOffscreenAnimations(pageRef.current);
+  }, []);
 
   const mapUrl =
     settings.mapUrl ||
@@ -62,7 +68,7 @@ export default function Home() {
     "अपना खिजरपुर। जिला झालावाड़, राजस्थान, पिन 326036। यहाँ गाँव की जानकारी, पढ़ाई, किसान सेवाएँ, दुकानों के खुलने का समय और तुरंत मदद के नंबर एक ही जगह मिलेंगे।";
 
   return (
-    <div className="page-shell space-y-6">
+    <div ref={pageRef} className="page-shell space-y-6">
       {/* 1. Simple 360px-first Hero Section */}
       <section className="creative-hero-frame p-5 sm:p-8" aria-labelledby="home-hero-title">
         <div className="relative z-10 space-y-4">
@@ -153,7 +159,7 @@ export default function Home() {
       </section>
 
       {/* 4. Live Village Updates & Admin Helpline (Nirmal Dangi / 7568031559) */}
-      <section aria-label="लाइव अपडेट और एडमिन संपर्क" className="space-y-3">
+      <section aria-label="लाइव अपडेट और एडमिन संपर्क" className="anim-scope space-y-3">
         <LiveUpdatesSection />
         <SectionActionBar
           text="ताज़ा गाँव अपडेट और एडमिन सहायता। किसी भी जानकारी के लिए निर्मल डांगी से 7568031559 पर कॉल कर सकते हैं।"
@@ -203,8 +209,9 @@ export default function Home() {
                   src="/main-village.jpg"
                   alt="अपना खिजरपुर गाँव का दृश्य – वीडियो चलाने के लिए बटन दबाएं"
                   loading="lazy"
-                  width="800"
-                  height="450"
+                  decoding="async"
+                  width="640"
+                  height="640"
                   className="h-64 w-full object-cover opacity-75"
                 />
                 <div className="absolute inset-0 flex items-center justify-center bg-black/35 p-4">
@@ -225,7 +232,7 @@ export default function Home() {
 
       {/* 6. Official Farmer Portals */}
       {settings.showFarmerServices !== false && (
-        <section className="space-y-3" aria-label="सरकारी किसान पोर्टल">
+        <section className="anim-scope space-y-3" aria-label="सरकारी किसान पोर्टल">
           <FarmerServices heading="🌾 किसान पोर्टल (सरकारी लिंक)" />
           <SectionActionBar
             text="किसानों के लिए 6 सरकारी लिंक: PM-KISAN, फसल बीमा, मंडी भाव, e-NAM, मिट्टी जांच कार्ड और मौसम जानकारी।"

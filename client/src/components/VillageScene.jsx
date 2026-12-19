@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+// Static lightweight VillageBackground for smooth 60fps scrolling on all phones.
 
 const STARS = [
   { cx: 110, cy: 90, r: 1.4, delay: "0s" },
@@ -44,26 +44,8 @@ export function OrbitalSphere({ className = "" }) {
 }
 
 export function VillageBackground({ fixed = true, forcedProgress = null }) {
-  const [scrollProgress, setScrollProgress] = useState(0);
-
-  useEffect(() => {
-    if (forcedProgress !== null) return undefined;
-
-    function handleScroll() {
-      const maxScroll = Math.max(
-        document.documentElement.scrollHeight - window.innerHeight,
-        600
-      );
-      const ratio = Math.min(1, Math.max(0, window.scrollY / Math.min(maxScroll, 950)));
-      setScrollProgress(ratio);
-    }
-
-    handleScroll();
-    window.addEventListener("scroll", handleScroll, { passive: true });
-    return () => window.removeEventListener("scroll", handleScroll);
-  }, [forcedProgress]);
-
-  const progress = forcedProgress !== null ? forcedProgress : scrollProgress;
+  // Static dusk progress avoids React re-renders and SVG repaints on every scroll frame.
+  const progress = forcedProgress !== null ? forcedProgress : 0.35;
   const nightOpacity = Math.min(1, Math.max(0, progress * 1.15));
   const sunsetOpacity = Math.max(0.08, 1 - progress * 0.92);
   const sunY = 470 + progress * 220;
@@ -79,13 +61,17 @@ export function VillageBackground({ fixed = true, forcedProgress = null }) {
       className={`${
         fixed ? "fixed inset-0" : "absolute inset-0"
       } pointer-events-none overflow-hidden select-none`}
+      style={{
+        contain: "strict",
+        background: "linear-gradient(180deg, #0d0b0a 0%, #241710 58%, #0e0d0a 100%)",
+      }}
       aria-hidden="true"
     >
-      {/* VILLAGE BACKGROUND (SVG) */}
+      {/* VILLAGE BACKGROUND (SVG - hidden on narrow phones for 60fps smooth scrolling) */}
       <svg
         viewBox="0 0 1440 900"
         preserveAspectRatio="xMidYMid slice"
-        className="h-full w-full"
+        className="hidden h-full w-full md:block"
       >
         <defs>
           <linearGradient id="village-sky-sunset" x1="0" y1="0" x2="0" y2="1">

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { memo, useCallback, useEffect, useState } from "react";
 import {
   Check,
   Copy,
@@ -27,7 +27,7 @@ function formatWhatsAppUrl(phone, adminName, language) {
   return `https://wa.me/${fullNumber}?text=${encodeURIComponent(text)}`;
 }
 
-export function AdminContactCard({ compact = false, className = "" }) {
+function AdminContactCardInner({ compact = false, className = "" }) {
   const { settings } = useSiteSettings();
   const { language } = useLanguage();
   const [copied, setCopied] = useState(false);
@@ -82,8 +82,8 @@ export function AdminContactCard({ compact = false, className = "" }) {
             {!compact && (
               <p className="mt-2 text-xs leading-relaxed text-slate-600 dark:text-luxury-muted">
                 {language === "hi"
-                  ? "दुकान खुलने/बंद होने, गांव की जानकारी, फोटो या पोर्टल सहायता के लिए सीधे कॉल या व्हाट्सऐप करें।"
-                  : "Call or message directly for village details, shop Open/Closed updates, photo uploads, or portal help."}
+                  ? "दुकान खुलने/बंद होने, गाँव की जानकारी या पोर्टल मदद के लिए कॉल करें। पढ़ाई की किताबों और YouTube वीडियो के लिए ‘📚 पढ़ाई’ पेज देखें।"
+                  : "Call for village details, shop Open/Closed updates, or portal help. For free books and YouTube videos, open the Study (/padhai) page directly."}
               </p>
             )}
           </div>
@@ -111,7 +111,9 @@ export function AdminContactCard({ compact = false, className = "" }) {
   );
 }
 
-export function LiveUpdatesSection() {
+export const AdminContactCard = memo(AdminContactCardInner);
+
+function LiveUpdatesSectionInner() {
   const { settings } = useSiteSettings();
   const { language } = useLanguage();
   const [liveData, setLiveData] = useState({
@@ -150,7 +152,9 @@ export function LiveUpdatesSection() {
 
   useEffect(() => {
     refresh();
-    const timer = window.setInterval(refresh, 60_000);
+    const timer = window.setInterval(() => {
+      if (!document.hidden) refresh();
+    }, 60_000);
     return () => window.clearInterval(timer);
   }, [refresh]);
 
@@ -221,3 +225,5 @@ export function LiveUpdatesSection() {
     </div>
   );
 }
+
+export const LiveUpdatesSection = memo(LiveUpdatesSectionInner);

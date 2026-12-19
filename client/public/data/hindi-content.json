@@ -21,6 +21,19 @@
     { "id": "school", "role": "स्कूल", "name": "", "phone": "", "emoji": "🏫" },
     { "id": "anm-asha", "role": "ANM / आशा", "name": "", "phone": "", "emoji": "🏥" }
   ],
+  "freeBooks": [
+    { "id": "ncert-books", "title": "NCERT किताबें (कक्षा 1–12 हिंदी PDF)", "url": "https://ncert.nic.in/textbook.php" },
+    { "id": "epathshala", "title": "ePathshala (किताबें और ऑडियो)", "url": "https://epathshala.ncert.gov.in/" },
+    { "id": "diksha", "title": "DIKSHA पोर्टल (NCERT / राजस्थान)", "url": "https://diksha.gov.in/" },
+    { "id": "rbse-board", "title": "RBSE राजस्थान बोर्ड", "url": "https://rajeduboard.rajasthan.gov.in/" }
+  ],
+  "freeYoutubeChannels": [
+    { "id": "yt-ncert", "title": "NCERT Official", "url": "https://www.youtube.com/@NCERTOFFICIAL" },
+    { "id": "yt-khan-hindi", "title": "Khan Academy Hindi", "url": "https://www.youtube.com/@KhanAcademyHindi" },
+    { "id": "yt-dear-sir", "title": "Dear Sir", "url": "https://www.youtube.com/@DearSir" },
+    { "id": "yt-utkarsh", "title": "Utkarsh Classes", "url": "https://www.youtube.com/@UTKARSHCLASSES13" },
+    { "id": "yt-pw-hindi", "title": "PW Hindi Medium", "url": "https://www.youtube.com/@pw-hindimedium" }
+  ],
   "careerPaths": [
     {
       "id": "class-1-8",

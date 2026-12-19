@@ -1,5 +1,4 @@
 import { useRef } from "react";
-import { motion } from "framer-motion";
 import { AlertCircle, LoaderCircle } from "lucide-react";
 
 const SPHERE_COLUMNS = 8;
@@ -74,10 +73,8 @@ export function PageHero({ eyebrow, title, subtitle, children, backgroundImage }
           <PhotoSphere />
         </div>
       )}
-      <motion.div
-        initial={{ opacity: 0, y: 18 }}
-        animate={{ opacity: 1, y: 0 }}
-        className={`relative z-10 mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:py-20 ${
+      <div
+        className={`hero-enter relative z-10 mx-auto max-w-7xl px-4 py-12 sm:px-6 lg:py-20 ${
           backgroundImage ? "xl:pr-[470px]" : ""
         }`}
       >
@@ -89,7 +86,7 @@ export function PageHero({ eyebrow, title, subtitle, children, backgroundImage }
         <h1 className="max-w-4xl font-serif text-3xl font-bold tracking-tight sm:text-5xl">{title}</h1>
         {subtitle && <p className="mt-4 max-w-3xl text-base text-village-100 dark:text-luxury-muted sm:text-lg">{subtitle}</p>}
         {children}
-      </motion.div>
+      </div>
     </section>
   );
 }

@@ -8,12 +8,12 @@ import { GeminiAssistantProvider } from "./components/GeminiAssistant";
 import { LookStudioProvider } from "./components/LookStudio";
 import Layout from "./components/Layout";
 import Home from "./pages/Home";
-import PadhaiPage from "./pages/PadhaiPage";
-import MadadPage from "./pages/MadadPage";
-import VillageInformation from "./pages/VillageInformation";
-import OtherPages from "./pages/OtherPages";
 
-// Lazy-load secondary/heavy routes so initial 360px Slow-3G load stays very small and fast
+// Lazy-load secondary routes including career/study (/padhai) and class 1-8 school (/village-school)
+const PadhaiPage = lazy(() => import("./pages/PadhaiPage"));
+const MadadPage = lazy(() => import("./pages/MadadPage"));
+const VillageInformation = lazy(() => import("./pages/VillageInformation"));
+const OtherPages = lazy(() => import("./pages/OtherPages"));
 const VillagePhotos = lazy(() => import("./pages/VillagePhotos"));
 const VillageSchool = lazy(() => import("./pages/VillageSchool"));
 const SchoolDashboard = lazy(() => import("./pages/SchoolDashboard"));

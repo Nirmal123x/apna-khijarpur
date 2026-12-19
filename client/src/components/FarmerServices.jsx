@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { OrbitalSphere } from "./VillageScene";
 
@@ -46,12 +47,12 @@ export const OFFICIAL_FARMER_SERVICES = [
   },
 ];
 
-export default function FarmerServices({ showSphere = true, heading = "Kisan Portals", compact = false }) {
+function FarmerServices({ showSphere = true, heading = "Kisan Portals", compact = false }) {
   return (
     <section
       className={`relative overflow-hidden rounded-3xl border transition-colors ${
         compact ? "px-5 py-7 sm:px-8" : "px-5 py-9 sm:px-10 sm:py-12"
-      } border-village-200/80 bg-white/90 shadow-soft dark:border-luxury-border dark:bg-black/35 dark:shadow-luxury dark:backdrop-blur-md`}
+      } border-village-200/80 bg-white shadow-soft dark:border-luxury-border dark:bg-[#14110c] dark:shadow-luxury`}
     >
       {showSphere && (
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-25 dark:opacity-80">
@@ -106,3 +107,5 @@ export default function FarmerServices({ showSphere = true, heading = "Kisan Por
     </section>
   );
 }
+
+export default memo(FarmerServices);

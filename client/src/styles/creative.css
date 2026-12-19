@@ -123,17 +123,13 @@ html:not(.dark) .firefly {
 .creative-hero-frame::after {
   content: "";
   position: absolute;
-  inset: -40%;
+  inset: 0;
   pointer-events: none;
-  background: conic-gradient(
-    from 180deg at 50% 50%,
-    transparent 0deg,
-    rgba(212, 175, 106, 0.08) 90deg,
-    transparent 180deg,
-    rgba(230, 138, 46, 0.1) 270deg,
-    transparent 360deg
+  background: radial-gradient(
+    circle at 80% 22%,
+    rgba(212, 175, 106, 0.14),
+    transparent 52%
   );
-  animation: aurora-spin 26s linear infinite;
 }
 
 @keyframes aurora-spin {
@@ -152,20 +148,18 @@ html:not(.dark) .firefly {
   font-weight: 700;
   letter-spacing: 0.2em;
   text-transform: uppercase;
-  background: rgba(212, 175, 106, 0.14);
-  border: 1px solid rgba(212, 175, 106, 0.38);
+  background: rgba(212, 175, 106, 0.18);
+  border: 1px solid rgba(212, 175, 106, 0.42);
   color: #f4dfb4;
-  backdrop-filter: blur(8px);
 }
 
 .creative-glass-panel {
   border-radius: 1.5rem;
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(244, 223, 180, 0.22);
-  backdrop-filter: blur(14px);
+  background: rgba(20, 17, 12, 0.45);
+  border: 1px solid rgba(244, 223, 180, 0.24);
 }
 
-/* 4. Interactive spotlight card */
+/* 4. Interactive spotlight card (lightweight - zero backdrop blur lag) */
 .spotlight-card {
   --spot-x: 50%;
   --spot-y: 50%;
@@ -176,13 +170,8 @@ html:not(.dark) .firefly {
   border-radius: 1.35rem;
   border: 1px solid var(--ak-glass-border);
   background: var(--ak-glass-bg);
-  backdrop-filter: blur(12px);
-  box-shadow: 0 12px 34px rgba(35, 48, 28, 0.09);
-  transform: perspective(900px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
-  transition:
-    transform 220ms cubic-bezier(0.16, 1, 0.3, 1),
-    border-color 220ms ease,
-    box-shadow 220ms ease;
+  box-shadow: 0 8px 24px rgba(35, 48, 28, 0.08);
+  transition: border-color 180ms ease;
 }
 
 html.dark .spotlight-card {
@@ -225,13 +214,10 @@ html.dark .spotlight-card {
   padding: 1px;
   background: linear-gradient(
     120deg,
-    rgba(212, 175, 106, 0.5),
-    rgba(101, 124, 62, 0.3),
-    rgba(230, 138, 46, 0.55),
-    rgba(212, 175, 106, 0.45)
+    rgba(212, 175, 106, 0.55),
+    rgba(101, 124, 62, 0.35),
+    rgba(230, 138, 46, 0.55)
   );
-  background-size: 220% 220%;
-  animation: shimmer-flow 9s ease infinite;
 }
 
 @keyframes shimmer-flow {
@@ -342,8 +328,7 @@ html.dark .heritage-dot {
   position: absolute;
   inset: -4px;
   border-radius: 9999px;
-  border: 1.5px solid rgba(212, 175, 106, 0.55);
-  animation: orb-pulse 2.8s ease-out infinite;
+  border: 1.5px solid rgba(212, 175, 106, 0.45);
   pointer-events: none;
 }
 
@@ -377,8 +362,7 @@ html.dark .heritage-dot {
   position: fixed;
   inset: 0;
   z-index: 65;
-  background: rgba(9, 8, 6, 0.56);
-  backdrop-filter: blur(4px);
+  background: rgba(9, 8, 6, 0.65);
 }
 
 .gemini-drawer {
@@ -390,16 +374,15 @@ html.dark .heritage-dot {
   width: min(100vw, 440px);
   display: flex;
   flex-direction: column;
-  background: rgba(255, 253, 248, 0.96);
+  background: #fffdf8;
   border-left: 1px solid rgba(64, 83, 43, 0.18);
-  box-shadow: -20px 0 60px rgba(0, 0, 0, 0.25);
-  backdrop-filter: blur(18px);
+  box-shadow: -12px 0 36px rgba(0, 0, 0, 0.25);
 }
 
 html.dark .gemini-drawer {
-  background: rgba(16, 14, 10, 0.96);
+  background: #12100b;
   border-left: 1px solid rgba(212, 175, 106, 0.28);
-  box-shadow: -24px 0 70px rgba(0, 0, 0, 0.65);
+  box-shadow: -16px 0 42px rgba(0, 0, 0, 0.6);
 }
 
 .gemini-chip {

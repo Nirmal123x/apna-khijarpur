@@ -1,5 +1,5 @@
-import { useCallback, useEffect, useState } from "react";
-import { isSpeechSynthesisSupported, stripMarkdownForSpeech } from "../utils/voice";
+import { memo, useCallback, useEffect, useState } from "react";
+import { useAccessibility } from "../context/AccessibilityContext";
 
 export function buildWhatsAppShareUrl(message = "", path = "") {
   const origin =
@@ -15,7 +15,8 @@ export function buildWhatsAppShareUrl(message = "", path = "") {
   return `https://wa.me/?text=${encodeURIComponent(fullText)}`;
 }
 
-export function ListenButton({ text = "", label = "सुनें", className = "" }) {
+function ListenButtonInner({ text = "", label = "सुनें", className = "" }) {
+  const { voicePreset, voiceURI, availableVoices } = useAccessibility();
   const [speaking, setSpeaking] = useState(false);
   const [notice, setNotice] = useState("");
 
@@ -36,12 +37,19 @@ export function ListenButton({ text = "", label = "सुनें", className =
     };
   }, [speaking, stop]);
 
-  function handleSpeak() {
+  async function handleSpeak() {
     setNotice("");
     if (speaking) {
       stop();
       return;
     }
+
+    // Load speech helper code only when the user actually taps Listen
+    const {
+      configureUtterance,
+      isSpeechSynthesisSupported,
+      stripMarkdownForSpeech,
+    } = await import("../utils/voice");
 
     if (!isSpeechSynthesisSupported()) {
       setNotice("इस फ़ोन में बोलकर सुनाने की सुविधा उपलब्ध नहीं है।");
@@ -55,12 +63,12 @@ export function ListenButton({ text = "", label = "सुनें", className =
     }
 
     const synth = window.speechSynthesis;
-    const voices = synth.getVoices() || [];
+    const voices = synth.getVoices() || availableVoices;
     const hindiVoice = voices.find((voice) =>
       String(voice.lang || "").toLowerCase().startsWith("hi")
     );
 
-    if (voices.length > 0 && !hindiVoice) {
+    if (voices.length > 0 && !hindiVoice && !voiceURI) {
       setNotice("आपके फ़ोन में हिंदी आवाज़ उपलब्ध नहीं है। कृपया A+ से अक्षर बड़े करके पढ़ें।");
       return;
     }
@@ -68,9 +76,12 @@ export function ListenButton({ text = "", label = "सुनें", className =
     try {
       synth.cancel();
       const utterance = new window.SpeechSynthesisUtterance(clean);
-      utterance.lang = "hi-IN";
-      if (hindiVoice) utterance.voice = hindiVoice;
-      utterance.rate = 0.94;
+      configureUtterance(utterance, {
+        presetId: voicePreset,
+        voiceURI,
+        voices,
+        langCode: "hi-IN",
+      });
       utterance.onend = () => setSpeaking(false);
       utterance.onerror = () => {
         setSpeaking(false);
@@ -107,6 +118,8 @@ export function ListenButton({ text = "", label = "सुनें", className =
     </div>
   );
 }
+
+export const ListenButton = memo(ListenButtonInner);
 
 export function WhatsAppShareButton({
   message = "अपना खिजरपुर गाँव पोर्टल देखें – गाँव की जानकारी, पढ़ाई, किसान और आपात मदद:",

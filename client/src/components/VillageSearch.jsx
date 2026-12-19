@@ -1,17 +1,20 @@
-import { useEffect, useMemo, useRef, useState } from "react";
+import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { VILLAGE_SEARCH_ITEMS } from "../data/villageData";
-import {
-  getSpeechRecognitionConstructor,
-  isSpeechRecognitionSupported,
-} from "../utils/voice";
 
-export default function VillageSearch() {
+function hasSpeechRecognition() {
+  return (
+    typeof window !== "undefined" &&
+    Boolean(window.SpeechRecognition || window.webkitSpeechRecognition)
+  );
+}
+
+function VillageSearch() {
   const [query, setQuery] = useState("");
   const [listening, setListening] = useState(false);
   const [voiceMessage, setVoiceMessage] = useState("");
   const recognitionRef = useRef(null);
-  const speechSupported = isSpeechRecognitionSupported();
+  const speechSupported = hasSpeechRecognition();
 
   useEffect(() => {
     return () => {
@@ -36,7 +39,8 @@ export default function VillageSearch() {
     );
   }, [query]);
 
-  function startVoiceSearch() {
+  async function startVoiceSearch() {
+    const { getSpeechRecognitionConstructor } = await import("../utils/voice");
     const SpeechCtor = getSpeechRecognitionConstructor();
     if (!SpeechCtor) {
       setVoiceMessage("इस फ़ोन में बोलकर खोजने की सुविधा नहीं है। ऊपर लिखकर खोजें।");
@@ -163,3 +167,5 @@ export default function VillageSearch() {
     </section>
   );
 }
+
+export default memo(VillageSearch);

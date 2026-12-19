@@ -1,5 +1,4 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { motion } from "framer-motion";
 import {
   animateNumber,
   attachSpotlight,
@@ -8,23 +7,36 @@ import {
   observeReveals,
   resetSpotlight,
 } from "../utils/creativeEffects";
+import { debounce } from "../utils/perf";
 
 export function ScrollProgressBar() {
   const fillRef = useRef(null);
 
   useEffect(() => {
+    let rafId = 0;
     function update() {
+      rafId = 0;
       if (!fillRef.current) return;
       const ratio = computeScrollProgress();
       fillRef.current.style.transform = `scaleX(${ratio.toFixed(4)})`;
     }
 
+    function onScroll() {
+      if (!rafId) {
+        rafId = window.requestAnimationFrame(update);
+      }
+    }
+
+    const onResize = debounce(onScroll, 150);
+
     update();
-    window.addEventListener("scroll", update, { passive: true });
-    window.addEventListener("resize", update, { passive: true });
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onResize, { passive: true });
     return () => {
-      window.removeEventListener("scroll", update);
-      window.removeEventListener("resize", update);
+      if (rafId) window.cancelAnimationFrame(rafId);
+      onResize.cancel();
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onResize);
     };
   }, []);
 
@@ -103,12 +115,7 @@ export function CreativeHeroTemplate({
 }) {
   return (
     <section className={`mx-auto max-w-7xl px-4 pt-6 sm:px-6 lg:pt-10 ${className}`}>
-      <motion.div
-        initial={{ opacity: 0, y: 18 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
-        className="creative-hero-frame p-6 sm:p-10 lg:p-12"
-      >
+      <div className="creative-hero-frame hero-enter p-6 sm:p-10 lg:p-12">
         <div
           className={`relative z-10 grid items-center gap-8 ${
             aside ? "lg:grid-cols-[1.2fr_0.8fr]" : ""
@@ -135,7 +142,7 @@ export function CreativeHeroTemplate({
 
           {aside && <div className="creative-glass-panel p-5 sm:p-6">{aside}</div>}
         </div>
-      </motion.div>
+      </div>
     </section>
   );
 }

@@ -1,14 +1,16 @@
-import { useEffect, useState } from "react";
+import { Suspense, lazy, useEffect, useState } from "react";
 import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { useTheme } from "../context/ThemeContext";
 import { useSiteSettings } from "../context/SiteSettingsContext";
 import { useLanguage } from "../context/LanguageContext";
 import { useAccessibility } from "../context/AccessibilityContext";
 import { VillageBackground } from "./VillageScene";
-import { AmbientFireflies, ScrollProgressBar } from "./CreativeTemplate";
+import { ScrollProgressBar } from "./CreativeTemplate";
 import { GeminiFloatingDrawer } from "./GeminiAssistant";
 import { LookStudioDrawer, useLookStudio } from "./LookStudio";
 import { WhatsAppShareButton } from "./AccessibleActions";
+
+const VoicePicker = lazy(() => import("./VoicePicker"));
 
 export default function Layout() {
   const [open, setOpen] = useState(false);
@@ -137,7 +139,6 @@ export default function Layout() {
 
       <ScrollProgressBar />
       {isDark && !highContrast && <VillageBackground fixed />}
-      {!highContrast && <AmbientFireflies count={isDark ? 12 : 0} />}
 
       <div className="relative z-10 flex min-h-screen flex-col">
         {isOffline && (
@@ -332,6 +333,10 @@ export default function Layout() {
                     <span>{language === "hi" ? "English" : "हिंदी"}</span>
                   </button>
                 </div>
+
+                <Suspense fallback={null}>
+                  <VoicePicker compact />
+                </Suspense>
 
                 <div className="grid gap-2 sm:grid-cols-2">
                   {navigation.map((item) => (

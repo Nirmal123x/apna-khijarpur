@@ -1,12 +1,13 @@
 import {
+  Suspense,
   createContext,
+  lazy,
   useCallback,
   useContext,
   useEffect,
   useRef,
   useState,
 } from "react";
-import { AnimatePresence, motion } from "framer-motion";
 import {
   AlertTriangle,
   Camera,
@@ -24,15 +25,25 @@ import {
 import { apiFetch } from "../api";
 import { useLanguage } from "../context/LanguageContext";
 import { useSiteSettings } from "../context/SiteSettingsContext";
+import { useAccessibility } from "../context/AccessibilityContext";
 import { parseChatBlocks } from "../utils/creativeEffects";
-import {
-  getSpeechRecognitionConstructor,
-  getVoiceLangCode,
-  isSpeechRecognitionSupported,
-  isSpeechSynthesisSupported,
-  pickPreferredVoice,
-  stripMarkdownForSpeech,
-} from "../utils/voice";
+
+const VoicePicker = lazy(() => import("./VoicePicker"));
+
+function hasSpeechRecognition() {
+  return (
+    typeof window !== "undefined" &&
+    Boolean(window.SpeechRecognition || window.webkitSpeechRecognition)
+  );
+}
+
+function hasSpeechSynthesis() {
+  return (
+    typeof window !== "undefined" &&
+    "speechSynthesis" in window &&
+    typeof window.SpeechSynthesisUtterance !== "undefined"
+  );
+}
 
 const MAX_PHOTO_SIZE = 10 * 1024 * 1024;
 const ALLOWED_TYPES = new Set(["image/jpeg", "image/png", "image/webp"]);
@@ -323,6 +334,7 @@ export function useGeminiAssistant() {
 
 export function GeminiChatPanel({ onClose, embedded = false }) {
   const { language, t } = useLanguage();
+  const { voicePreset, voiceURI, availableVoices } = useAccessibility();
   const {
     status,
     messages,
@@ -348,9 +360,10 @@ export function GeminiChatPanel({ onClose, embedded = false }) {
   const [interimText, setInterimText] = useState("");
   const [voiceLang, setVoiceLang] = useState(() => (language === "hi" ? "hi" : "en"));
   const [speakingId, setSpeakingId] = useState(null);
+  const [showVoicePicker, setShowVoicePicker] = useState(false);
 
-  const micSupported = isSpeechRecognitionSupported();
-  const ttsSupported = isSpeechSynthesisSupported();
+  const micSupported = hasSpeechRecognition();
+  const ttsSupported = hasSpeechSynthesis();
   const prompts = QUICK_PROMPTS[language] || QUICK_PROMPTS.en;
 
   useEffect(() => {
@@ -396,7 +409,8 @@ export function GeminiChatPanel({ onClose, embedded = false }) {
     endRef.current?.scrollIntoView({ behavior: "smooth" });
   }, [messages.length, sending]);
 
-  function startListening(targetLang = voiceLang) {
+  async function startListening(targetLang = voiceLang) {
+    const { getSpeechRecognitionConstructor, getVoiceLangCode } = await import("../utils/voice");
     const SpeechRecognitionCtor = getSpeechRecognitionConstructor();
     if (!SpeechRecognitionCtor) {
       setError(t("geminiMicUnsupported"));
@@ -489,7 +503,7 @@ export function GeminiChatPanel({ onClose, embedded = false }) {
     }
   }
 
-  function toggleSpeakMessage(msg) {
+  async function toggleSpeakMessage(msg) {
     if (!ttsSupported) return;
     if (speakingId === msg.id) {
       stopSpeaking();
@@ -499,16 +513,22 @@ export function GeminiChatPanel({ onClose, embedded = false }) {
     stopListening(false);
     stopSpeaking();
 
+    const { configureUtterance, getVoiceLangCode, stripMarkdownForSpeech } = await import(
+      "../utils/voice"
+    );
     const cleanText = stripMarkdownForSpeech(msg.text);
     if (!cleanText) return;
 
     const utterance = new window.SpeechSynthesisUtterance(cleanText);
     const hasDevanagari = /[\u0900-\u097F]/.test(cleanText);
     const targetLang = getVoiceLangCode(hasDevanagari ? "hi" : language);
-    utterance.lang = targetLang;
-    const preferredVoice = pickPreferredVoice(window.speechSynthesis.getVoices(), targetLang);
-    if (preferredVoice) utterance.voice = preferredVoice;
-    utterance.rate = 0.98;
+    const voices = window.speechSynthesis.getVoices() || availableVoices;
+    configureUtterance(utterance, {
+      presetId: voicePreset,
+      voiceURI,
+      voices,
+      langCode: targetLang,
+    });
 
     utterance.onend = () => setSpeakingId(null);
     utterance.onerror = () => setSpeakingId(null);
@@ -557,6 +577,19 @@ export function GeminiChatPanel({ onClose, embedded = false }) {
         </div>
 
         <div className="flex items-center gap-1.5">
+          {ttsSupported && (
+            <button
+              type="button"
+              onClick={() => setShowVoicePicker((prev) => !prev)}
+              className="touch-btn inline-flex items-center gap-1 rounded-xl border border-slate-300 px-2.5 text-xs font-bold text-village-900 transition hover:bg-slate-100 dark:border-luxury-gold/30 dark:text-luxury-gold dark:hover:bg-white/10"
+              aria-expanded={showVoicePicker}
+              aria-label="आवाज़ चुनें"
+              title="आवाज़ चुनें (4 विकल्प)"
+            >
+              <span aria-hidden="true">🎙️</span>
+              <span className="hidden sm:inline">आवाज़</span>
+            </button>
+          )}
           {messages.length > 0 && (
             <button
               type="button"
@@ -590,6 +623,14 @@ export function GeminiChatPanel({ onClose, embedded = false }) {
         <ShieldAlert size={14} className="mt-0.5 shrink-0 text-amber-700 dark:text-amber-300" />
         <span>{t("geminiSafetyShort")}</span>
       </div>
+
+      {showVoicePicker && (
+        <div className="border-b border-slate-200 bg-village-50 p-3 dark:border-luxury-gold/20 dark:bg-[#19150f]">
+          <Suspense fallback={null}>
+            <VoicePicker compact />
+          </Suspense>
+        </div>
+      )}
 
       {/* Unconfigured server notice */}
       {!status.loading && !status.configured && (
@@ -858,31 +899,22 @@ export function GeminiFloatingDrawer() {
         </button>
       </div>
 
-      <AnimatePresence>
-        {isOpen && (
-          <>
-            <motion.div
-              className="gemini-backdrop"
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              onClick={closeAssistant}
-            />
-            <motion.aside
-              className="gemini-drawer"
-              initial={{ x: "100%" }}
-              animate={{ x: 0 }}
-              exit={{ x: "100%" }}
-              transition={{ type: "spring", stiffness: 320, damping: 32 }}
-              role="dialog"
-              aria-modal="true"
-              aria-label={t("geminiTitle")}
-            >
-              <GeminiChatPanel onClose={closeAssistant} />
-            </motion.aside>
-          </>
-        )}
-      </AnimatePresence>
+      {isOpen && (
+        <>
+          <div
+            className="gemini-backdrop backdrop-fade-in"
+            onClick={closeAssistant}
+          />
+          <aside
+            className="gemini-drawer drawer-slide-in"
+            role="dialog"
+            aria-modal="true"
+            aria-label={t("geminiTitle")}
+          >
+            <GeminiChatPanel onClose={closeAssistant} />
+          </aside>
+        </>
+      )}
     </>
   );
 }
