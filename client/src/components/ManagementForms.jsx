@@ -160,6 +160,9 @@ export function FormFields({ fields, form, setForm, token, uploadEndpoint = "/ad
                     src={assetUrl(form[field.name])}
                     alt="अपलोड की गई फोटो"
                     loading="lazy"
+                    decoding="async"
+                    width="400"
+                    height="160"
                     className="h-40 w-full rounded-xl object-cover"
                   />
                 )}
@@ -315,6 +318,9 @@ export function CrudSection({
                     src={assetUrl(itemImage(item))}
                     alt={`${itemName(item)} की फोटो`}
                     loading="lazy"
+                    decoding="async"
+                    width="400"
+                    height="160"
                     className="mb-3 h-40 w-full rounded-xl object-cover"
                   />
                 )}

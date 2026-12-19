@@ -271,9 +271,11 @@ html[data-high-contrast="true"] .field {
 
 /* Lighter CPU/battery footprint on small cheap Android phones */
 @media (max-width: 767px) {
+  .scroll-progress-track,
   .ambient-fireflies,
   .creative-hero-frame::after,
-  .orbital-sphere-wrap {
+  .orbital-sphere-wrap,
+  .spotlight-card::before {
     display: none !important;
   }
 
@@ -284,6 +286,10 @@ html[data-high-contrast="true"] .field {
   .card,
   .spotlight-card {
     backdrop-filter: none !important;
+  }
+
+  html[data-layout-style="floating-glass"] .mobile-tab-bar {
+    box-shadow: none !important;
   }
 }
 
@@ -302,6 +308,7 @@ html[data-high-contrast="true"] .field {
     scroll-behavior: auto !important;
   }
 
+  .scroll-progress-track,
   .ambient-fireflies {
     display: none !important;
   }
@@ -325,10 +332,14 @@ html[data-low-end="true"] *::after {
 
 html[data-low-end="true"] .card,
 html[data-low-end="true"] .spotlight-card,
-html[data-low-end="true"] .creative-hero-frame {
+html[data-low-end="true"] .creative-hero-frame,
+html[data-low-end="true"] .gemini-orb-btn,
+html[data-low-end="true"] .mobile-tab-bar,
+html[data-low-end="true"] .site-header {
   box-shadow: none !important;
 }
 
+html[data-low-end="true"] .scroll-progress-track,
 html[data-low-end="true"] .ambient-fireflies,
 html[data-low-end="true"] .orbital-sphere-wrap,
 html[data-low-end="true"] .hero-3d-stage,

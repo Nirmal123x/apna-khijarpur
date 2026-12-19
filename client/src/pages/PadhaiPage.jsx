@@ -122,7 +122,7 @@ export default function PadhaiPage() {
       </section>
 
       {/* 3. Career Paths with Direct Book & YouTube Buttons (lazy-rendered below the fold) */}
-      <LazySection minHeight={360}>
+      <LazySection minHeight={360} rootMargin="480px 0px">
         <section className="space-y-4" aria-labelledby="career-list-heading">
         <h2 id="career-list-heading" className="section-title">
           🎯 पढ़ाई के बाद क्या करें? (सीधे लिंक)

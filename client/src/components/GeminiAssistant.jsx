@@ -27,6 +27,7 @@ import { useLanguage } from "../context/LanguageContext";
 import { useSiteSettings } from "../context/SiteSettingsContext";
 import { useAccessibility } from "../context/AccessibilityContext";
 import { parseChatBlocks } from "../utils/creativeEffects";
+import { lockBodyScroll } from "../utils/bodyScrollLock";
 
 const VoicePicker = lazy(() => import("./VoicePicker"));
 
@@ -178,6 +179,11 @@ export function GeminiAssistantProvider({ children }) {
     }
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isOpen]);
+
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    return lockBodyScroll();
   }, [isOpen]);
 
   const clearPhoto = useCallback(() => {
@@ -759,6 +765,9 @@ export function GeminiChatPanel({ onClose, embedded = false }) {
                 src={photoPreview}
                 alt="फसल की चुनी गई फोटो"
                 loading="lazy"
+                decoding="async"
+                width="40"
+                height="40"
                 className="h-10 w-10 rounded-lg object-cover"
               />
               <span className="truncate text-xs font-medium text-slate-700 dark:text-luxury-ivory">

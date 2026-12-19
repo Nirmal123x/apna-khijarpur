@@ -2,7 +2,6 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import {
   animateNumber,
   attachSpotlight,
-  computeScrollProgress,
   generateFireflies,
   observeReveals,
   resetSpotlight,
@@ -13,54 +12,88 @@ export function ScrollProgressBar() {
   const fillRef = useRef(null);
 
   useEffect(() => {
-    let rafId = 0;
-    // Cache scrollable height outside scroll handler to avoid forced layout reads during scroll.
-    let cachedMaxScroll = Math.max(
-      0,
-      document.documentElement.scrollHeight - window.innerHeight
-    );
+    if (typeof window === "undefined") return undefined;
 
-    function measureHeight() {
-      cachedMaxScroll = Math.max(
+    const desktopQuery = window.matchMedia?.("(min-width: 768px)");
+    const reducedMotionQuery = window.matchMedia?.("(prefers-reduced-motion: reduce)");
+
+    let cleanup = null;
+
+    function sync() {
+      if (cleanup) {
+        cleanup();
+        cleanup = null;
+      }
+
+      const enabled =
+        Boolean(desktopQuery ? desktopQuery.matches : window.innerWidth >= 768) &&
+        !reducedMotionQuery?.matches &&
+        document.documentElement.dataset.lowEnd !== "true";
+
+      if (!enabled) {
+        if (fillRef.current) fillRef.current.style.transform = "scaleX(0)";
+        return;
+      }
+
+      let rafId = 0;
+      // Cache scrollable height outside scroll handler to avoid forced layout reads during scroll.
+      let cachedMaxScroll = Math.max(
         0,
         document.documentElement.scrollHeight - window.innerHeight
       );
-      update();
-    }
 
-    function update() {
-      rafId = 0;
-      if (!fillRef.current) return;
-      const ratio =
-        cachedMaxScroll > 0
-          ? Math.min(1, Math.max(0, window.scrollY / cachedMaxScroll))
-          : 0;
-      fillRef.current.style.transform = `scaleX(${ratio.toFixed(4)})`;
-    }
-
-    function onScroll() {
-      if (!rafId) {
-        rafId = window.requestAnimationFrame(update);
+      function measureHeight() {
+        cachedMaxScroll = Math.max(
+          0,
+          document.documentElement.scrollHeight - window.innerHeight
+        );
+        update();
       }
+
+      function update() {
+        rafId = 0;
+        if (!fillRef.current) return;
+        const ratio =
+          cachedMaxScroll > 0
+            ? Math.min(1, Math.max(0, window.scrollY / cachedMaxScroll))
+            : 0;
+        fillRef.current.style.transform = `scaleX(${ratio.toFixed(4)})`;
+      }
+
+      function onScroll() {
+        if (!rafId) {
+          rafId = window.requestAnimationFrame(update);
+        }
+      }
+
+      const onResize = debounce(measureHeight, 150);
+      let resizeObserver = null;
+      if (typeof ResizeObserver !== "undefined") {
+        const debouncedMeasure = debounce(measureHeight, 200);
+        resizeObserver = new ResizeObserver(debouncedMeasure);
+        resizeObserver.observe(document.body);
+      }
+
+      update();
+      window.addEventListener("scroll", onScroll, { passive: true });
+      window.addEventListener("resize", onResize, { passive: true });
+
+      cleanup = () => {
+        if (rafId) window.cancelAnimationFrame(rafId);
+        onResize.cancel();
+        resizeObserver?.disconnect();
+        window.removeEventListener("scroll", onScroll);
+        window.removeEventListener("resize", onResize);
+      };
     }
 
-    const onResize = debounce(measureHeight, 150);
-    let resizeObserver = null;
-    if (typeof ResizeObserver !== "undefined") {
-      const debouncedMeasure = debounce(measureHeight, 200);
-      resizeObserver = new ResizeObserver(debouncedMeasure);
-      resizeObserver.observe(document.body);
-    }
-
-    update();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("resize", onResize, { passive: true });
+    sync();
+    desktopQuery?.addEventListener?.("change", sync);
+    reducedMotionQuery?.addEventListener?.("change", sync);
     return () => {
-      if (rafId) window.cancelAnimationFrame(rafId);
-      onResize.cancel();
-      resizeObserver?.disconnect();
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onResize);
+      desktopQuery?.removeEventListener?.("change", sync);
+      reducedMotionQuery?.removeEventListener?.("change", sync);
+      if (cleanup) cleanup();
     };
   }, []);
 

@@ -9,6 +9,8 @@ import { ScrollProgressBar } from "./CreativeTemplate";
 import { GeminiFloatingDrawer } from "./GeminiAssistant";
 import { LookStudioDrawer, useLookStudio } from "./LookStudio";
 import { WhatsAppShareButton } from "./AccessibleActions";
+import { lockBodyScroll } from "../utils/bodyScrollLock";
+import { isLowEndDevice } from "../utils/perf";
 
 const VoicePicker = lazy(() => import("./VoicePicker"));
 
@@ -20,6 +22,7 @@ export default function Layout() {
   const [isOffline, setIsOffline] = useState(() =>
     typeof navigator !== "undefined" ? !navigator.onLine : false
   );
+  const lowEnd = isLowEndDevice();
 
   const { isDark, toggleTheme } = useTheme();
   const { openStudio } = useLookStudio();
@@ -80,6 +83,11 @@ export default function Layout() {
   }, [location.pathname]);
 
   useEffect(() => {
+    if (!open) return undefined;
+    return lockBodyScroll();
+  }, [open]);
+
+  useEffect(() => {
     function handleOnline() {
       setIsOffline(false);
     }
@@ -138,7 +146,7 @@ export default function Layout() {
       </a>
 
       <ScrollProgressBar />
-      {isDark && !highContrast && <VillageBackground fixed />}
+      {isDark && !highContrast && !lowEnd && <VillageBackground fixed />}
 
       <div className="relative z-10 flex min-h-screen flex-col">
         {isOffline && (

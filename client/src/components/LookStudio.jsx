@@ -20,6 +20,7 @@ import {
   useTheme,
 } from "../context/ThemeContext";
 import { useLanguage } from "../context/LanguageContext";
+import { lockBodyScroll } from "../utils/bodyScrollLock";
 
 const LookStudioContext = createContext({
   isOpen: false,
@@ -32,6 +33,11 @@ export function LookStudioProvider({ children }) {
 
   const openStudio = useCallback(() => setIsOpen(true), []);
   const closeStudio = useCallback(() => setIsOpen(false), []);
+
+  useEffect(() => {
+    if (!isOpen) return undefined;
+    return lockBodyScroll();
+  }, [isOpen]);
 
   useEffect(() => {
     function onKeyDown(event) {

@@ -3,6 +3,7 @@ import { Camera, ImagePlus, Upload, User, X } from "lucide-react";
 import { apiFetch, assetUrl } from "../api";
 import { EmptyState, ErrorState, LoadingState, PageHero } from "../components/Common";
 import { useSiteSettings } from "../context/SiteSettingsContext";
+import { lockBodyScroll } from "../utils/bodyScrollLock";
 
 const CATEGORIES = [
   "All",
@@ -63,6 +64,11 @@ export default function VillagePhotos() {
       if (previewUrl) URL.revokeObjectURL(previewUrl);
     };
   }, [previewUrl]);
+
+  useEffect(() => {
+    if (!lightboxPhoto) return undefined;
+    return lockBodyScroll();
+  }, [lightboxPhoto]);
 
   function handleFileChange(event) {
     const picked = event.target.files?.[0];
@@ -265,6 +271,9 @@ export default function VillagePhotos() {
                   src={previewUrl}
                   alt="चुनी गई गाँव की फोटो का पूर्वावलोकन"
                   loading="lazy"
+                  decoding="async"
+                  width="640"
+                  height="288"
                   className="max-h-72 w-full object-cover"
                 />
               </div>

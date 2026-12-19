@@ -93,7 +93,12 @@ export function animateNumber(target, { duration = 850, onUpdate } = {}) {
     return () => {};
   }
 
-  if (prefersReducedMotion() || typeof window === "undefined" || !window.requestAnimationFrame) {
+  if (
+    prefersReducedMotion() ||
+    typeof window === "undefined" ||
+    !window.requestAnimationFrame ||
+    document.documentElement.dataset.lowEnd === "true"
+  ) {
     onUpdate(numericTarget);
     return () => {};
   }
@@ -132,28 +137,43 @@ export function observeReveals(root = document, { maxSimultaneous = 6 } = {}) {
     return () => {};
   }
 
-  let activeBatch = 0;
+  const pendingQueue = [];
+  let flushRaf = 0;
+
+  function flushBatch() {
+    flushRaf = 0;
+    const slice = pendingQueue.splice(0, maxSimultaneous);
+    slice.forEach((node) => node.classList.add("is-visible"));
+    if (pendingQueue.length > 0) {
+      flushRaf = window.requestAnimationFrame(flushBatch);
+    }
+  }
+
   const observer = new IntersectionObserver(
     (entries) => {
+      let immediateCount = 0;
       entries.forEach((entry) => {
         if (!entry.isIntersecting) return;
-        if (activeBatch < maxSimultaneous) {
-          activeBatch += 1;
+        observer.unobserve(entry.target);
+        if (immediateCount < maxSimultaneous) {
+          immediateCount += 1;
           entry.target.classList.add("is-visible");
-          observer.unobserve(entry.target);
         } else {
-          // Reveal gracefully on next idle slice without flooding compositing layers
-          entry.target.classList.add("is-visible");
-          observer.unobserve(entry.target);
+          pendingQueue.push(entry.target);
         }
       });
-      activeBatch = 0;
+      if (pendingQueue.length > 0 && !flushRaf) {
+        flushRaf = window.requestAnimationFrame(flushBatch);
+      }
     },
     { threshold: 0.12, rootMargin: "0px 0px -30px 0px" }
   );
 
   nodes.forEach((node) => observer.observe(node));
-  return () => observer.disconnect();
+  return () => {
+    if (flushRaf) window.cancelAnimationFrame(flushRaf);
+    observer.disconnect();
+  };
 }
 
 /**

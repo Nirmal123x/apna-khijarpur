@@ -211,7 +211,7 @@ html.dark .bg-village-100 {
     border-radius: 9999px;
     background: radial-gradient(circle at 36% 32%, #f4dfb4 0%, #c6a05b 48%, #6d5326 88%, #3c2c13 100%);
     box-shadow:
-      0 0 42px rgba(212, 175, 106, 0.35),
+      0 0 20px rgba(212, 175, 106, 0.28),
       inset -10px -14px 22px rgba(20, 14, 7, 0.55);
   }
 
@@ -271,7 +271,6 @@ html.dark .bg-village-100 {
     transform-style: preserve-3d;
     transition:
       transform 180ms cubic-bezier(0.16, 1, 0.3, 1),
-      box-shadow 180ms ease,
       border-color 180ms ease;
   }
 
@@ -289,18 +288,20 @@ html.dark .bg-village-100 {
     transition: opacity 180ms ease;
   }
 
-  .tilt-card-surface:hover {
-    border-color: #657c3e;
-    box-shadow: 0 4px 14px rgba(35, 48, 28, 0.14);
-  }
+  @media (hover: hover) and (pointer: fine) {
+    .tilt-card-surface:hover {
+      border-color: #657c3e;
+      box-shadow: 0 4px 14px rgba(35, 48, 28, 0.14);
+    }
 
-  html.dark .tilt-card-surface:hover {
-    border-color: rgba(212, 175, 106, 0.55);
-    box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
-  }
+    html.dark .tilt-card-surface:hover {
+      border-color: rgba(212, 175, 106, 0.55);
+      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+    }
 
-  .tilt-card-surface:hover::after {
-    opacity: 0.45;
+    .tilt-card-surface:hover::after {
+      opacity: 0.45;
+    }
   }
 
   .tilt-card-surface > * {
@@ -336,97 +337,6 @@ html.dark .bg-village-100 {
   }
 }
 
-@keyframes sphere-spin {
-  0%,
-  100% {
-    transform: translate(-50%, -50%) rotateX(-12deg) rotateY(0deg);
-  }
-  50% {
-    transform: translate(-50%, -50%) rotateX(-8deg) rotateY(180deg);
-  }
-  100% {
-    transform: translate(-50%, -50%) rotateX(-12deg) rotateY(360deg);
-  }
-}
-
-@keyframes orbit-tilt-1 {
-  0% {
-    transform: translate(-50%, -50%) rotate(-18deg) rotateY(0deg);
-  }
-  100% {
-    transform: translate(-50%, -50%) rotate(-18deg) rotateY(360deg);
-  }
-}
-
-@keyframes orbit-tilt-2 {
-  0% {
-    transform: translate(-50%, -50%) rotate(32deg) rotateX(24deg) rotateZ(0deg);
-  }
-  100% {
-    transform: translate(-50%, -50%) rotate(32deg) rotateX(24deg) rotateZ(360deg);
-  }
-}
-
-@keyframes orbit-tilt-3 {
-  0% {
-    transform: translate(-50%, -50%) rotateX(68deg) rotateZ(12deg);
-  }
-  100% {
-    transform: translate(-50%, -50%) rotateX(68deg) rotateZ(372deg);
-  }
-}
-
-@keyframes star-twinkle {
-  0%, 100% {
-    opacity: 0.4;
-  }
-  50% {
-    opacity: 1;
-  }
-}
-
-@keyframes smoke-rise {
-  0% {
-    opacity: 0.1;
-    transform: translateY(4px) scale(0.95);
-  }
-  50% {
-    opacity: 0.34;
-    transform: translateY(-10px) scale(1.04);
-  }
-  100% {
-    opacity: 0.08;
-    transform: translateY(-22px) scale(1.12);
-  }
-}
-
-@keyframes wheat-sway {
-  0%, 100% {
-    transform: rotate(-3deg);
-  }
-  50% {
-    transform: rotate(4deg);
-  }
-}
-
-@keyframes flag-flutter {
-  0%, 100% {
-    transform: skewY(0deg) scaleX(1);
-  }
-  50% {
-    transform: skewY(-5deg) scaleX(0.92);
-  }
-}
-
-@keyframes birds-glide {
-  0% {
-    transform: translate(0px, 0px);
-  }
-  100% {
-    transform: translate(48px, -14px);
-  }
-}
-
 @media (max-width: 900px) {
   .hero-3d-stage {
     display: none;
@@ -444,18 +354,6 @@ html.dark .bg-village-100 {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero-sphere,
-  .orbital-ring-1,
-  .orbital-ring-2,
-  .orbital-ring-3,
-  .village-star,
-  .village-smoke,
-  .wheat-stalk,
-  .temple-flag,
-  .village-birds {
-    animation: none;
-  }
-
   .hero-3d-stage,
   .tilt-card-surface {
     transition-duration: 0.01ms;

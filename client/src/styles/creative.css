@@ -64,30 +64,6 @@ body {
   display: none;
 }
 
-html:not(.dark) .firefly {
-  background: radial-gradient(circle, rgba(230, 138, 46, 0.55) 0%, rgba(101, 124, 62, 0.25) 55%, transparent 78%);
-}
-
-@keyframes firefly-drift {
-  0%,
-  100% {
-    opacity: 0.08;
-    transform: translate3d(0, 0, 0) scale(0.8);
-  }
-  25% {
-    opacity: 0.72;
-    transform: translate3d(var(--ff-dx, 18px), calc(var(--ff-dy, -24px) * 0.4), 0) scale(1.1);
-  }
-  55% {
-    opacity: 0.28;
-    transform: translate3d(calc(var(--ff-dx, 18px) * -0.6), var(--ff-dy, -24px), 0) scale(0.95);
-  }
-  80% {
-    opacity: 0.65;
-    transform: translate3d(calc(var(--ff-dx, 18px) * 0.4), calc(var(--ff-dy, -24px) * -0.5), 0) scale(1.05);
-  }
-}
-
 /* 3. Creative hero template frame with aurora mesh + subtle jali lattice */
 .creative-hero-frame {
   position: relative;
@@ -123,12 +99,6 @@ html:not(.dark) .firefly {
     rgba(212, 175, 106, 0.14),
     transparent 52%
   );
-}
-
-@keyframes aurora-spin {
-  to {
-    transform: rotate(360deg);
-  }
 }
 
 .hero-eyebrow-pill {
@@ -186,13 +156,15 @@ html.dark .spotlight-card {
   z-index: 0;
 }
 
-.spotlight-card:hover {
-  border-color: var(--ak-accent);
-  box-shadow: 0 4px 16px var(--ak-glow);
-}
+@media (hover: hover) and (pointer: fine) {
+  .spotlight-card:hover {
+    border-color: var(--ak-accent);
+    box-shadow: 0 4px 16px var(--ak-glow);
+  }
 
-.spotlight-card:hover::before {
-  opacity: 1;
+  .spotlight-card:hover::before {
+    opacity: 1;
+  }
 }
 
 .spotlight-card > * {
@@ -211,16 +183,6 @@ html.dark .spotlight-card {
     rgba(101, 124, 62, 0.35),
     rgba(230, 138, 46, 0.55)
   );
-}
-
-@keyframes shimmer-flow {
-  0%,
-  100% {
-    background-position: 0% 50%;
-  }
-  50% {
-    background-position: 100% 50%;
-  }
 }
 
 .shimmer-surface-inner {
@@ -310,10 +272,8 @@ html.dark .heritage-dot {
   font-size: 0.875rem;
   color: #120f0a;
   background: linear-gradient(135deg, #f5dfa8 0%, #d4af6a 48%, #c9863a 100%);
-  box-shadow:
-    0 14px 35px rgba(201, 134, 58, 0.38),
-    0 0 0 1px rgba(255, 240, 200, 0.65) inset;
-  transition: transform 180ms ease, box-shadow 180ms ease;
+  box-shadow: 0 4px 12px rgba(201, 134, 58, 0.3);
+  transition: transform 180ms ease;
 }
 
 .gemini-orb-btn::before {
@@ -325,30 +285,14 @@ html.dark .heritage-dot {
   pointer-events: none;
 }
 
-.gemini-orb-btn:hover {
-  transform: translateY(-2px) scale(1.03);
-  box-shadow:
-    0 18px 42px rgba(201, 134, 58, 0.5),
-    0 0 0 1px rgba(255, 244, 214, 0.85) inset;
+@media (hover: hover) and (pointer: fine) {
+  .gemini-orb-btn:hover {
+    transform: translateY(-2px) scale(1.03);
+  }
 }
 
 .gemini-orb-btn:active {
   transform: scale(0.97);
-}
-
-@keyframes orb-pulse {
-  0% {
-    opacity: 0.85;
-    transform: scale(0.98);
-  }
-  70% {
-    opacity: 0;
-    transform: scale(1.18);
-  }
-  100% {
-    opacity: 0;
-    transform: scale(1.18);
-  }
 }
 
 .gemini-backdrop {
