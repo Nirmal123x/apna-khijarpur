@@ -74,6 +74,50 @@ const translations = {
   saveSchoolInfo: { en: "Save school information", hi: "स्कूल की जानकारी सेव करें" },
   clearInfo: { en: "Clear information", hi: "जानकारी हटाएं" },
   manageSchoolInfo: { en: "Manage School Information", hi: "स्कूल की जानकारी प्रबंधित करें" },
+  aiAssistant: { en: "AI Assistant", hi: "AI सहायक" },
+  geminiTitle: { en: "Khijarpur AI Assistant", hi: "खिजरपुर AI सहायक" },
+  geminiEyebrow: { en: "Powered by Google Gemini • Backend API", hi: "Google Gemini • बैकएंड AI" },
+  geminiPageTitle: { en: "Ask your village portal with", hi: "अपने गांव के पोर्टल से पूछें" },
+  geminiAskBtn: { en: "Ask Gemini AI", hi: "Gemini AI से पूछें" },
+  geminiOpen: { en: "Open Gemini AI assistant", hi: "Gemini AI सहायक खोलें" },
+  geminiChecking: { en: "Checking backend...", hi: "बैकएंड जांच रहे हैं..." },
+  geminiReady: { en: "Gemini Live", hi: "Gemini चालू है" },
+  geminiSetupNeeded: { en: "API key needed on server", hi: "सर्वर पर API की जोड़ें" },
+  geminiConfigHint: {
+    en: "Add GEMINI_API_KEY in your backend .env / Render environment variables to activate live Gemini responses.",
+    hi: "लाइव Gemini उत्तर चालू करने के लिए अपने बैकएंड .env / Render सेटिंग्स में GEMINI_API_KEY जोड़ें।",
+  },
+  geminiSafetyShort: {
+    en: "Never guesses pesticide names, doses, or unverified village contacts. Crop photo notes are preliminary — consult KVK/agriculture officers before chemical use.",
+    hi: "यह कीटनाशक के नाम, मात्रा या अपुष्ट नंबर नहीं बताता। फोटो सुझाव शुरुआती हैं — दवा से पहले KVK या कृषि अधिकारी से सलाह लें।",
+  },
+  geminiWelcomeTitle: {
+    en: "Namaste! I am your Khijarpur Gemini assistant.",
+    hi: "नमस्ते! मैं आपका खिजरपुर Gemini सहायक हूं।",
+  },
+  geminiWelcomeText: {
+    en: "Ask about verified village details, school notices, official farmer portals, or upload a crop photo for safe preliminary guidance in Hindi or English.",
+    hi: "सत्यापित गांव जानकारी, स्कूल नोटिस, सरकारी किसान पोर्टल के बारे में पूछें या सुरक्षित मार्गदर्शन के लिए फसल की फोटो भेजें।",
+  },
+  geminiSuggestions: { en: "Try asking", hi: "यह पूछकर देखें" },
+  geminiPlaceholder: {
+    en: "Ask in English or हिंदी...",
+    hi: "हिंदी या English में सवाल लिखें...",
+  },
+  geminiSend: { en: "Send message", hi: "संदेश भेजें" },
+  geminiAttachPhoto: { en: "Attach crop photo", hi: "फसल की फोटो जोड़ें" },
+  geminiThinking: { en: "Thinking...", hi: "उत्तर तैयार हो रहा है..." },
+  clearChat: { en: "Clear chat", hi: "चैट साफ करें" },
+  geminiTrustTitle: { en: "Verified-First & Farmer-Safe", hi: "सत्यापित व किसान-सुरक्षित" },
+  geminiBilingualNote: { en: "Supports English, Hindi & Hinglish", hi: "हिंदी, English और Hinglish समर्थित" },
+  geminiDisabledTitle: {
+    en: "AI Assistant is currently paused",
+    hi: "AI सहायक अभी बंद है",
+  },
+  geminiDisabledText: {
+    en: "The portal administrator can re-enable Gemini AI from Admin Dashboard → Portal Controls.",
+    hi: "एडमिन डैशबोर्ड → Portal Controls से इसे फिर से चालू किया जा सकता है।",
+  },
 };
 
 export function LanguageProvider({ children }) {

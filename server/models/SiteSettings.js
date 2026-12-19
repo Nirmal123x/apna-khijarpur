@@ -16,6 +16,7 @@ const siteSettingsSchema = new mongoose.Schema(
     enableSchoolDashboard: { type: Boolean, default: true },
     enableFarmerQuestions: { type: Boolean, default: true },
     enableFarmerRegistration: { type: Boolean, default: true },
+    enableGeminiAssistant: { type: Boolean, default: true },
     showFarmerServices: { type: Boolean, default: true },
     showVillagePhotos: { type: Boolean, default: true },
     showVillageShops: { type: Boolean, default: true },

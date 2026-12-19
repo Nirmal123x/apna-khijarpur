@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { ArrowLeft, ChevronRight, LogOut, Sliders, Trash2 } from "lucide-react";
+import { ArrowLeft, ChevronRight, LogOut, Sliders, Sparkles, Trash2 } from "lucide-react";
 import { Link } from "react-router-dom";
 import { apiFetch, assetUrl } from "../api";
 import { EmptyState, ErrorState, LoadingState } from "../components/Common";
@@ -121,6 +121,7 @@ const portalControlFields = [
   { name: "enableSchoolDashboard", label: "Enable School Dashboard Access", type: "checkbox", defaultValue: true },
   { name: "enableFarmerQuestions", label: "Enable Farmer Crop Questions", type: "checkbox", defaultValue: true },
   { name: "enableFarmerRegistration", label: "Enable New Farmer Registrations", type: "checkbox", defaultValue: true },
+  { name: "enableGeminiAssistant", label: "Enable Gemini AI Village Assistant", type: "checkbox", defaultValue: true },
   { name: "showFarmerServices", label: "Show 6 Official Farmer Portals (PM-KISAN, Weather, etc.)", type: "checkbox", defaultValue: true },
   { name: "showVillagePhotos", label: "Show Village Photos Gallery", type: "checkbox", defaultValue: true },
   { name: "showVillageShops", label: "Show All Shops Section", type: "checkbox", defaultValue: true },
@@ -278,6 +279,35 @@ function FarmerQuestionsSection({ token }) {
   const [answer, setAnswer] = useState({ expertName: "", answer: "", sourceUrls: "", published: true });
   const [error, setError] = useState("");
   const [status, setStatus] = useState("");
+  const [drafting, setDrafting] = useState(false);
+
+  async function draftWithGemini(language = "en") {
+    if (!selected) return;
+    setDrafting(true);
+    setError("");
+    setStatus("");
+    try {
+      const data = await apiFetch(
+        "/admin/ai/draft-response",
+        {
+          method: "POST",
+          body: JSON.stringify({ questionId: selected, language }),
+        },
+        token
+      );
+      setAnswer((prev) => ({
+        ...prev,
+        expertName: prev.expertName || "Gemini Draft (Admin Review Required)",
+        answer: data.draft || prev.answer,
+        published: false,
+      }));
+      setStatus("AI draft created. Review carefully before publishing.");
+    } catch (requestError) {
+      setError(requestError.message);
+    } finally {
+      setDrafting(false);
+    }
+  }
 
   async function load() {
     try {
@@ -353,7 +383,27 @@ function FarmerQuestionsSection({ token }) {
 
       {selected && (
         <form className="card mt-8" onSubmit={submitAnswer}>
-          <h3 className="text-xl font-bold text-village-900">Add Expert Response</h3>
+          <div className="flex flex-wrap items-center justify-between gap-3">
+            <h3 className="text-xl font-bold text-village-900">Add Expert Response</h3>
+            <div className="flex flex-wrap gap-2">
+              <button
+                type="button"
+                disabled={drafting}
+                onClick={() => draftWithGemini("en")}
+                className="btn-secondary text-xs"
+              >
+                <Sparkles size={15} /> {drafting ? "Drafting..." : "Draft with Gemini (EN)"}
+              </button>
+              <button
+                type="button"
+                disabled={drafting}
+                onClick={() => draftWithGemini("hi")}
+                className="btn-secondary text-xs"
+              >
+                <Sparkles size={15} /> {drafting ? "तैयार..." : "Draft with Gemini (हिंदी)"}
+              </button>
+            </div>
+          </div>
           <div className="mt-5 grid gap-4">
             <div><label className="label" htmlFor="expertName">Expert name</label><input id="expertName" className="field" value={answer.expertName} onChange={(event) => setAnswer({ ...answer, expertName: event.target.value })} /></div>
             <div><label className="label" htmlFor="expertAnswer">Answer</label><textarea id="expertAnswer" required className="field min-h-32" value={answer.answer} onChange={(event) => setAnswer({ ...answer, answer: event.target.value })} /></div>

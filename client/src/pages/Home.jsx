@@ -1,6 +1,5 @@
-import { useRef } from "react";
-import { motion } from "framer-motion";
 import {
+  ArrowRight,
   BookOpen,
   Camera,
   ExternalLink,
@@ -9,14 +8,21 @@ import {
   PlayCircle,
   School,
   ShieldCheck,
+  Sparkles,
   Sprout,
   Users,
 } from "lucide-react";
 import { Link } from "react-router-dom";
-import { PageHero } from "../components/Common";
 import FarmerServices from "../components/FarmerServices";
-import { useTheme } from "../context/ThemeContext";
+import {
+  AnimatedStat,
+  CreativeHeroTemplate,
+  HeritageTimeline,
+  SpotlightCard,
+} from "../components/CreativeTemplate";
+import { GeminiPromptButton } from "../components/GeminiAssistant";
 import { useSiteSettings } from "../context/SiteSettingsContext";
+import { useLanguage } from "../context/LanguageContext";
 
 const cards = [
   { title: "About Village", text: "Village identity and location.", to: "/about-village", icon: MapPin },
@@ -26,45 +32,9 @@ const cards = [
   { title: "Village Community", text: "A shared space for village information.", to: "/village-community", icon: Users },
 ];
 
-function TiltCard({ children, className = "", delay = 0 }) {
-  const cardRef = useRef(null);
-
-  function tilt(event) {
-    if (!cardRef.current || event.pointerType === "touch") return;
-    const bounds = cardRef.current.getBoundingClientRect();
-    const x = (event.clientX - bounds.left) / bounds.width - 0.5;
-    const y = (event.clientY - bounds.top) / bounds.height - 0.5;
-    cardRef.current.style.setProperty("--tilt-x", `${y * -8}deg`);
-    cardRef.current.style.setProperty("--tilt-y", `${x * 8}deg`);
-    cardRef.current.style.setProperty("--light-x", `${(x + 0.5) * 100}%`);
-    cardRef.current.style.setProperty("--light-y", `${(y + 0.5) * 100}%`);
-  }
-
-  function resetTilt() {
-    if (!cardRef.current) return;
-    cardRef.current.style.setProperty("--tilt-x", "0deg");
-    cardRef.current.style.setProperty("--tilt-y", "0deg");
-  }
-
-  return (
-    <motion.div
-      ref={cardRef}
-      className={`tilt-card ${className}`}
-      onPointerMove={tilt}
-      onPointerLeave={resetTilt}
-      initial={{ opacity: 0, y: 18 }}
-      whileInView={{ opacity: 1, y: 0 }}
-      viewport={{ once: true }}
-      transition={{ duration: 0.55, delay, ease: [0.16, 1, 0.3, 1] }}
-    >
-      {children}
-    </motion.div>
-  );
-}
-
 export default function Home() {
-  const { isDark } = useTheme();
   const { settings } = useSiteSettings();
+  const { language, t } = useLanguage();
   const mapUrl =
     settings.mapUrl ||
     "https://www.google.com/maps/search/?api=1&query=Khijarpur%2C%20Jhalawar%2C%20Rajasthan%20326036";
@@ -75,69 +45,156 @@ export default function Home() {
     return true;
   });
 
+  const portalSteps =
+    language === "hi"
+      ? [
+          {
+            eyebrow: "कदम 01",
+            title: "गांव की पहचान और तस्वीरें देखें",
+            text: "खिजरपुर, चवाली नदी, मंदिर और गांववासियों द्वारा साझा की गई तस्वीरें देखें या अपनी फोटो अपलोड करें।",
+          },
+          {
+            eyebrow: "कदम 02",
+            title: "सरकारी किसान पोर्टल और फसल सहायता",
+            text: "PM-KISAN, फसल बीमा, मंडी भाव, e-NAM और मौसम जानकारी एक ही स्थान पर पाएं।",
+          },
+          {
+            eyebrow: "कदम 03",
+            title: "Gemini AI से हिंदी या English में पूछें",
+            text: "गांव की सत्यापित जानकारी, स्कूल नोटिस या सुरक्षित फसल मार्गदर्शन के लिए कभी भी सहायक खोलें।",
+          },
+        ]
+      : [
+          {
+            eyebrow: "Step 01",
+            title: "Explore village life & community photos",
+            text: "Browse Khijarpur details, Chavali River, temple info, and photographs shared directly by villagers.",
+          },
+          {
+            eyebrow: "Step 02",
+            title: "Access official farmer & citizen portals",
+            text: "Jump directly to PM-KISAN, PMFBY, Agmarknet mandi rates, e-NAM, Soil Health Card, and IMD weather.",
+          },
+          {
+            eyebrow: "Step 03",
+            title: "Ask the Gemini AI village assistant",
+            text: "Use the glowing AI button or dedicated page for bilingual answers grounded in verified portal data.",
+          },
+        ];
+
+  const rawTitle = settings.portalTitle || "Apna Khijarpur – अपना खिजरपुर";
+  const [heroTitleMain, heroTitleAccent] = rawTitle.includes("–")
+    ? rawTitle.split("–").map((part) => part.trim())
+    : [rawTitle, ""];
+
   return (
     <>
-      {isDark ? (
-        <section className="mx-auto max-w-7xl px-4 pt-8 pb-4 sm:px-6 lg:pt-12">
-          <motion.div
-            initial={{ opacity: 0, y: 18 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5 }}
-            className="max-w-3xl"
-          >
-            <p className="text-xs font-semibold uppercase tracking-[0.35em] text-luxury-gold sm:text-sm">
-              K H I J A R P U R • JHALAWAR • RAJASTHAN
-            </p>
-            <h1 className="mt-3 font-serif text-4xl font-semibold tracking-tight text-luxury-ivory sm:text-6xl">
-              {settings.portalTitle || "Apna Khijarpur – अपना खिजरपुर"}
-            </h1>
-            <p className="mt-4 max-w-2xl text-base text-luxury-muted sm:text-lg">
-              {settings.portalTagline ||
-                "A digital village portal for students, families, teachers, and farmers. Scroll to watch dusk settle over Khijarpur."}
-            </p>
-            <div className="mt-6 flex flex-wrap gap-3">
-              <a href={mapUrl} target="_blank" rel="noreferrer" className="btn-primary">
-                <MapPin size={18} /> View on Google Maps
-              </a>
-              <Link to="/kisan-sahayata-kendra" className="btn-secondary">
-                <Sprout size={18} /> Farmer Help
-              </Link>
-              {settings.showVillagePhotos !== false && (
-                <Link to="/village-photos" className="btn-secondary">
-                  <Camera size={18} /> Village Photos
-                </Link>
-              )}
-            </div>
-          </motion.div>
-        </section>
-      ) : (
-        <PageHero
-          eyebrow="Khijarpur • Jhalawar (झालावाड़) • Rajasthan"
-          title={settings.portalTitle || "Apna Khijarpur – अपना खिजरपुर"}
-          subtitle={
-            settings.portalTagline ||
-            "A digital village portal for students, families, teachers, and farmers."
-          }
-          backgroundImage="/main-village.jpg"
-        >
-          <div className="mt-8 flex flex-wrap gap-3">
+      <CreativeHeroTemplate
+        eyebrow="Khijarpur • Jhalawar (झालावाड़) • Rajasthan"
+        title={heroTitleMain}
+        highlight={heroTitleAccent}
+        subtitle={
+          settings.portalTagline ||
+          "A digital village portal for students, families, teachers, and farmers. Scroll to watch dusk settle over Khijarpur."
+        }
+        actions={
+          <>
             <a href={mapUrl} target="_blank" rel="noreferrer" className="btn-primary">
-              <MapPin size={19} /> View on Google Maps
+              <MapPin size={18} /> View on Google Maps
             </a>
-            <Link to="/kisan-sahayata-kendra" className="btn-secondary bg-white/10 text-white hover:bg-white/20">
-              <Sprout size={19} /> Farmer Help
+            <Link
+              to="/kisan-sahayata-kendra"
+              className="btn-secondary border-amber-200/45 bg-white/10 text-amber-50 hover:bg-white/20"
+            >
+              <Sprout size={18} /> Farmer Help
             </Link>
             {settings.showVillagePhotos !== false && (
-              <Link to="/village-photos" className="btn-secondary bg-white/10 text-white hover:bg-white/20">
-                <Camera size={19} /> Village Photos
+              <Link
+                to="/village-photos"
+                className="btn-secondary border-amber-200/45 bg-white/10 text-amber-50 hover:bg-white/20"
+              >
+                <Camera size={18} /> Village Photos
               </Link>
             )}
+          </>
+        }
+        aside={
+          <div className="space-y-4">
+            <div className="flex items-center justify-between text-xs uppercase tracking-[0.22em] text-amber-200/90">
+              <span>Village Snapshot</span>
+              <span>PIN 326036</span>
+            </div>
+            <div className="grid grid-cols-2 gap-3 text-sm">
+              <div className="rounded-xl border border-amber-100/20 bg-black/20 p-3.5">
+                <p className="text-[11px] uppercase tracking-wider text-amber-200/75">District</p>
+                <p className="mt-1 font-semibold text-white">Jhalawar (झालावाड़)</p>
+              </div>
+              <div className="rounded-xl border border-amber-100/20 bg-black/20 p-3.5">
+                <p className="text-[11px] uppercase tracking-wider text-amber-200/75">River</p>
+                <p className="mt-1 font-semibold text-white">Chavali (चवाली)</p>
+              </div>
+              <div className="rounded-xl border border-amber-100/20 bg-black/20 p-3.5">
+                <p className="text-[11px] uppercase tracking-wider text-amber-200/75">School</p>
+                <p className="mt-1 font-semibold text-white">Classes 1 – 8</p>
+              </div>
+              <div className="rounded-xl border border-amber-100/20 bg-black/20 p-3.5">
+                <p className="text-[11px] uppercase tracking-wider text-amber-200/75">Assistant</p>
+                <p className="mt-1 font-semibold text-amber-200">Gemini EN / हिं</p>
+              </div>
+            </div>
+            {settings.enableGeminiAssistant !== false && (
+              <GeminiPromptButton
+                prompt={
+                  language === "hi"
+                    ? "खिजरपुर गांव और इस पोर्टल की प्रमुख सुविधाएं बताएं।"
+                    : "Give me a quick verified overview of Khijarpur and this portal."
+                }
+                label={t("geminiAskBtn")}
+                className="w-full justify-center border-amber-200/50 bg-amber-300/15 text-amber-50 hover:bg-amber-300/25"
+              />
+            )}
           </div>
-        </PageHero>
-      )}
+        }
+      />
 
       <section className="page-shell space-y-12">
-        <div className="card overflow-hidden p-0">
+        {/* Animated Bento Highlights */}
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <AnimatedStat value={326036} label="PIN Code" sublabel="Khijarpur, Jhalawar, Rajasthan" />
+          <AnimatedStat value={8} label="School Classes" sublabel="Village school (Class 1 to Class 8)" />
+          <AnimatedStat value={6} label="Official Portals" sublabel="PM-KISAN, PMFBY, Agmarknet, e-NAM, Soil & IMD" />
+          <AnimatedStat value="EN / हिं" label="Bilingual + AI" sublabel="Gemini backend assistant & dark village mode" />
+        </div>
+
+        {/* Featured Gemini AI Banner */}
+        {settings.enableGeminiAssistant !== false && (
+          <div className="shimmer-surface">
+            <div className="shimmer-surface-inner flex flex-col items-start justify-between gap-6 p-6 sm:p-8 lg:flex-row lg:items-center">
+              <div className="max-w-2xl">
+                <p className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.22em] text-village-700 dark:text-luxury-gold">
+                  <Sparkles size={15} /> {t("geminiEyebrow")}
+                </p>
+                <h2 className="mt-2 font-serif text-3xl font-bold text-village-900 dark:text-luxury-ivory">
+                  {t("geminiTitle")}
+                </h2>
+                <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-luxury-muted">
+                  {t("geminiWelcomeText")}
+                </p>
+              </div>
+              <div className="flex flex-wrap gap-3">
+                <GeminiPromptButton
+                  label={t("geminiAskBtn")}
+                  className="border-village-700/30"
+                />
+                <Link to="/ai-assistant" className="btn-primary">
+                  Open Full Studio <ArrowRight size={17} />
+                </Link>
+              </div>
+            </div>
+          </div>
+        )}
+
+        <SpotlightCard className="overflow-hidden p-0">
           <div className="grid gap-0 md:grid-cols-[0.9fr_1.1fr]">
             <div className="p-6 sm:p-8">
               <p className="inline-flex items-center gap-2 text-sm font-semibold text-village-700 dark:text-luxury-gold">
@@ -163,45 +220,40 @@ export default function Home() {
               आपका ब्राउज़र वीडियो चलाने का समर्थन नहीं करता।
             </video>
           </div>
-        </div>
+        </SpotlightCard>
 
         {settings.showFarmerServices !== false && <FarmerServices heading="Farmer Services" />}
-
-        <div className="grid gap-5 md:grid-cols-3">
-          <div className="card">
-            <p className="text-sm font-semibold text-village-700">Village</p>
-            <p className="mt-2 text-xl font-bold text-village-900">Khijarpur (खिजरपुर)</p>
-          </div>
-          <div className="card">
-            <p className="text-sm font-semibold text-village-700">District & State</p>
-            <p className="mt-2 text-xl font-bold text-village-900">Jhalawar (झालावाड़), Rajasthan</p>
-          </div>
-          <div className="card">
-            <p className="text-sm font-semibold text-village-700">PIN & River</p>
-            <p className="mt-2 text-xl font-bold text-village-900">326036 • Chavali River</p>
-          </div>
-        </div>
 
         <div>
           <h2 className="section-title">Explore Khijarpur</h2>
           <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-5">
-            {visibleCards.map((card, index) => {
+            {visibleCards.map((card) => {
               const Icon = card.icon;
               return (
-                <TiltCard key={card.to} delay={index * 0.08}>
-                  <Link to={card.to} className="card tilt-card-surface block h-full">
-                    <Icon className="text-village-700" />
-                    <h3 className="mt-4 font-bold text-village-900">{card.title}</h3>
-                    <p className="mt-2 text-sm text-slate-600">{card.text}</p>
-                  </Link>
-                </TiltCard>
+                <SpotlightCard key={card.to} as={Link} to={card.to} className="block h-full p-5">
+                  <span className="grid h-11 w-11 place-items-center rounded-xl bg-village-100 text-village-700 dark:bg-luxury-gold/15 dark:text-luxury-gold">
+                    <Icon size={20} />
+                  </span>
+                  <h3 className="mt-4 font-bold text-village-900">{card.title}</h3>
+                  <p className="mt-2 text-sm text-slate-600">{card.text}</p>
+                </SpotlightCard>
               );
             })}
           </div>
         </div>
 
+        <HeritageTimeline
+          title={language === "hi" ? "पोर्टल का उपयोग कैसे करें" : "How the portal works"}
+          subtitle={
+            language === "hi"
+              ? "सत्यापित जानकारी, किसान सुरक्षा और सामुदायिक भागीदारी के साथ बनाया गया।"
+              : "Designed for verified village records, farmer safety, and effortless mobile use."
+          }
+          steps={portalSteps}
+        />
+
         <div className="grid gap-5 md:grid-cols-3">
-          <div className="card">
+          <SpotlightCard className="p-5">
             <BookOpen className="text-village-700" />
             <h2 className="mt-4 text-xl font-bold text-village-900">Village School</h2>
             <p className="mt-2 text-slate-600">
@@ -217,8 +269,8 @@ export default function Home() {
                 </Link>
               )}
             </div>
-          </div>
-          <div className="card">
+          </SpotlightCard>
+          <SpotlightCard className="p-5">
             <MessageCircle className="text-village-700" />
             <h2 className="mt-4 text-xl font-bold text-village-900">Farmer assistance</h2>
             <p className="mt-2 text-slate-600">
@@ -227,17 +279,17 @@ export default function Home() {
             <Link to="/farmer-dashboard" className="mt-5 inline-flex items-center gap-2 font-semibold text-village-700">
               Farmer dashboard <ExternalLink size={17} />
             </Link>
-          </div>
-          <div className="card">
+          </SpotlightCard>
+          <SpotlightCard className="p-5">
             <ShieldCheck className="text-village-700" />
             <h2 className="mt-4 text-xl font-bold text-village-900">Admin control</h2>
             <p className="mt-2 text-slate-600">
-              Administrators can control all portal options, approve villager photos, manage school info, crops, shops, and notices.
+              Administrators can control all portal options, approve villager photos, toggle Gemini AI, manage school info, crops, shops, and notices.
             </p>
             <Link to="/admin" className="mt-5 inline-flex items-center gap-2 font-semibold text-village-700">
               Open Admin Panel <ExternalLink size={17} />
             </Link>
-          </div>
+          </SpotlightCard>
         </div>
       </section>
     </>

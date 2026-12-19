@@ -12,6 +12,7 @@ const DEFAULT_SETTINGS = {
   enableSchoolDashboard: true,
   enableFarmerQuestions: true,
   enableFarmerRegistration: true,
+  enableGeminiAssistant: true,
   showFarmerServices: true,
   showVillagePhotos: true,
   showVillageShops: true,

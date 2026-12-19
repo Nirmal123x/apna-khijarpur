@@ -19,6 +19,8 @@ import { useTheme } from "../context/ThemeContext";
 import { useSiteSettings } from "../context/SiteSettingsContext";
 import { useLanguage } from "../context/LanguageContext";
 import { VillageBackground } from "./VillageScene";
+import { AmbientFireflies, ScrollProgressBar } from "./CreativeTemplate";
+import { GeminiFloatingDrawer } from "./GeminiAssistant";
 
 export default function Layout() {
   const [open, setOpen] = useState(false);
@@ -43,6 +45,9 @@ export default function Layout() {
     { label: t("emitra"), to: "/e-mitra" },
     ...(settings.showVillageShops !== false ? [{ label: t("allShops"), to: "/all-shops" }] : []),
     { label: t("kisanKendra"), to: "/kisan-sahayata-kendra" },
+    ...(settings.enableGeminiAssistant !== false
+      ? [{ label: t("aiAssistant"), to: "/ai-assistant" }]
+      : []),
     ...(settings.showCommunityPage !== false
       ? [{ label: t("villageCommunity"), to: "/village-community" }]
       : []),
@@ -102,7 +107,9 @@ export default function Layout() {
 
   return (
     <div className="relative min-h-screen pb-24 lg:pb-0">
+      <ScrollProgressBar />
       {isDark && <VillageBackground fixed />}
+      <AmbientFireflies count={isDark ? 18 : 10} />
 
       <div className="relative z-10 flex min-h-screen flex-col">
         <header className="sticky top-0 z-50 border-b border-slate-200/80 bg-white/95 backdrop-blur-md dark:border-luxury-gold/20 dark:bg-[#11100d]/85">
@@ -262,6 +269,11 @@ export default function Layout() {
             <div className="space-y-2">
               <h2 className="font-semibold dark:text-luxury-gold">{t("footerDashboards")}</h2>
               <div className="flex flex-col gap-1.5 text-sm">
+                {settings.enableGeminiAssistant !== false && (
+                  <Link to="/ai-assistant" className="text-village-100 underline dark:text-luxury-ivory">
+                    {t("geminiTitle")}
+                  </Link>
+                )}
                 <Link to="/school-dashboard" className="text-village-100 underline dark:text-luxury-ivory">
                   {t("footerSchoolDashboard")}
                 </Link>
@@ -334,6 +346,8 @@ export default function Layout() {
           </button>
         </div>
       </nav>
+
+      <GeminiFloatingDrawer />
     </div>
   );
 }

@@ -1,0 +1,191 @@
+import { useEffect, useMemo, useRef, useState } from "react";
+import { motion } from "framer-motion";
+import {
+  animateNumber,
+  attachSpotlight,
+  computeScrollProgress,
+  generateFireflies,
+  observeReveals,
+  resetSpotlight,
+} from "../utils/creativeEffects";
+
+export function ScrollProgressBar() {
+  const fillRef = useRef(null);
+
+  useEffect(() => {
+    function update() {
+      if (!fillRef.current) return;
+      const ratio = computeScrollProgress();
+      fillRef.current.style.transform = `scaleX(${ratio.toFixed(4)})`;
+    }
+
+    update();
+    window.addEventListener("scroll", update, { passive: true });
+    window.addEventListener("resize", update, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
+  }, []);
+
+  return (
+    <div className="scroll-progress-track" aria-hidden="true">
+      <div ref={fillRef} className="scroll-progress-fill" />
+    </div>
+  );
+}
+
+export function AmbientFireflies({ count = 16 }) {
+  const particles = useMemo(() => generateFireflies(count), [count]);
+
+  return (
+    <div className="ambient-fireflies" aria-hidden="true">
+      {particles.map((particle) => (
+        <span key={particle.id} className="firefly" style={particle.style} />
+      ))}
+    </div>
+  );
+}
+
+export function SpotlightCard({ children, className = "", maxTilt = 5, as = "div", ...props }) {
+  const ref = useRef(null);
+  const Component = as;
+
+  return (
+    <Component
+      ref={ref}
+      className={`spotlight-card ${className}`}
+      onPointerMove={(event) => attachSpotlight(ref.current, event, { maxTilt })}
+      onPointerLeave={() => resetSpotlight(ref.current)}
+      {...props}
+    >
+      {children}
+    </Component>
+  );
+}
+
+export function AnimatedStat({ value, suffix = "", label, sublabel }) {
+  const isNumeric = typeof value === "number" && Number.isFinite(value);
+  const [display, setDisplay] = useState(isNumeric ? 0 : value);
+
+  useEffect(() => {
+    if (!isNumeric) {
+      setDisplay(value);
+      return undefined;
+    }
+    return animateNumber(value, { onUpdate: setDisplay });
+  }, [value, isNumeric]);
+
+  return (
+    <SpotlightCard className="p-5">
+      <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-village-700 dark:text-luxury-gold">
+        {label}
+      </p>
+      <p className="quick-stat-number mt-2 text-4xl font-bold text-village-900 dark:text-luxury-ivory">
+        {display}
+        {suffix}
+      </p>
+      {sublabel && (
+        <p className="mt-1.5 text-xs text-slate-600 dark:text-luxury-muted">{sublabel}</p>
+      )}
+    </SpotlightCard>
+  );
+}
+
+export function CreativeHeroTemplate({
+  eyebrow,
+  title,
+  highlight,
+  subtitle,
+  actions,
+  aside,
+  className = "",
+}) {
+  return (
+    <section className={`mx-auto max-w-7xl px-4 pt-6 sm:px-6 lg:pt-10 ${className}`}>
+      <motion.div
+        initial={{ opacity: 0, y: 18 }}
+        animate={{ opacity: 1, y: 0 }}
+        transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
+        className="creative-hero-frame p-6 sm:p-10 lg:p-12"
+      >
+        <div
+          className={`relative z-10 grid items-center gap-8 ${
+            aside ? "lg:grid-cols-[1.2fr_0.8fr]" : ""
+          }`}
+        >
+          <div>
+            {eyebrow && <span className="hero-eyebrow-pill">{eyebrow}</span>}
+            <h1 className="mt-4 font-serif text-4xl font-semibold leading-[1.08] tracking-tight sm:text-5xl lg:text-6xl">
+              {title}
+              {highlight && (
+                <>
+                  {" "}
+                  <span className="creative-gradient-text">{highlight}</span>
+                </>
+              )}
+            </h1>
+            {subtitle && (
+              <p className="mt-4 max-w-2xl text-base leading-relaxed text-amber-50/85 sm:text-lg">
+                {subtitle}
+              </p>
+            )}
+            {actions && <div className="mt-7 flex flex-wrap gap-3">{actions}</div>}
+          </div>
+
+          {aside && <div className="creative-glass-panel p-5 sm:p-6">{aside}</div>}
+        </div>
+      </motion.div>
+    </section>
+  );
+}
+
+export function HeritageTimeline({ title, subtitle, steps = [] }) {
+  const containerRef = useRef(null);
+
+  useEffect(() => {
+    return observeReveals(containerRef.current);
+  }, [steps.length]);
+
+  return (
+    <div ref={containerRef} className="space-y-6">
+      {(title || subtitle) && (
+        <div>
+          {title && <h2 className="section-title">{title}</h2>}
+          {subtitle && (
+            <p className="mt-2 max-w-2xl text-sm text-slate-600 dark:text-luxury-muted">
+              {subtitle}
+            </p>
+          )}
+        </div>
+      )}
+
+      <ol className="heritage-timeline space-y-6">
+        {steps.map((step, index) => (
+          <li
+            key={step.title || index}
+            className="heritage-step reveal-on-scroll"
+            style={{ transitionDelay: `${index * 60}ms` }}
+          >
+            <span className="heritage-dot" aria-hidden="true" />
+            <SpotlightCard className="p-5">
+              {step.eyebrow && (
+                <p className="text-[11px] font-bold uppercase tracking-[0.2em] text-village-700 dark:text-luxury-gold">
+                  {step.eyebrow}
+                </p>
+              )}
+              <h3 className="mt-1 text-lg font-bold text-village-900 dark:text-luxury-ivory">
+                {step.title}
+              </h3>
+              {step.text && (
+                <p className="mt-2 text-sm leading-relaxed text-slate-600 dark:text-luxury-muted">
+                  {step.text}
+                </p>
+              )}
+            </SpotlightCard>
+          </li>
+        ))}
+      </ol>
+    </div>
+  );
+}

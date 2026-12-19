@@ -9,6 +9,8 @@ A responsive village mobile web app (PWA) and full-stack portal for Khijarpur, J
 - **Village Photos (`/village-photos`)**: All villagers can view and upload village photographs stored durably in MongoDB (`/api/media/:id`).
 - **School Dashboard (`/school-dashboard`)**: Dedicated dashboard for school staff/admin to update school details, teachers, and school notices.
 - **Admin Control Panel (`/admin`)**: Full control over all portal options, feature toggles, villager photo moderation, school data, crops, shops, announcements, and farmer accounts.
+- **Gemini AI Village & Kisan Assistant (`/ai-assistant` + Floating Drawer)**: Backend-powered Google Gemini assistant grounded in verified MongoDB village records, supporting bilingual EN/Hindi replies, crop photograph observations (with safety disclaimers), rate limiting, and admin response drafting.
+- **Creative Portal Templates (`creative.css`, `creativeEffects.js`, `CreativeTemplate.jsx`)**: Aurora hero frames, interactive pointer spotlight cards, golden ambient fireflies, scroll progress ribbon, animated stat counters, and heritage timelines.
 - **Mobile App (PWA)**: Installable on Android & iOS with bottom tab navigation and offline shell support.
 
 ## Setup
@@ -16,8 +18,9 @@ A responsive village mobile web app (PWA) and full-stack portal for Khijarpur, J
 1. Install Node.js 20 or newer and MongoDB.
 2. Copy `.env.example` to `.env`.
 3. Set `MONGODB_URI`, `JWT_SECRET`, `ADMIN_PASSWORD`, and optional `SCHOOL_PASSWORD`.
-4. Run `npm install`.
-5. Run `npm run dev`.
+4. To enable the Gemini AI assistant in the backend, set `GEMINI_API_KEY` (and optionally `GEMINI_MODEL`, defaulting to `gemini-3.8-flash`).
+5. Run `npm install`.
+6. Run `npm run dev`.
 
 The client runs at `http://localhost:5173`; the API runs at `http://localhost:5000`.
 
@@ -28,7 +31,7 @@ The repository includes `render.yaml` and `client/vercel.json`.
 1. Push this repository to GitHub (`git push origin main`).
 2. **Backend on Render**:
    - In Render, create a **Blueprint** (or Web Service) from the GitHub repository (`apna-khijarpur`).
-   - Set `MONGODB_URI`, `ADMIN_PASSWORD`, and optional `SCHOOL_PASSWORD`.
+   - Set `MONGODB_URI`, `ADMIN_PASSWORD`, `GEMINI_API_KEY` (optional, for AI assistant), and optional `SCHOOL_PASSWORD`.
    - Leave `ALLOW_VERCEL_PREVIEWS=true` (or set `CLIENT_URL` to your exact Vercel URL once created).
    - Verify `/api/health` returns `{ "status": "ok", "database": true }`.
 3. **Frontend on Vercel**:

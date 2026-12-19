@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useState } from "react";
-import { Bookmark, ExternalLink, MapPin, Search, ShieldAlert, Upload } from "lucide-react";
+import { Bookmark, ExternalLink, MapPin, Search, ShieldAlert, Sparkles, Upload } from "lucide-react";
 import { apiFetch, assetUrl } from "../api";
 import { EmptyState, ErrorState, LoadingState, PageHero } from "../components/Common";
 import FarmerServices from "../components/FarmerServices";
+import { GeminiPromptButton } from "../components/GeminiAssistant";
+import { useSiteSettings } from "../context/SiteSettingsContext";
 
 const cropOptions = [
   "Soybean", "Wheat", "Mustard", "Gram", "Maize", "Coriander", "Other",
@@ -20,6 +22,7 @@ const problemOptions = [
 ];
 
 export default function KisanSahayata() {
+  const { settings } = useSiteSettings();
   const [crops, setCrops] = useState([]);
   const [problems, setProblems] = useState([]);
   const [shops, setShops] = useState([]);
@@ -118,6 +121,32 @@ export default function KisanSahayata() {
             </div>
           </div>
         </div>
+
+        {settings.enableGeminiAssistant !== false && (
+          <div className="shimmer-surface mt-6">
+            <div className="shimmer-surface-inner flex flex-col items-start justify-between gap-4 p-5 sm:flex-row sm:items-center">
+              <div>
+                <p className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-[0.2em] text-village-700 dark:text-luxury-gold">
+                  <Sparkles size={14} /> Gemini AI • Preliminary Crop Assistant
+                </p>
+                <p className="mt-1.5 text-sm text-slate-600 dark:text-luxury-muted">
+                  Ask in Hindi or English or attach a crop photograph for safe preliminary observation tips before visiting KVK or an agriculture officer.
+                </p>
+              </div>
+              <GeminiPromptButton
+                prompt={
+                  effectiveCrop || effectiveProblem
+                    ? `For crop "${effectiveCrop || "my crop"}"${
+                        effectiveProblem ? ` showing "${effectiveProblem}"` : ""
+                      }, what are safe observation and preventive steps before consulting a KVK expert?`
+                    : "My crop leaves look unhealthy. What safe preliminary steps should I take before consulting a KVK expert?"
+                }
+                label="Ask Gemini About Crop"
+                className="shrink-0"
+              />
+            </div>
+          </div>
+        )}
 
         <div className="mt-8">
           <FarmerServices compact heading="Official Farmer Portals – सरकारी पोर्टल" />

@@ -15,6 +15,8 @@ const Farmer = require("../models/Farmer");
 const { requireRole } = require("../middleware/auth");
 const { upload, saveUploadedMedia } = require("../middleware/upload");
 const { validId, registerCrudRoutes } = require("../utils/crudRoutes");
+const { generateGeminiReply } = require("../services/gemini");
+const { loadVillageContext } = require("../services/villageContext");
 
 const router = express.Router();
 router.use(requireRole("admin"));
@@ -176,6 +178,50 @@ router.delete("/expert-responses/:id", async (req, res, next) => {
     if (!response) return res.status(404).json({ error: "Response not found." });
     return res.json({ success: true });
   } catch (error) {
+    return next(error);
+  }
+});
+
+router.post("/ai/draft-response", async (req, res, next) => {
+  try {
+    const questionId = req.body?.questionId;
+    const language = String(req.body?.language || "en").toLowerCase() === "hi" ? "hi" : "en";
+    let cropName = String(req.body?.cropName || "").trim();
+    let problemDescription = String(req.body?.problemDescription || "").trim();
+
+    if (questionId) {
+      if (!validId({ params: { id: questionId } }, res)) return;
+      const question = await FarmerQuestion.findById(questionId).lean();
+      if (!question) {
+        return res.status(404).json({ error: "Farmer question not found." });
+      }
+      cropName = question.cropName;
+      problemDescription = question.problemDescription;
+    }
+
+    if (!cropName && !problemDescription) {
+      return res.status(400).json({ error: "Crop name or problem description is required." });
+    }
+
+    const villageContext = await loadVillageContext();
+    const result = await generateGeminiReply({
+      message: `Farmer question for crop "${cropName || "Unknown"}": ${problemDescription}`,
+      language,
+      villageContext,
+      mode: "admin-draft",
+    });
+
+    return res.json({
+      draft: result.reply,
+      model: result.model,
+    });
+  } catch (error) {
+    if (error?.statusCode) {
+      return res.status(error.statusCode).json({
+        error: error.message,
+        ...(error.code ? { code: error.code } : {}),
+      });
+    }
     return next(error);
   }
 });

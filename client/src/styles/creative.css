@@ -1,0 +1,521 @@
+/* Creative enhancement layer for Apna Khijarpur */
+
+:root {
+  --ak-accent: #40532b;
+  --ak-accent-warm: #d47a2a;
+  --ak-gold: #c9973b;
+  --ak-glow: rgba(101, 124, 62, 0.2);
+  --ak-spot: rgba(230, 138, 46, 0.16);
+  --ak-glass-bg: rgba(255, 255, 255, 0.88);
+  --ak-glass-border: rgba(64, 83, 43, 0.16);
+  --ak-hero-a: #22301b;
+  --ak-hero-b: #3e5229;
+  --ak-hero-c: #7d4c23;
+  --ak-font-sans: "Plus Jakarta Sans", "Noto Sans Devanagari", system-ui, -apple-system, sans-serif;
+}
+
+html.dark {
+  --ak-accent: #d4af6a;
+  --ak-accent-warm: #e6a34e;
+  --ak-gold: #f0cf89;
+  --ak-glow: rgba(212, 175, 106, 0.24);
+  --ak-spot: rgba(244, 210, 134, 0.16);
+  --ak-glass-bg: rgba(20, 17, 12, 0.86);
+  --ak-glass-border: rgba(212, 175, 106, 0.24);
+  --ak-hero-a: #120f0b;
+  --ak-hero-b: #241b11;
+  --ak-hero-c: #4c2d17;
+}
+
+body {
+  font-family: var(--ak-font-sans);
+}
+
+/* 1. Luminous top scroll progress ribbon */
+.scroll-progress-track {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 3px;
+  z-index: 80;
+  background: transparent;
+  pointer-events: none;
+}
+
+.scroll-progress-fill {
+  height: 100%;
+  width: 100%;
+  transform-origin: left center;
+  transform: scaleX(0);
+  background: linear-gradient(90deg, #657c3e 0%, #d4af6a 52%, #e68a2e 100%);
+  box-shadow: 0 0 12px rgba(212, 175, 106, 0.55);
+  will-change: transform;
+}
+
+/* 2. Ambient twilight fireflies / sunlit pollen */
+.ambient-fireflies {
+  position: fixed;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.firefly {
+  position: absolute;
+  border-radius: 9999px;
+  background: radial-gradient(circle, #ffe6a8 0%, #d4af6a 45%, transparent 75%);
+  opacity: 0;
+  animation: firefly-drift var(--ff-duration, 10s) ease-in-out var(--ff-delay, 0s) infinite;
+  filter: blur(0.4px);
+}
+
+html:not(.dark) .firefly {
+  background: radial-gradient(circle, rgba(230, 138, 46, 0.55) 0%, rgba(101, 124, 62, 0.25) 55%, transparent 78%);
+}
+
+@keyframes firefly-drift {
+  0%,
+  100% {
+    opacity: 0.08;
+    transform: translate3d(0, 0, 0) scale(0.8);
+  }
+  25% {
+    opacity: 0.72;
+    transform: translate3d(var(--ff-dx, 18px), calc(var(--ff-dy, -24px) * 0.4), 0) scale(1.1);
+  }
+  55% {
+    opacity: 0.28;
+    transform: translate3d(calc(var(--ff-dx, 18px) * -0.6), var(--ff-dy, -24px), 0) scale(0.95);
+  }
+  80% {
+    opacity: 0.65;
+    transform: translate3d(calc(var(--ff-dx, 18px) * 0.4), calc(var(--ff-dy, -24px) * -0.5), 0) scale(1.05);
+  }
+}
+
+/* 3. Creative hero template frame with aurora mesh + subtle jali lattice */
+.creative-hero-frame {
+  position: relative;
+  overflow: hidden;
+  border-radius: 2rem;
+  background:
+    radial-gradient(circle at 86% 18%, rgba(230, 138, 46, 0.28), transparent 44%),
+    radial-gradient(circle at 12% 84%, rgba(101, 124, 62, 0.3), transparent 48%),
+    linear-gradient(135deg, var(--ak-hero-a) 0%, var(--ak-hero-b) 56%, var(--ak-hero-c) 100%);
+  border: 1px solid rgba(212, 175, 106, 0.3);
+  box-shadow: 0 28px 70px rgba(0, 0, 0, 0.28);
+  color: #f8f3ea;
+}
+
+.creative-hero-frame::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background-image: radial-gradient(rgba(244, 223, 180, 0.14) 1px, transparent 1px);
+  background-size: 24px 24px;
+  mask-image: linear-gradient(180deg, rgba(0, 0, 0, 0.55) 0%, transparent 90%);
+  opacity: 0.65;
+}
+
+.creative-hero-frame::after {
+  content: "";
+  position: absolute;
+  inset: -40%;
+  pointer-events: none;
+  background: conic-gradient(
+    from 180deg at 50% 50%,
+    transparent 0deg,
+    rgba(212, 175, 106, 0.08) 90deg,
+    transparent 180deg,
+    rgba(230, 138, 46, 0.1) 270deg,
+    transparent 360deg
+  );
+  animation: aurora-spin 26s linear infinite;
+}
+
+@keyframes aurora-spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.hero-eyebrow-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 9999px;
+  padding: 0.4rem 0.9rem;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  background: rgba(212, 175, 106, 0.14);
+  border: 1px solid rgba(212, 175, 106, 0.38);
+  color: #f4dfb4;
+  backdrop-filter: blur(8px);
+}
+
+.creative-glass-panel {
+  border-radius: 1.5rem;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(244, 223, 180, 0.22);
+  backdrop-filter: blur(14px);
+}
+
+/* 4. Interactive spotlight card */
+.spotlight-card {
+  --spot-x: 50%;
+  --spot-y: 50%;
+  --tilt-x: 0deg;
+  --tilt-y: 0deg;
+  position: relative;
+  overflow: hidden;
+  border-radius: 1.35rem;
+  border: 1px solid var(--ak-glass-border);
+  background: var(--ak-glass-bg);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 12px 34px rgba(35, 48, 28, 0.09);
+  transform: perspective(900px) rotateX(var(--tilt-x)) rotateY(var(--tilt-y));
+  transition:
+    transform 220ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 220ms ease,
+    box-shadow 220ms ease;
+}
+
+html.dark .spotlight-card {
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.42);
+}
+
+.spotlight-card::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(
+    320px circle at var(--spot-x) var(--spot-y),
+    var(--ak-spot),
+    transparent 62%
+  );
+  opacity: 0;
+  transition: opacity 220ms ease;
+  z-index: 0;
+}
+
+.spotlight-card:hover {
+  border-color: var(--ak-accent);
+  box-shadow: 0 22px 50px var(--ak-glow);
+}
+
+.spotlight-card:hover::before {
+  opacity: 1;
+}
+
+.spotlight-card > * {
+  position: relative;
+  z-index: 1;
+}
+
+/* 5. Shimmer border accent for Gemini / featured callouts */
+.shimmer-surface {
+  position: relative;
+  border-radius: 1.75rem;
+  padding: 1px;
+  background: linear-gradient(
+    120deg,
+    rgba(212, 175, 106, 0.5),
+    rgba(101, 124, 62, 0.3),
+    rgba(230, 138, 46, 0.55),
+    rgba(212, 175, 106, 0.45)
+  );
+  background-size: 220% 220%;
+  animation: shimmer-flow 9s ease infinite;
+}
+
+@keyframes shimmer-flow {
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+
+.shimmer-surface-inner {
+  border-radius: calc(1.75rem - 1px);
+  background: linear-gradient(155deg, #ffffff 0%, #f5f3ea 100%);
+}
+
+html.dark .shimmer-surface-inner {
+  background: linear-gradient(155deg, rgba(24, 20, 14, 0.96) 0%, rgba(16, 14, 10, 0.96) 100%);
+}
+
+/* 6. Editorial heritage timeline */
+.heritage-timeline {
+  position: relative;
+  padding-left: 2rem;
+}
+
+.heritage-timeline::before {
+  content: "";
+  position: absolute;
+  left: 0.65rem;
+  top: 0.5rem;
+  bottom: 0.5rem;
+  width: 2px;
+  background: linear-gradient(to bottom, var(--ak-accent), rgba(212, 175, 106, 0.18));
+}
+
+.heritage-step {
+  position: relative;
+}
+
+.heritage-dot {
+  position: absolute;
+  left: -2rem;
+  top: 0.35rem;
+  width: 1.35rem;
+  height: 1.35rem;
+  border-radius: 9999px;
+  display: grid;
+  place-items: center;
+  background: #ffffff;
+  border: 2px solid var(--ak-accent);
+  box-shadow: 0 0 0 4px var(--ak-glow);
+}
+
+html.dark .heritage-dot {
+  background: #14110c;
+}
+
+.heritage-dot::after {
+  content: "";
+  width: 0.45rem;
+  height: 0.45rem;
+  border-radius: 9999px;
+  background: var(--ak-accent);
+}
+
+/* 7. Scroll reveal utility */
+.reveal-on-scroll {
+  opacity: 0;
+  transform: translateY(20px);
+  transition: opacity 600ms cubic-bezier(0.16, 1, 0.3, 1),
+    transform 600ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.reveal-on-scroll.is-visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* 8. Animated stats */
+.quick-stat-number {
+  font-variant-numeric: tabular-nums;
+  font-family: "Cormorant Garamond", "Playfair Display", Georgia, serif;
+  line-height: 1;
+}
+
+/* 9. Floating Gemini AI Orb & Slide-over Drawer */
+.gemini-orb-btn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  border-radius: 9999px;
+  padding: 0.78rem 1.2rem;
+  font-weight: 700;
+  font-size: 0.875rem;
+  color: #120f0a;
+  background: linear-gradient(135deg, #f5dfa8 0%, #d4af6a 48%, #c9863a 100%);
+  box-shadow:
+    0 14px 35px rgba(201, 134, 58, 0.38),
+    0 0 0 1px rgba(255, 240, 200, 0.65) inset;
+  transition: transform 180ms ease, box-shadow 180ms ease;
+}
+
+.gemini-orb-btn::before {
+  content: "";
+  position: absolute;
+  inset: -4px;
+  border-radius: 9999px;
+  border: 1.5px solid rgba(212, 175, 106, 0.55);
+  animation: orb-pulse 2.8s ease-out infinite;
+  pointer-events: none;
+}
+
+.gemini-orb-btn:hover {
+  transform: translateY(-2px) scale(1.03);
+  box-shadow:
+    0 18px 42px rgba(201, 134, 58, 0.5),
+    0 0 0 1px rgba(255, 244, 214, 0.85) inset;
+}
+
+.gemini-orb-btn:active {
+  transform: scale(0.97);
+}
+
+@keyframes orb-pulse {
+  0% {
+    opacity: 0.85;
+    transform: scale(0.98);
+  }
+  70% {
+    opacity: 0;
+    transform: scale(1.18);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.18);
+  }
+}
+
+.gemini-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 65;
+  background: rgba(9, 8, 6, 0.56);
+  backdrop-filter: blur(4px);
+}
+
+.gemini-drawer {
+  position: fixed;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  z-index: 70;
+  width: min(100vw, 440px);
+  display: flex;
+  flex-direction: column;
+  background: rgba(255, 253, 248, 0.96);
+  border-left: 1px solid rgba(64, 83, 43, 0.18);
+  box-shadow: -20px 0 60px rgba(0, 0, 0, 0.25);
+  backdrop-filter: blur(18px);
+}
+
+html.dark .gemini-drawer {
+  background: rgba(16, 14, 10, 0.96);
+  border-left: 1px solid rgba(212, 175, 106, 0.28);
+  box-shadow: -24px 0 70px rgba(0, 0, 0, 0.65);
+}
+
+.gemini-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  border-radius: 9999px;
+  padding: 0.42rem 0.82rem;
+  font-size: 0.76rem;
+  font-weight: 600;
+  border: 1px solid rgba(64, 83, 43, 0.22);
+  background: rgba(233, 236, 217, 0.65);
+  color: #23301c;
+  transition: transform 140ms ease, background-color 140ms ease, border-color 140ms ease;
+}
+
+.gemini-chip:hover {
+  transform: translateY(-1px);
+  border-color: #40532b;
+  background: #e9ecd9;
+}
+
+html.dark .gemini-chip {
+  border-color: rgba(212, 175, 106, 0.28);
+  background: rgba(212, 175, 106, 0.1);
+  color: #f4dfb4;
+}
+
+html.dark .gemini-chip:hover {
+  border-color: rgba(212, 175, 106, 0.6);
+  background: rgba(212, 175, 106, 0.2);
+}
+
+.gemini-msg-user {
+  background: linear-gradient(135deg, #40532b 0%, #2f3f20 100%);
+  color: #ffffff;
+  border-radius: 1.1rem 1.1rem 0.25rem 1.1rem;
+}
+
+html.dark .gemini-msg-user {
+  background: linear-gradient(135deg, #c9a15a 0%, #9b7433 100%);
+  color: #110f0c;
+}
+
+.gemini-msg-ai {
+  background: #ffffff;
+  color: #1f2937;
+  border: 1px solid rgba(64, 83, 43, 0.14);
+  border-radius: 1.1rem 1.1rem 1.1rem 0.25rem;
+}
+
+html.dark .gemini-msg-ai {
+  background: rgba(29, 25, 18, 0.92);
+  color: #f4efe6;
+  border: 1px solid rgba(212, 175, 106, 0.2);
+}
+
+.typing-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 9999px;
+  background: var(--ak-accent);
+  animation: typing-bounce 1.2s ease-in-out infinite;
+}
+
+.typing-dot:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.typing-dot:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+@keyframes typing-bounce {
+  0%,
+  80%,
+  100% {
+    opacity: 0.35;
+    transform: translateY(0);
+  }
+  40% {
+    opacity: 1;
+    transform: translateY(-4px);
+  }
+}
+
+.creative-gradient-text {
+  background: linear-gradient(120deg, #fff5dc 0%, #e5be73 52%, #f19a47 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+@media (hover: none), (pointer: coarse) {
+  .spotlight-card {
+    transform: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .firefly,
+  .creative-hero-frame::after,
+  .shimmer-surface,
+  .gemini-orb-btn::before,
+  .typing-dot {
+    animation: none;
+  }
+
+  .reveal-on-scroll {
+    opacity: 1;
+    transform: none;
+    transition: none;
+  }
+
+  .spotlight-card {
+    transform: none;
+    transition: none;
+  }
+}

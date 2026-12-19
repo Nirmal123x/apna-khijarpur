@@ -10,6 +10,7 @@ const authRoutes = require("./routes/auth");
 const publicRoutes = require("./routes/public");
 const adminRoutes = require("./routes/admin");
 const schoolDashboardRoutes = require("./routes/schoolDashboard");
+const aiRoutes = require("./routes/ai");
 const { uploadDirectory } = require("./middleware/upload");
 
 const app = express();
@@ -46,6 +47,7 @@ app.get("/api/health", (_req, res) => {
   res.json({ status: "ok", database: mongoose.connection.readyState === 1 });
 });
 app.use("/api/auth", authRoutes);
+app.use("/api/ai", aiRoutes);
 app.use("/api", publicRoutes);
 app.use("/api/school-dashboard", schoolDashboardRoutes);
 app.use("/api/admin", adminRoutes);
