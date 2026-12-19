@@ -38,7 +38,14 @@ router.get("/media/:id", async (req, res, next) => {
 router.get("/site-settings", async (_req, res, next) => {
   try {
     const existing = await SiteSettings.findOne().lean();
-    const settings = existing || new SiteSettings().toObject();
+    const settings = existing
+      ? {
+          ...existing,
+          themeTemplate: ["classic", "luxury", "royal", "nature"].includes(existing.themeTemplate)
+            ? existing.themeTemplate
+            : "classic",
+        }
+      : new SiteSettings().toObject();
     return res.json({ settings });
   } catch (error) {
     return next(error);
