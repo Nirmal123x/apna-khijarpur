@@ -12,6 +12,7 @@ const adminRoutes = require("./routes/admin");
 const schoolDashboardRoutes = require("./routes/schoolDashboard");
 const aiRoutes = require("./routes/ai");
 const { uploadDirectory } = require("./middleware/upload");
+const { loadVillageContext } = require("./services/villageContext");
 
 const app = express();
 const PORT = Number(process.env.PORT || 5000);
@@ -81,6 +82,7 @@ async function start() {
     throw new Error("MONGODB_URI is required.");
   }
   await mongoose.connect(mongoUri);
+  await loadVillageContext();
   app.listen(PORT, () => {
     console.log(`Apna Khijarpur API running on http://localhost:${PORT}`);
   });
