@@ -5,6 +5,7 @@ import { apiFetch } from "../api";
 import { PageHero, EmptyState, ErrorState, LoadingState } from "../components/Common";
 import ShopStatusBadge from "../components/ShopStatusBadge";
 import { AdminContactCard } from "../components/AdminHelplineAndUpdates";
+import { SectionActionBar } from "../components/AccessibleActions";
 import { useSiteSettings } from "../context/SiteSettingsContext";
 import { useLanguage } from "../context/LanguageContext";
 import { getShopStatus } from "../utils/shopStatus";
@@ -109,6 +110,11 @@ function VillageShopsPage() {
         <div className="mt-5">
           <AdminContactCard compact />
         </div>
+        <SectionActionBar
+          text="गाँव की सभी जाँची गई दुकानों की सूची और यह कि कौन-सी दुकान अभी खुली है या बंद है।"
+          shareMessage="अपना खिजरपुर – गाँव की खुली और बंद दुकानें देखें:"
+          path="/all-shops"
+        />
       </section>
     </>
   );
@@ -129,8 +135,13 @@ export default function OtherPages({ page }) {
             <h2 className="text-xl font-bold text-village-900">Official portal</h2>
             <p className="mt-3 text-slate-600">Confirm service availability, fees, and requirements on the official Rajasthan portal.</p>
             <a href="https://emitra.rajasthan.gov.in/" target="_blank" rel="noreferrer" className="btn-primary mt-5">
-              Open E-Mitra <ExternalLink size={18} />
+              <span aria-hidden="true">🖥️</span> ई-मित्र खोलें <ExternalLink size={18} />
             </a>
+            <SectionActionBar
+              text="सरकारी फॉर्म, प्रमाणपत्र और नागरिक काम के लिए राजस्थान ई-मित्र का सरकारी पोर्टल खोलें।"
+              shareMessage="अपना खिजरपुर – राजस्थान ई-मित्र सरकारी लिंक:"
+              path="/e-mitra"
+            />
           </div>
         </section>
       </>
@@ -184,9 +195,14 @@ export default function OtherPages({ page }) {
                 rel="noreferrer"
                 className="btn-primary"
               >
-                Google Maps <ExternalLink size={18} />
+                <span aria-hidden="true">📍</span> गूगल मैप <ExternalLink size={18} />
               </a>
             </div>
+            <SectionActionBar
+              text="खिजरपुर, जिला झालावाड़, राजस्थान, पिन 326036। किसी भी जानकारी के लिए एडमिन निर्मल डांगी से 7568031559 पर कॉल कर सकते हैं।"
+              shareMessage="अपना खिजरपुर – संपर्क और एडमिन हेल्पलाइन (7568031559):"
+              path="/contact"
+            />
           </div>
         </section>
       </>

@@ -1,7 +1,7 @@
 import { createContext, useContext, useEffect, useState } from "react";
 
 const LanguageContext = createContext({
-  language: "en",
+  language: "hi",
   toggleLanguage: () => {},
   t: (key) => key,
 });
@@ -158,9 +158,9 @@ const translations = {
 export function LanguageProvider({ children }) {
   const [language, setLanguage] = useState(() => {
     try {
-      return localStorage.getItem(STORAGE_KEY) === "hi" ? "hi" : "en";
+      return localStorage.getItem(STORAGE_KEY) === "en" ? "en" : "hi";
     } catch {
-      return "en";
+      return "hi";
     }
   });
 
@@ -170,7 +170,7 @@ export function LanguageProvider({ children }) {
     } catch {
       // Storage can be unavailable in restricted browsing modes.
     }
-    document.documentElement.lang = language === "hi" ? "hi" : "en";
+    document.documentElement.lang = language === "en" ? "en" : "hi";
   }, [language]);
 
   function toggleLanguage() {

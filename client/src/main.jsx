@@ -5,6 +5,7 @@ import App from "./App";
 import "./index.css";
 import "./styles/creative.css";
 import "./styles/lookOutlines.css";
+import "./styles/accessibility.css";
 
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {

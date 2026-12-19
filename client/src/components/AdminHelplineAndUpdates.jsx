@@ -68,8 +68,12 @@ export function AdminContactCard({ compact = false, className = "" }) {
               <button
                 type="button"
                 onClick={copyNumber}
-                className="inline-flex items-center gap-1 rounded-full border border-slate-200 px-2 py-0.5 text-[11px] font-medium transition hover:bg-slate-100 dark:border-luxury-gold/25 dark:hover:bg-white/10"
-                aria-label="Copy phone number"
+                className="inline-flex min-h-[40px] items-center gap-1 rounded-full border border-slate-200 px-3 py-1 text-xs font-medium transition hover:bg-slate-100 dark:border-luxury-gold/25 dark:hover:bg-white/10"
+                aria-label={
+                  language === "hi"
+                    ? `${copied ? "कॉपी हुआ" : "कॉपी"} – फोन नंबर`
+                    : `${copied ? "Copied" : "Copy"} phone number`
+                }
               >
                 {copied ? <Check size={11} className="text-emerald-600" /> : <Copy size={11} />}
                 {copied ? (language === "hi" ? "कॉपी हुआ" : "Copied") : (language === "hi" ? "कॉपी" : "Copy")}

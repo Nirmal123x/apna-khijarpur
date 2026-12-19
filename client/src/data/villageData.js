@@ -1,0 +1,283 @@
+/**
+ * Offline-ready Hindi village data for Apna Khijarpur.
+ * Empty contact slots are intentionally left blank until verified numbers are entered.
+ */
+
+export const VILLAGE_BASIC_INFO = {
+  name: "खिजरपुर",
+  englishName: "Khijarpur",
+  district: "झालावाड़",
+  state: "राजस्थान",
+  pin: "326036",
+  river: "चवाली नदी",
+  schoolSummary: "गाँव में कक्षा 1 से 8 तक का एक स्कूल है।",
+};
+
+export const EMERGENCY_CONTACTS = [
+  {
+    id: "emergency",
+    emoji: "🚨",
+    label: "आपातकाल (सभी मदद)",
+    number: "112",
+    note: "पुलिस, आग या एम्बुलेंस – कोई भी बड़ी मुसीबत हो तो 112 पर कॉल करें।",
+    color: "red",
+  },
+  {
+    id: "police",
+    emoji: "👮",
+    label: "पुलिस",
+    number: "100",
+    note: "सुरक्षा, झगड़े या चोरी की तुरंत शिकायत के लिए।",
+    color: "blue",
+  },
+  {
+    id: "fire",
+    emoji: "🔥",
+    label: "आग (फायर ब्रिगेड)",
+    number: "101",
+    note: "खेत, घर या दुकान में आग लगने पर तुरंत बुलाएं।",
+    color: "orange",
+  },
+  {
+    id: "ambulance",
+    emoji: "🚑",
+    label: "एम्बुलेंस",
+    number: "108",
+    note: "बीमारी, चोट या अस्पताल ले जाने के लिए मुफ़्त एम्बुलेंस।",
+    color: "emerald",
+  },
+  {
+    id: "childline",
+    emoji: "🧒",
+    label: "चाइल्डलाइन (बच्चों की मदद)",
+    number: "1098",
+    note: "बच्चों की सुरक्षा और मदद के लिए मुफ़्त फोन नंबर।",
+    color: "amber",
+  },
+  {
+    id: "women",
+    emoji: "👩",
+    label: "महिला हेल्पलाइन",
+    number: "181",
+    note: "महिलाओं की सुरक्षा और सलाह के लिए 24 घंटे सेवा।",
+    color: "rose",
+  },
+];
+
+// Empty slots for verified local numbers. Edit here when confirmed.
+export const LOCAL_CONTACT_SLOTS = [
+  {
+    id: "sarpanch",
+    emoji: "🏘️",
+    role: "सरपंच",
+    name: "",
+    phone: "",
+    note: "ग्राम पंचायत और गाँव के काम के लिए।",
+  },
+  {
+    id: "patwari",
+    emoji: "📄",
+    role: "पटवारी",
+    name: "",
+    phone: "",
+    note: "ज़मीन के कागज़ात, खसरा और गिरदावरी के लिए।",
+  },
+  {
+    id: "school",
+    emoji: "🏫",
+    role: "स्कूल",
+    name: "",
+    phone: "",
+    note: "एडमिशन, पढ़ाई और स्कूल नोटिस के लिए।",
+  },
+  {
+    id: "anm-asha",
+    emoji: "🏥",
+    role: "ANM / आशा",
+    name: "",
+    phone: "",
+    note: "टीकाकरण, गर्भवती देखभाल और गाँव की सेहत के लिए।",
+  },
+];
+
+export const CAREER_AND_STUDY_DATA = [
+  {
+    id: "class-1-8",
+    emoji: "🎒",
+    level: "कक्षा 1 से 8",
+    title: "मज़बूत नींव की पढ़ाई",
+    text: "गाँव के स्कूल में रोज़ समय से जाएं। हिंदी, गणित और अंग्रेज़ी के बुनियादी अभ्यास से आगे की पढ़ाई बहुत आसान हो जाती है।",
+    tip: "सरकारी स्कूल की किताबें और छात्रवृत्ति के लिए स्कूल या ई-मित्र से पता करें।",
+  },
+  {
+    id: "iti",
+    emoji: "🔧",
+    level: "10वीं के बाद",
+    title: "ITI – हुनर और काम",
+    text: "इलेक्ट्रीशियन, फिटर, वेल्डर या मोटर मैकेनिक सीखकर जल्दी नौकरी या अपना छोटा काम शुरू कर सकते हैं।",
+    tip: "सरकारी ITI में कम फ़ीस लगती है।",
+  },
+  {
+    id: "polytechnic",
+    emoji: "🛠️",
+    level: "10वीं / 12वीं के बाद",
+    title: "पॉलिटेक्निक डिप्लोमा",
+    text: "सिविल, मैकेनिकल, इलेक्ट्रिकल या कंप्यूटर डिप्लोमा से सरकारी और प्राइवेट तकनीकी काम के मौके मिलते हैं।",
+    tip: "सही तारीख राजस्थान शिक्षा पोर्टल या ई-मित्र पर देखें।",
+  },
+  {
+    id: "agriculture",
+    emoji: "🌱",
+    level: "12वीं के बाद",
+    title: "खेती और कृषि पढ़ाई",
+    text: "कृषि विषय (B.Sc Agriculture) से कृषि अधिकारी, बीज-खाद विशेषज्ञ या आधुनिक खेती का रास्ता खुलता है।",
+    tip: "अधिक जानकारी के लिए कृषि विज्ञान केंद्र (KVK) झालावाड़ से संपर्क करें।",
+  },
+  {
+    id: "police-army",
+    emoji: "🏃",
+    level: "10वीं / 12वीं के बाद",
+    title: "पुलिस और सेना भर्ती",
+    text: "रोज़ सुबह दौड़ और लिखित परीक्षा की तैयारी करें। अपने आधार, 10वीं की मार्कशीट और जाति/मूल निवास प्रमाणपत्र तैयार रखें।",
+    tip: "किसी दलाल से बचें, केवल सरकारी वेबसाइट पर आवेदन करें।",
+  },
+  {
+    id: "teacher-nursing",
+    emoji: "🏥",
+    level: "12वीं के बाद",
+    title: "शिक्षक और नर्सिंग (ANM / GNM)",
+    text: "पढ़ाने का शौक हो तो D.El.Ed / B.Ed करें। सेहत सेवा में जाना हो तो ANM या GNM का कोर्स अच्छा विकल्प है।",
+    tip: "केवल मान्यता प्राप्त सरकारी या सही संस्थान में प्रवेश लें।",
+  },
+];
+
+export const OFFICIAL_STUDY_LINKS = [
+  {
+    id: "raj-shaladarpan",
+    emoji: "🏫",
+    title: "राजस्थान शाला दर्पण",
+    subtitle: "सरकारी स्कूल और पढ़ाई की जानकारी",
+    url: "https://rajshaladarpan.nic.in/",
+  },
+  {
+    id: "sje-scholarship",
+    emoji: "🎓",
+    title: "छात्रवृत्ति पोर्टल (राजस्थान)",
+    subtitle: "पढ़ाई के लिए सरकारी मदद",
+    url: "https://sje.rajasthan.gov.in/",
+  },
+  {
+    id: "emitra-study",
+    emoji: "📋",
+    title: "ई-मित्र राजस्थान",
+    subtitle: "फॉर्म, प्रमाणपत्र और सरकारी काम",
+    url: "https://emitra.rajasthan.gov.in/",
+  },
+];
+
+export const VILLAGE_SEARCH_ITEMS = [
+  {
+    id: "s-home",
+    emoji: "🏠",
+    title: "होम पेज",
+    text: "गाँव की मुख्य जानकारी, ताज़ा अपडेट और सभी सेवाएँ",
+    keywords: ["home", "होम", "मुख्य", "खिजरपुर", "khijarpur", "ताज़ा", "अपडेट"],
+    to: "/",
+  },
+  {
+    id: "s-village",
+    emoji: "🏘️",
+    title: "गाँव के बारे में",
+    text: "खिजरपुर, झालावाड़, राजस्थान, पिन 326036 और नक्शा",
+    keywords: ["village", "गाँव", "गांव", "झालावाड़", "नक्शा", "पता", "326036", "river", "नदी", "चवाली"],
+    to: "/about-village",
+  },
+  {
+    id: "s-river",
+    emoji: "🌊",
+    title: "चवाली नदी",
+    text: "गाँव के पास स्थित चवाली नदी की जानकारी",
+    keywords: ["चवाली", "नदी", "river", "पानी", "chavali"],
+    to: "/chavali-river",
+  },
+  {
+    id: "s-temple",
+    emoji: "🛕",
+    title: "मंदिर",
+    text: "गाँव के मंदिर से जुड़ी जानकारी",
+    keywords: ["मंदिर", "temple", "पूजा", "धर्म"],
+    to: "/temple",
+  },
+  {
+    id: "s-photos",
+    emoji: "📷",
+    title: "गाँव की फोटो",
+    text: "गाँव की तस्वीरें देखें या अपनी फोटो डालें",
+    keywords: ["फोटो", "तस्वीर", "photo", "gallery", "कैमरा"],
+    to: "/village-photos",
+  },
+  {
+    id: "s-padhai",
+    emoji: "📚",
+    title: "पढ़ाई और आगे के रास्ते (करियर)",
+    text: "कक्षा 1–8, ITI, डिप्लोमा, कृषि, पुलिस, नर्सिंग और छात्रवृत्ति",
+    keywords: ["पढ़ाई", "करियर", "नौकरी", "iti", "डिप्लोमा", "पुलिस", "सेना", "नर्सिंग", "शिक्षक", "छात्रवृत्ति", "study", "career"],
+    to: "/padhai",
+  },
+  {
+    id: "s-school",
+    emoji: "🏫",
+    title: "गाँव का स्कूल",
+    text: "स्कूल, शिक्षक, कक्षा 1–8, समय और नोटिस",
+    keywords: ["स्कूल", "विद्यालय", "शिक्षक", "मास्टर", "नोटिस", "school", "teacher", "admission", "प्रवेश"],
+    to: "/village-school",
+  },
+  {
+    id: "s-kisan",
+    emoji: "🌾",
+    title: "किसान सहायता केंद्र",
+    text: "फसल समस्या, सरकारी पोर्टल, PM-KISAN, बीमा, मंडी भाव और मौसम",
+    keywords: ["किसान", "खेती", "फसल", "मंडी", "मौसम", "बीमा", "खाद", "दवा", "सोयाबीन", "गेहूं", "pm kisan", "kisan", "farmer"],
+    to: "/kisan-sahayata-kendra",
+  },
+  {
+    id: "s-shops",
+    emoji: "🏪",
+    title: "गाँव की दुकानें (खुली / बंद)",
+    text: "देखें कौन-सी दुकान अभी खुली है और कौन-सी बंद है",
+    keywords: ["दुकान", "किराना", "खुली", "बंद", "shop", "open", "closed", "सामान"],
+    to: "/all-shops",
+  },
+  {
+    id: "s-emitra",
+    emoji: "🖥️",
+    title: "ई-मित्र सेवा",
+    text: "आधार, राशन, जाति प्रमाणपत्र और सरकारी फॉर्म के लिए",
+    keywords: ["ई-मित्र", "emitra", "फॉर्म", "प्रमाणपत्र", "राशन", "आधार"],
+    to: "/e-mitra",
+  },
+  {
+    id: "s-madad",
+    emoji: "📞",
+    title: "मदद और आपात फोन नंबर",
+    text: "112, 100 पुलिस, 101 आग, 108 एम्बुलेंस, 1098 चाइल्डलाइन, 181 महिला हेल्पलाइन",
+    keywords: ["मदद", "हेल्प", "फोन", "नंबर", "आपात", "पुलिस", "एम्बुलेंस", "आग", "112", "100", "108", "101", "1098", "181", "सरपंच", "पटवारी", "आशा", "help"],
+    to: "/madad",
+  },
+  {
+    id: "s-ai",
+    emoji: "✨",
+    title: "AI सहायक (बोलकर पूछें)",
+    text: "माइक से बोलें या लिखकर गाँव और खेती के बारे में पूछें",
+    keywords: ["ai", "gemini", "बोलकर", "माइक", "सहायक", "पूछें", "सवाल"],
+    to: "/ai-assistant",
+  },
+  {
+    id: "s-contact",
+    emoji: "☎️",
+    title: "संपर्क और एडमिन हेल्पलाइन",
+    text: "निर्मल डांगी – 7568031559 (सीधे कॉल या WhatsApp करें)",
+    keywords: ["संपर्क", "कॉल", "निर्मल", "एडमिन", "contact", "whatsapp", "7568031559"],
+    to: "/contact",
+  },
+];

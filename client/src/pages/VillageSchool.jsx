@@ -12,6 +12,7 @@ import {
 import { Link } from "react-router-dom";
 import { apiFetch, assetUrl } from "../api";
 import { EmptyState, ErrorState, LoadingState, PageHero } from "../components/Common";
+import { SectionActionBar } from "../components/AccessibleActions";
 import { useSiteSettings } from "../context/SiteSettingsContext";
 
 function cleanPhone(value) {
@@ -55,10 +56,19 @@ export default function VillageSchool() {
         {settings.enableSchoolDashboard !== false && (
           <div className="mt-6">
             <Link to="/school-dashboard" className="btn-primary">
-              <GraduationCap size={18} /> School Dashboard (Add / Edit)
+              <GraduationCap size={18} /> स्कूल डैशबोर्ड (जोड़ें / बदलें)
             </Link>
           </div>
         )}
+        <SectionActionBar
+          text={
+            school?.name
+              ? `${school.name}। कक्षा 1 से 8। ${school.about || ""}`
+              : "खिजरपुर गाँव में कक्षा 1 से 8 तक का एक स्कूल है।"
+          }
+          shareMessage="अपना खिजरपुर – गाँव के स्कूल, शिक्षक और नोटिस की जानकारी:"
+          path="/village-school"
+        />
       </PageHero>
       <section className="page-shell">
         {loading && <LoadingState text="Loading school information..." />}
@@ -70,7 +80,8 @@ export default function VillageSchool() {
                 {school?.photoUrl && (
                   <img
                     src={assetUrl(school.photoUrl)}
-                    alt={school.name || "Village school"}
+                    alt={school.name ? `${school.name} की फोटो` : "खिजरपुर गाँव के स्कूल की फोटो"}
+                    loading="lazy"
                     className="mb-5 h-72 w-full rounded-xl object-cover"
                   />
                 )}
@@ -159,7 +170,12 @@ export default function VillageSchool() {
                   {teachers.map((teacher) => (
                     <article key={teacher._id} className="card">
                       {teacher.photoUrl && (
-                        <img src={assetUrl(teacher.photoUrl)} alt={teacher.name} className="h-40 w-full rounded-xl object-cover" />
+                        <img
+                          src={assetUrl(teacher.photoUrl)}
+                          alt={teacher.name ? `शिक्षक ${teacher.name} की फोटो` : "शिक्षक की फोटो"}
+                          loading="lazy"
+                          className="h-40 w-full rounded-xl object-cover"
+                        />
                       )}
                       <h3 className="mt-4 text-lg font-bold text-village-900">{teacher.name}</h3>
                       <p className="mt-2 text-sm text-slate-600">Subject: {teacher.subject}</p>

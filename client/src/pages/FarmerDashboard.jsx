@@ -173,7 +173,7 @@ export default function FarmerDashboard() {
                       <p className="text-xs font-bold uppercase text-village-700">{question.status}</p>
                       <h3 className="mt-1 font-bold text-village-900">{question.cropName}</h3>
                       <p className="mt-2 text-sm text-slate-600">{question.problemDescription}</p>
-                      {question.photoUrl && <img src={assetUrl(question.photoUrl)} alt="Submitted crop problem" className="mt-3 h-40 w-full rounded-xl object-cover" />}
+                      {question.photoUrl && <img src={assetUrl(question.photoUrl)} alt="किसान द्वारा भेजी गई फसल की फोटो" loading="lazy" className="mt-3 h-40 w-full rounded-xl object-cover" />}
                       {responses[question._id]?.length ? (
                         <div className="mt-3 space-y-2">
                           {responses[question._id].map((response) => (

@@ -484,7 +484,7 @@ function FarmerQuestionsSection({ token }) {
               <p className="mt-2 text-sm text-slate-600">{question.problemDescription}</p>
               {question.contactNumber && <p className="mt-2 text-sm"><strong>Contact:</strong> {question.contactNumber}</p>}
               {question.callbackRequested && <p className="mt-1 text-sm"><strong>Callback requested</strong></p>}
-              {question.photoUrl && <img src={assetUrl(question.photoUrl)} alt="Farmer crop problem" className="mt-3 h-48 w-full rounded-xl object-cover" />}
+              {question.photoUrl && <img src={assetUrl(question.photoUrl)} alt="किसान द्वारा भेजी गई फसल की फोटो" loading="lazy" className="mt-3 h-48 w-full rounded-xl object-cover" />}
               <select className="field mt-4" value={question.status} onChange={(event) => updateStatus(question._id, event.target.value)}>
                 {["New", "In review", "Answered", "Closed"].map((item) => <option key={item}>{item}</option>)}
               </select>

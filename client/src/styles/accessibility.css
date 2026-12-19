@@ -1,0 +1,301 @@
+/* Village Accessibility, 360px Mobile-First, Contrast & Low-Data Layer */
+
+:root {
+  --ak-base-font: 18px;
+  --ak-font-sans: "Noto Sans Devanagari", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+
+html {
+  font-size: var(--ak-base-font);
+  overflow-x: hidden;
+}
+
+body {
+  font-family: var(--ak-font-sans);
+  font-size: 1rem;
+  line-height: 1.65;
+  overflow-x: hidden;
+}
+
+/* Strong readable typography & >= 4.5:1 contrast across both themes */
+html:not(.dark) .text-slate-500,
+html:not(.dark) .text-slate-600 {
+  color: #334155 !important;
+}
+
+html:not(.dark) .text-slate-700 {
+  color: #1e293b !important;
+}
+
+html.dark .text-slate-500,
+html.dark .text-slate-600,
+html.dark .text-slate-700,
+html.dark .text-luxury-muted {
+  color: #dfd5c2 !important;
+}
+
+html.dark .text-village-100 {
+  color: #f3ecde !important;
+}
+
+/* Skip link for keyboard and screen reader users */
+.skip-link {
+  position: fixed;
+  top: -100px;
+  left: 0.75rem;
+  z-index: 120;
+  padding: 0.75rem 1.25rem;
+  border-radius: 0.75rem;
+  background: #facc15;
+  color: #111111;
+  font-weight: 700;
+  min-height: 48px;
+  display: inline-flex;
+  align-items: center;
+  text-decoration: none;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+
+.skip-link:focus {
+  top: 0.75rem;
+}
+
+/* Minimum 48px touch targets for easy tapping by elderly villagers */
+.btn-primary,
+.btn-secondary,
+.touch-btn,
+.bottom-tab-item,
+.field {
+  min-height: 48px;
+}
+
+.touch-btn {
+  min-width: 48px;
+}
+
+/* Clear visible focus outline everywhere for keyboard navigation */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+summary:focus-visible,
+[tabindex]:focus-visible {
+  outline: 3px solid #f59e0b !important;
+  outline-offset: 2px !important;
+}
+
+/* Fixed 5-item bottom navigation bar */
+.bottom-tab-item {
+  min-height: 58px;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  padding: 4px 2px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.15;
+  border-radius: 0.75rem;
+  text-align: center;
+  touch-action: manipulation;
+}
+
+/* WhatsApp & Listen action buttons */
+.btn-listen {
+  display: inline-flex;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  border-radius: 0.85rem;
+  border: 2px solid #047857;
+  background: #ecfdf5;
+  color: #064e3b;
+  padding: 0.55rem 0.95rem;
+  font-size: 0.88rem;
+  font-weight: 700;
+  transition: background-color 160ms ease, transform 160ms ease;
+  touch-action: manipulation;
+}
+
+html.dark .btn-listen {
+  border-color: #34d399;
+  background: rgba(6, 78, 59, 0.45);
+  color: #d1fae5;
+}
+
+.btn-listen.is-speaking {
+  border-color: #dc2626;
+  background: #fef2f2;
+  color: #7f1d1d;
+}
+
+html.dark .btn-listen.is-speaking {
+  border-color: #f87171;
+  background: rgba(127, 29, 29, 0.55);
+  color: #fee2e2;
+}
+
+.btn-whatsapp {
+  display: inline-flex;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  border-radius: 0.85rem;
+  border: 2px solid #15803d;
+  background: #166534;
+  color: #ffffff;
+  padding: 0.55rem 0.95rem;
+  font-size: 0.88rem;
+  font-weight: 700;
+  text-decoration: none;
+  transition: background-color 160ms ease, transform 160ms ease;
+  touch-action: manipulation;
+}
+
+.btn-whatsapp:hover {
+  background: #14532d;
+}
+
+/* Emergency big tap-to-call button */
+.emergency-call-card {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  min-height: 76px;
+  border-radius: 1rem;
+  border: 2px solid #b91c1c;
+  background: #ffffff;
+  color: #111827;
+  padding: 0.9rem 1rem;
+  text-decoration: none;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+  touch-action: manipulation;
+}
+
+html.dark .emergency-call-card {
+  background: #1c1917;
+  border-color: #f87171;
+  color: #fafaf9;
+}
+
+/* Offline banner */
+.offline-banner {
+  background: #92400e;
+  color: #ffffff;
+  padding: 0.65rem 1rem;
+  font-size: 0.92rem;
+  font-weight: 700;
+  text-align: center;
+  border-bottom: 2px solid #fde047;
+}
+
+/* High-contrast mode (bright sunlight / low-vision / cheap screens) */
+html[data-high-contrast="true"],
+html[data-high-contrast="true"] body {
+  background: #000000 !important;
+  background-image: none !important;
+  color: #ffffff !important;
+}
+
+html[data-high-contrast="true"] .card,
+html[data-high-contrast="true"] .spotlight-card,
+html[data-high-contrast="true"] .shimmer-surface,
+html[data-high-contrast="true"] .shimmer-surface-inner,
+html[data-high-contrast="true"] .creative-hero-frame,
+html[data-high-contrast="true"] .creative-glass-panel,
+html[data-high-contrast="true"] .site-header,
+html[data-high-contrast="true"] .site-footer,
+html[data-high-contrast="true"] .mobile-tab-bar,
+html[data-high-contrast="true"] .gemini-drawer,
+html[data-high-contrast="true"] .look-studio-drawer,
+html[data-high-contrast="true"] .emergency-call-card {
+  background: #000000 !important;
+  background-image: none !important;
+  color: #ffffff !important;
+  border: 2px solid #facc15 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+}
+
+html[data-high-contrast="true"] a,
+html[data-high-contrast="true"] .text-village-700,
+html[data-high-contrast="true"] .text-luxury-gold {
+  color: #fde047 !important;
+}
+
+html[data-high-contrast="true"] p,
+html[data-high-contrast="true"] span,
+html[data-high-contrast="true"] dt,
+html[data-high-contrast="true"] dd,
+html[data-high-contrast="true"] li,
+html[data-high-contrast="true"] h1,
+html[data-high-contrast="true"] h2,
+html[data-high-contrast="true"] h3,
+html[data-high-contrast="true"] h4 {
+  color: #ffffff !important;
+}
+
+html[data-high-contrast="true"] .btn-primary,
+html[data-high-contrast="true"] .btn-whatsapp,
+html[data-high-contrast="true"] .btn-listen {
+  background: #facc15 !important;
+  color: #000000 !important;
+  border: 2px solid #ffffff !important;
+}
+
+html[data-high-contrast="true"] .btn-primary span,
+html[data-high-contrast="true"] .btn-whatsapp span,
+html[data-high-contrast="true"] .btn-listen span {
+  color: #000000 !important;
+}
+
+html[data-high-contrast="true"] .btn-secondary,
+html[data-high-contrast="true"] .field {
+  background: #000000 !important;
+  color: #facc15 !important;
+  border: 2px solid #facc15 !important;
+}
+
+/* Lighter CPU/battery footprint on small cheap Android phones */
+@media (max-width: 767px) {
+  .ambient-fireflies,
+  .creative-hero-frame::after,
+  .orbital-sphere-wrap {
+    display: none !important;
+  }
+
+  .shimmer-surface {
+    animation: none !important;
+  }
+
+  .card,
+  .spotlight-card {
+    backdrop-filter: none !important;
+  }
+}
+
+/* Strict reduced motion support */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto !important;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .ambient-fireflies {
+    display: none !important;
+  }
+}

@@ -716,7 +716,8 @@ export function GeminiChatPanel({ onClose, embedded = false }) {
             <div className="flex min-w-0 items-center gap-2">
               <img
                 src={photoPreview}
-                alt="Selected crop preview"
+                alt="फसल की चुनी गई फोटो"
+                loading="lazy"
                 className="h-10 w-10 rounded-lg object-cover"
               />
               <span className="truncate text-xs font-medium text-slate-700 dark:text-luxury-ivory">

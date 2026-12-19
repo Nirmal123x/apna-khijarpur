@@ -261,7 +261,12 @@ export default function VillagePhotos() {
 
             {previewUrl && (
               <div className="overflow-hidden rounded-2xl border border-slate-200 dark:border-luxury-gold/25">
-                <img src={previewUrl} alt="Selected preview" className="max-h-72 w-full object-cover" />
+                <img
+                  src={previewUrl}
+                  alt="चुनी गई गाँव की फोटो का पूर्वावलोकन"
+                  loading="lazy"
+                  className="max-h-72 w-full object-cover"
+                />
               </div>
             )}
 
@@ -354,7 +359,8 @@ export default function VillagePhotos() {
             </button>
             <img
               src={assetUrl(lightboxPhoto.photoUrl)}
-              alt={lightboxPhoto.title}
+              alt={`${lightboxPhoto.title} – गाँव की फोटो`}
+              loading="lazy"
               className="max-h-[70vh] w-full object-contain bg-black"
             />
             <div className="p-5">

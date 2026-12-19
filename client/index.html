@@ -1,27 +1,40 @@
 <!doctype html>
-<html lang="en" class="dark">
+<html lang="hi" class="dark">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
     <meta name="theme-color" content="#11100d" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-    <meta name="apple-mobile-web-app-title" content="Khijarpur" />
+    <meta name="apple-mobile-web-app-title" content="खिजरपुर" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta
       name="description"
-      content="Apna Khijarpur – mobile app & digital portal for village information, school, and farmer assistance"
+      content="अपना खिजरपुर – गाँव की जानकारी, स्कूल, पढ़ाई, किसान सहायता, दुकानें और आपात मदद के लिए आसान और मुफ़्त मोबाइल ऐप।"
     />
-    <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="manifest" href="/manifest.json" />
     <link rel="icon" type="image/svg+xml" href="/icons/icon.svg" />
     <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=Noto+Sans+Devanagari:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap"
-      rel="stylesheet"
+      rel="preload"
+      as="style"
+      href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700&display=swap"
     />
-    <title>Apna Khijarpur – अपना खिजरपुर</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700&display=swap"
+      rel="stylesheet"
+      media="print"
+      onload="this.media='all'"
+    />
+    <noscript>
+      <link
+        href="https://fonts.googleapis.com/css2?family=Noto+Sans+Devanagari:wght@400;600;700&display=swap"
+        rel="stylesheet"
+      />
+    </noscript>
+    <title>अपना खिजरपुर – गाँव, पढ़ाई, किसान और मदद</title>
   </head>
   <body>
     <div id="root"></div>

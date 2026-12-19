@@ -1,14 +1,14 @@
 {
-  "name": "Apna Khijarpur – अपना खिजरपुर",
-  "short_name": "Khijarpur",
-  "description": "Digital village mobile app for Khijarpur, Jhalawar, Rajasthan – farmer portals, school, shops, and village services.",
+  "name": "अपना खिजरपुर – Apna Khijarpur",
+  "short_name": "खिजरपुर",
+  "description": "खिजरपुर गाँव (झालावाड़, राजस्थान) का आसान ऐप – गाँव की जानकारी, पढ़ाई, किसान मदद, दुकानें और आपात नंबर।",
   "start_url": "/",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
   "background_color": "#11100d",
   "theme_color": "#11100d",
-  "lang": "en-IN",
+  "lang": "hi",
   "categories": ["utilities", "education", "lifestyle"],
   "icons": [
     {

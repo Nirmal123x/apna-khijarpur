@@ -4,38 +4,44 @@ import { OrbitalSphere } from "./VillageScene";
 export const OFFICIAL_FARMER_SERVICES = [
   {
     id: "pm-kisan",
+    emoji: "💰",
     title: "PM-KISAN",
-    subtitle: "Income support for farmer families",
+    subtitle: "किसान परिवारों को सरकारी आर्थिक मदद",
     url: "https://pmkisan.gov.in",
   },
   {
     id: "crop-insurance",
-    title: "Crop insurance",
-    subtitle: "Cover against crop loss",
+    emoji: "🛡️",
+    title: "फसल बीमा (PMFBY)",
+    subtitle: "फसल खराब होने पर बीमा मदद",
     url: "https://pmfby.gov.in",
   },
   {
     id: "mandi-prices",
-    title: "Mandi prices",
-    subtitle: "Daily market rates (Agmarknet)",
+    emoji: "📊",
+    title: "मंडी भाव (Agmarknet)",
+    subtitle: "आज के ताज़ा मंडी दाम देखें",
     url: "https://agmarknet.gov.in",
   },
   {
     id: "e-nam",
-    title: "e-NAM",
-    subtitle: "Sell crops on the online mandi",
+    emoji: "🛒",
+    title: "e-NAM ऑनलाइन मंडी",
+    subtitle: "ऑनलाइन फसल बेचने का सरकारी मंच",
     url: "https://www.enam.gov.in",
   },
   {
     id: "soil-health-card",
-    title: "Soil health card",
-    subtitle: "Know what your soil needs",
+    emoji: "🌱",
+    title: "मिट्टी जांच कार्ड",
+    subtitle: "जानें आपकी मिट्टी को क्या चाहिए",
     url: "https://soilhealth.dac.gov.in",
   },
   {
     id: "weather",
-    title: "Weather",
-    subtitle: "Forecasts from the Met Department",
+    emoji: "⛅",
+    title: "मौसम जानकारी (IMD)",
+    subtitle: "सरकारी मौसम विभाग की ताज़ा खबर",
     url: "https://mausam.imd.gov.in",
   },
 ];
@@ -77,15 +83,18 @@ export default function FarmerServices({ showSphere = true, heading = "Kisan Por
               href={service.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="group flex min-h-[72px] items-center justify-between gap-4 py-5 transition active:scale-[0.99] sm:py-6"
+              className="group flex min-h-[72px] items-center justify-between gap-4 py-4 transition active:scale-[0.99]"
             >
-              <div>
-                <h3 className="font-serif text-2xl font-normal tracking-tight text-village-900 transition-colors group-hover:text-village-700 dark:text-luxury-ivory dark:group-hover:text-luxury-gold sm:text-[1.95rem]">
-                  {service.title}
-                </h3>
-                <p className="mt-1 text-sm text-slate-600 dark:text-luxury-muted">
-                  {service.subtitle}
-                </p>
+              <div className="flex items-start gap-3">
+                <span className="mt-1 text-2xl shrink-0" aria-hidden="true">{service.emoji}</span>
+                <div>
+                  <h3 className="text-xl font-bold text-village-900 transition-colors group-hover:text-village-700 dark:text-luxury-ivory dark:group-hover:text-luxury-gold">
+                    {service.title}
+                  </h3>
+                  <p className="mt-0.5 text-sm text-slate-600 dark:text-luxury-muted">
+                    {service.subtitle}
+                  </p>
+                </div>
               </div>
               <span className="grid h-10 w-10 shrink-0 place-items-center rounded-full border border-slate-200 text-village-700 transition group-hover:border-village-500 group-hover:bg-village-50 dark:border-luxury-gold/25 dark:text-luxury-gold dark:group-hover:border-luxury-gold dark:group-hover:bg-luxury-gold/15">
                 <ArrowUpRight size={18} />

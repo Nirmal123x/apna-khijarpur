@@ -1,6 +1,6 @@
-import { Camera, Compass, ExternalLink, Landmark, MapPin, School, Waves } from "lucide-react";
 import { Link } from "react-router-dom";
 import { EmptyState } from "../components/Common";
+import { SectionActionBar } from "../components/AccessibleActions";
 import {
   CreativeHeroTemplate,
   HeritageTimeline,
@@ -16,52 +16,49 @@ export default function VillageInformation({ type }) {
     "https://www.google.com/maps/search/?api=1&query=Khijarpur%2C%20Jhalawar%2C%20Rajasthan%20326036";
 
   if (type === "river") {
+    const riverText =
+      settings.chavaliRiverText ||
+      "चवाली नदी खिजरपुर गाँव की प्रमुख नदी है। इसकी और पक्की जानकारी, फोटो और रास्ता सही जांच के बाद ही यहाँ जोड़ा जाएगा।";
     return (
       <>
         <CreativeHeroTemplate
-          eyebrow="Village Geography • भौगोलिक पहचान"
-          title="Chavali River"
-          highlight="चवाली नदी"
-          subtitle="The river identified for Khijarpur, Jhalawar, Rajasthan."
+          eyebrow="🌊 गाँव की नदी"
+          title="चवाली नदी"
+          highlight="Chavali River"
+          subtitle="खिजरपुर, झालावाड़, राजस्थान के पास स्थित नदी।"
           actions={
             <>
               <a href={mapUrl} target="_blank" rel="noreferrer" className="btn-primary">
-                <MapPin size={18} /> View on Google Maps
+                <span aria-hidden="true">📍</span>
+                <span>नक्शा खोलें</span>
               </a>
               <GeminiPromptButton
-                prompt="What verified information does this portal have about Chavali River (चवाली नदी) near Khijarpur?"
+                prompt="खिजरपुर के पास चवाली नदी के बारे में सत्यापित जानकारी दें।"
+                label="✨ AI से पूछें"
                 className="border-amber-200/45 bg-white/10 text-amber-50 hover:bg-white/20"
               />
             </>
           }
-          aside={
-            <div className="space-y-2 text-sm text-amber-50/90">
-              <div className="flex items-center gap-2 font-semibold text-amber-200">
-                <Waves size={18} /> Verified Baseline
-              </div>
-              <p className="text-amber-50/80">
-                Region: Khijarpur, District Jhalawar (झालावाड़), Rajasthan • PIN 326036.
-              </p>
-            </div>
-          }
         />
         <section className="page-shell space-y-6">
           <SpotlightCard className="p-6">
-            <span className="grid h-12 w-12 place-items-center rounded-2xl bg-village-100 text-village-700 dark:bg-luxury-gold/15 dark:text-luxury-gold">
-              <Waves size={22} />
-            </span>
-            <h2 className="mt-4 font-serif text-2xl font-bold text-village-900">
-              Chavali River (चवाली नदी)
+            <h2 className="text-2xl font-bold text-village-900 dark:text-luxury-ivory">
+              🌊 चवाली नदी के बारे में
             </h2>
-            <p className="mt-3 whitespace-pre-line leading-relaxed text-slate-600">
-              {settings.chavaliRiverText ||
-                "Detailed river information, photographs, and local guidance should be verified before publishing. This portal intentionally does not invent them."}
+            <p className="mt-3 whitespace-pre-line leading-relaxed text-slate-700 dark:text-luxury-muted">
+              {riverText}
             </p>
             {settings.showVillagePhotos !== false && (
               <Link to="/village-photos" className="btn-secondary mt-5">
-                <Camera size={17} /> View Village Photos
+                <span aria-hidden="true">📷</span>
+                <span>गाँव की फोटो देखें</span>
               </Link>
             )}
+            <SectionActionBar
+              text={`चवाली नदी। ${riverText}`}
+              shareMessage="अपना खिजरपुर – चवाली नदी की जानकारी:"
+              path="/chavali-river"
+            />
           </SpotlightCard>
         </section>
       </>
@@ -69,149 +66,152 @@ export default function VillageInformation({ type }) {
   }
 
   if (type === "temple") {
+    const templeText =
+      settings.templeInfoText ||
+      "मंदिर का नाम, समय, पता और फोटो अभी जोड़े नहीं गए हैं। सही जानकारी मिलने पर एडमिन यहाँ जोड़ेंगे।";
     return (
       <>
         <CreativeHeroTemplate
-          eyebrow="Village Places • गांव के स्थल"
-          title="Temple"
-          highlight="मंदिर"
-          subtitle="Temple information is published only after verification by the village community."
+          eyebrow="🛕 गाँव के स्थल"
+          title="मंदिर"
+          highlight="गाँव का मंदिर"
+          subtitle="मंदिर से जुड़ी जानकारी केवल सही जांच के बाद ही यहाँ दिखाई जाती है।"
           actions={
             <GeminiPromptButton
-              prompt="Has any verified temple information been added to the Khijarpur portal yet?"
+              prompt="क्या खिजरपुर पोर्टल पर मंदिर की कोई सत्यापित जानकारी जोड़ी गई है?"
+              label="✨ AI से पूछें"
               className="border-amber-200/45 bg-white/10 text-amber-50 hover:bg-white/20"
             />
           }
-          aside={
-            <div className="space-y-2 text-sm text-amber-50/90">
-              <div className="flex items-center gap-2 font-semibold text-amber-200">
-                <Landmark size={18} /> Verification Policy
-              </div>
-              <p className="text-amber-50/80">
-                Temple names, timings, and contact details are entered only by administrators with confirmed village records.
-              </p>
-            </div>
-          }
         />
-        <section className="page-shell">
+        <section className="page-shell space-y-5">
           {settings.templeInfoText ? (
             <SpotlightCard className="p-6">
-              <h2 className="font-serif text-2xl font-bold text-village-900">
-                Temple Information
+              <h2 className="text-2xl font-bold text-village-900 dark:text-luxury-ivory">
+                🛕 मंदिर की जानकारी
               </h2>
-              <p className="mt-3 whitespace-pre-line leading-relaxed text-slate-600">
+              <p className="mt-3 whitespace-pre-line leading-relaxed text-slate-700 dark:text-luxury-muted">
                 {settings.templeInfoText}
               </p>
             </SpotlightCard>
           ) : (
             <EmptyState
-              title="Temple details are not available yet"
-              text="Temple name, address, timings, photographs, and contact details have not been supplied."
+              title="मंदिर की जानकारी अभी उपलब्ध नहीं है"
+              text="मंदिर का नाम, पता, समय और फोटो अभी जोड़े नहीं गए हैं।"
             />
           )}
+          <SectionActionBar
+            text={templeText}
+            shareMessage="अपना खिजरपुर – गाँव के मंदिर की जानकारी:"
+            path="/temple"
+          />
         </section>
       </>
     );
   }
 
+  const villageSpeech =
+    settings.aboutVillageText ||
+    "खिजरपुर गाँव, जिला झालावाड़, राजस्थान, पिन कोड 326036। पास की नदी चवाली नदी है। गाँव में कक्षा 1 से 8 तक का एक स्कूल है।";
+
   const villageSteps = [
     {
-      eyebrow: "Location",
-      title: "Khijarpur, Jhalawar (झालावाड़), Rajasthan",
-      text: "PIN code 326036. Open Google Maps below for verified route directions.",
+      eyebrow: "पता",
+      title: "खिजरपुर, झालावाड़, राजस्थान",
+      text: "पिन कोड 326036। सही रास्ता देखने के लिए नक्शा बटन दबाएं।",
     },
     {
-      eyebrow: "River",
-      title: "Chavali River (चवाली नदी)",
-      text: "Explore the dedicated Chavali River page or share verified community photographs in the Village Photos gallery.",
+      eyebrow: "नदी",
+      title: "चवाली नदी",
+      text: "चवाली नदी की जानकारी और गाँव वालों की फोटो देखें।",
     },
     {
-      eyebrow: "Education",
-      title: "One Village School (Classes 1–8)",
-      text: "Verified school timings, teacher profiles, and notices are maintained via the School Dashboard and Admin Panel.",
+      eyebrow: "शिक्षा",
+      title: "गाँव का स्कूल (कक्षा 1 से 8)",
+      text: "स्कूल, शिक्षक, समय और नोटिस की जानकारी स्कूल पेज पर देखें।",
     },
   ];
 
   return (
     <>
       <CreativeHeroTemplate
-        eyebrow="About the Village • गांव परिचय"
-        title="Khijarpur"
-        highlight="खिजरपुर"
-        subtitle="Verified village identity, location, education, and community services for residents and visitors."
+        eyebrow="🏘️ गाँव परिचय"
+        title="खिजरपुर"
+        highlight="अपना गाँव"
+        subtitle="जिला झालावाड़, राजस्थान • पिन 326036"
         actions={
           <>
             <a href={mapUrl} target="_blank" rel="noreferrer" className="btn-primary">
-              Google Maps <ExternalLink size={18} />
+              <span aria-hidden="true">📍</span>
+              <span>गूगल मैप पर देखें</span>
             </a>
-            <GeminiPromptButton
-              prompt="Give me the verified details of Khijarpur village in Jhalawar, Rajasthan."
-              className="border-amber-200/45 bg-white/10 text-amber-50 hover:bg-white/20"
-            />
+            <Link to="/madad" className="btn-secondary border-amber-200/45 bg-white/10 text-amber-50 hover:bg-white/20">
+              <span aria-hidden="true">📞</span>
+              <span>मदद और नंबर</span>
+            </Link>
           </>
         }
         aside={
-          <dl className="space-y-3 text-sm text-amber-50/90">
-            <div className="flex justify-between gap-4 border-b border-amber-100/15 pb-2">
-              <dt className="text-amber-200/75">Village</dt>
-              <dd className="font-semibold">Khijarpur (खिजरपुर)</dd>
+          <dl className="space-y-3 text-base text-amber-50">
+            <div className="flex justify-between gap-4 border-b border-amber-100/20 pb-2">
+              <dt className="text-amber-200">गाँव</dt>
+              <dd className="font-bold">खिजरपुर</dd>
             </div>
-            <div className="flex justify-between gap-4 border-b border-amber-100/15 pb-2">
-              <dt className="text-amber-200/75">District</dt>
-              <dd className="font-semibold">Jhalawar (झालावाड़)</dd>
+            <div className="flex justify-between gap-4 border-b border-amber-100/20 pb-2">
+              <dt className="text-amber-200">जिला</dt>
+              <dd className="font-bold">झालावाड़</dd>
             </div>
-            <div className="flex justify-between gap-4 border-b border-amber-100/15 pb-2">
-              <dt className="text-amber-200/75">State</dt>
-              <dd className="font-semibold">Rajasthan</dd>
+            <div className="flex justify-between gap-4 border-b border-amber-100/20 pb-2">
+              <dt className="text-amber-200">राज्य</dt>
+              <dd className="font-bold">राजस्थान</dd>
             </div>
-            <div className="flex justify-between gap-4 border-b border-amber-100/15 pb-2">
-              <dt className="text-amber-200/75">PIN</dt>
-              <dd className="font-semibold">326036</dd>
+            <div className="flex justify-between gap-4 border-b border-amber-100/20 pb-2">
+              <dt className="text-amber-200">पिन कोड</dt>
+              <dd className="font-bold">326036</dd>
             </div>
             <div className="flex justify-between gap-4">
-              <dt className="text-amber-200/75">River</dt>
-              <dd className="font-semibold">Chavali (चवाली नदी)</dd>
+              <dt className="text-amber-200">नदी</dt>
+              <dd className="font-bold">चवाली नदी</dd>
             </div>
           </dl>
         }
       />
-      <section className="page-shell space-y-10">
-        {settings.aboutVillageText && (
-          <SpotlightCard className="p-6">
-            <h2 className="font-serif text-2xl font-bold text-village-900">About Khijarpur</h2>
-            <p className="mt-3 whitespace-pre-line leading-relaxed text-slate-600">
-              {settings.aboutVillageText}
-            </p>
-          </SpotlightCard>
-        )}
+      <section className="page-shell space-y-6">
+        <SpotlightCard className="p-5 sm:p-6">
+          <h2 className="text-2xl font-bold text-village-900 dark:text-luxury-ivory">
+            🏘️ खिजरपुर के बारे में
+          </h2>
+          <p className="mt-3 whitespace-pre-line leading-relaxed text-slate-700 dark:text-luxury-muted">
+            {villageSpeech}
+          </p>
+          <SectionActionBar
+            text={villageSpeech}
+            shareMessage="अपना खिजरपुर गाँव (झालावाड़, राजस्थान) की जानकारी:"
+            path="/about-village"
+          />
+        </SpotlightCard>
 
-        <div className="grid gap-5 md:grid-cols-3">
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
           <SpotlightCard as={Link} to="/chavali-river" className="block p-5">
-            <span className="grid h-11 w-11 place-items-center rounded-xl bg-village-100 text-village-700 dark:bg-luxury-gold/15 dark:text-luxury-gold">
-              <Waves size={20} />
-            </span>
-            <h2 className="mt-4 text-lg font-bold text-village-900">Chavali River</h2>
-            <p className="mt-1.5 text-sm text-slate-600">Explore verified river information and location details.</p>
+            <span className="text-3xl" aria-hidden="true">🌊</span>
+            <h2 className="mt-3 text-xl font-bold text-village-900 dark:text-luxury-ivory">चवाली नदी</h2>
+            <p className="mt-1 text-sm text-slate-600 dark:text-luxury-muted">नदी के बारे में जानकारी देखें।</p>
           </SpotlightCard>
           <SpotlightCard as={Link} to="/village-school" className="block p-5">
-            <span className="grid h-11 w-11 place-items-center rounded-xl bg-village-100 text-village-700 dark:bg-luxury-gold/15 dark:text-luxury-gold">
-              <School size={20} />
-            </span>
-            <h2 className="mt-4 text-lg font-bold text-village-900">Village School</h2>
-            <p className="mt-1.5 text-sm text-slate-600">Classes 1 to 8, teachers, timings, and published notices.</p>
+            <span className="text-3xl" aria-hidden="true">🏫</span>
+            <h2 className="mt-3 text-xl font-bold text-village-900 dark:text-luxury-ivory">गाँव का स्कूल</h2>
+            <p className="mt-1 text-sm text-slate-600 dark:text-luxury-muted">कक्षा 1 से 8, शिक्षक और नोटिस।</p>
           </SpotlightCard>
-          <SpotlightCard as="a" href={mapUrl} target="_blank" rel="noreferrer" className="block p-5">
-            <span className="grid h-11 w-11 place-items-center rounded-xl bg-village-100 text-village-700 dark:bg-luxury-gold/15 dark:text-luxury-gold">
-              <Compass size={20} />
-            </span>
-            <h2 className="mt-4 text-lg font-bold text-village-900">Directions</h2>
-            <p className="mt-1.5 text-sm text-slate-600">Open Google Maps search for Khijarpur, Jhalawar 326036.</p>
+          <SpotlightCard as={Link} to="/village-photos" className="block p-5">
+            <span className="text-3xl" aria-hidden="true">📷</span>
+            <h2 className="mt-3 text-xl font-bold text-village-900 dark:text-luxury-ivory">गाँव की फोटो</h2>
+            <p className="mt-1 text-sm text-slate-600 dark:text-luxury-muted">फोटो देखें या अपनी फोटो डालें।</p>
           </SpotlightCard>
         </div>
 
         <HeritageTimeline
-          title="Khijarpur Highlights"
-          subtitle="Verified village baseline records displayed without invented details."
+          title="गाँव की खास बातें"
+          subtitle="यहाँ केवल सही और जाँची गई जानकारी ही दिखाई जाती है।"
           steps={villageSteps}
         />
       </section>
