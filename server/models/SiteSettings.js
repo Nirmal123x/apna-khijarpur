@@ -1,5 +1,13 @@
 const mongoose = require("mongoose");
 
+const {
+  ALLOWED_THEMES,
+  ALLOWED_THEME_TEMPLATES,
+  ALLOWED_LAYOUT_STYLES,
+  ALLOWED_OUTLINE_STYLES,
+  ALLOWED_FONT_PRESETS,
+} = require("../utils/siteSettings");
+
 const siteSettingsSchema = new mongoose.Schema(
   {
     portalTitle: { type: String, trim: true, default: "Apna Khijarpur – अपना खिजरपुर" },
@@ -10,11 +18,26 @@ const siteSettingsSchema = new mongoose.Schema(
     },
     announcementBanner: { type: String, trim: true, default: "" },
     showAnnouncementBanner: { type: Boolean, default: false },
-    defaultTheme: { type: String, enum: ["dark", "light"], default: "dark" },
+    defaultTheme: { type: String, enum: ALLOWED_THEMES, default: "dark" },
     themeTemplate: {
       type: String,
-      enum: ["classic", "luxury", "royal", "nature"],
+      enum: ALLOWED_THEME_TEMPLATES,
       default: "classic",
+    },
+    layoutStyle: {
+      type: String,
+      enum: ALLOWED_LAYOUT_STYLES,
+      default: "classic",
+    },
+    outlineStyle: {
+      type: String,
+      enum: ALLOWED_OUTLINE_STYLES,
+      default: "soft",
+    },
+    fontPreset: {
+      type: String,
+      enum: ALLOWED_FONT_PRESETS,
+      default: "heritage",
     },
     allowVillagerPhotoUploads: { type: Boolean, default: true },
     autoApproveVillagePhotos: { type: Boolean, default: true },

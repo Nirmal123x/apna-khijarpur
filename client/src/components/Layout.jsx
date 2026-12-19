@@ -6,34 +6,31 @@ import {
   Home as HomeIcon,
   Languages,
   LayoutGrid,
+  LayoutTemplate,
   Megaphone,
   Menu,
   Moon,
-  Palette,
   School,
   ShieldCheck,
   Sprout,
   Sun,
   X,
 } from "lucide-react";
-import { THEME_TEMPLATE_OPTIONS, useTheme } from "../context/ThemeContext";
+import { useTheme } from "../context/ThemeContext";
 import { useSiteSettings } from "../context/SiteSettingsContext";
 import { useLanguage } from "../context/LanguageContext";
 import { VillageBackground } from "./VillageScene";
 import { AmbientFireflies, ScrollProgressBar } from "./CreativeTemplate";
 import { GeminiFloatingDrawer } from "./GeminiAssistant";
+import { LookStudioDrawer, useLookStudio } from "./LookStudio";
 
 export default function Layout() {
   const [open, setOpen] = useState(false);
   const [installPrompt, setInstallPrompt] = useState(null);
   const [showInstallTip, setShowInstallTip] = useState(false);
   const [isStandalone, setIsStandalone] = useState(false);
-  const {
-    isDark,
-    toggleTheme,
-    themeTemplate,
-    setThemeTemplate,
-  } = useTheme();
+  const { isDark, toggleTheme } = useTheme();
+  const { openStudio } = useLookStudio();
   const { settings } = useSiteSettings();
   const { language, toggleLanguage, t } = useLanguage();
   const location = useLocation();
@@ -118,10 +115,10 @@ export default function Layout() {
       <AmbientFireflies count={isDark ? 18 : 10} />
 
       <div className="relative z-10 flex min-h-screen flex-col">
-        <header className="sticky top-0 z-50 border-b border-slate-200/80 bg-white/95 backdrop-blur-md dark:border-luxury-gold/20 dark:bg-[#11100d]/85">
-          <div className="mx-auto flex max-w-7xl items-center justify-between gap-2 px-4 py-3 sm:px-6">
+        <header className="site-header sticky top-0 z-50 border-b border-slate-200/80 bg-white/95 backdrop-blur-md dark:border-luxury-gold/20 dark:bg-[#11100d]/85">
+          <div className="site-header-inner mx-auto flex max-w-7xl items-center justify-between gap-2 px-4 py-3 sm:px-6">
             <Link to="/" className="flex items-center gap-3" onClick={() => setOpen(false)}>
-              <span className="grid h-10 w-10 place-items-center rounded-xl bg-village-700 text-lg font-bold text-white dark:border dark:border-luxury-gold/40 dark:bg-luxury-gold/15 dark:text-luxury-gold">
+              <span className="site-logo-mark grid h-10 w-10 place-items-center rounded-xl bg-village-700 text-lg font-bold text-white dark:border dark:border-luxury-gold/40 dark:bg-luxury-gold/15 dark:text-luxury-gold">
                 खि
               </span>
               <span>
@@ -187,22 +184,16 @@ export default function Layout() {
                 {isDark ? <Sun size={18} /> : <Moon size={18} />}
               </button>
 
-              <div className="hidden h-10 items-center gap-1 rounded-xl border border-slate-200 px-2 text-village-900 md:flex dark:border-luxury-gold/30 dark:text-luxury-gold">
-                <Palette size={15} />
-                <select
-                  value={themeTemplate}
-                  onChange={(event) => setThemeTemplate(event.target.value)}
-                  className="max-w-28 bg-transparent text-xs font-semibold outline-none"
-                  aria-label="Choose theme template"
-                  title="Theme template"
-                >
-                  {THEME_TEMPLATE_OPTIONS.map((option) => (
-                    <option key={option.value} value={option.value}>
-                      {option.label}
-                    </option>
-                  ))}
-                </select>
-              </div>
+              <button
+                type="button"
+                onClick={openStudio}
+                className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-village-300 bg-village-50 px-3 text-xs font-semibold text-village-900 transition active:scale-95 hover:bg-village-100 dark:border-luxury-gold/35 dark:bg-luxury-gold/10 dark:text-luxury-gold dark:hover:bg-luxury-gold/20"
+                aria-label={t("openLookStudio")}
+                title={t("lookStudioTitle")}
+              >
+                <LayoutTemplate size={15} />
+                <span className="hidden sm:inline">{t("looksBtn")}</span>
+              </button>
 
               <button
                 type="button"
@@ -249,24 +240,19 @@ export default function Layout() {
               aria-label={t("mobileMenu")}
             >
               <div className="grid gap-1">
-                <div className="mb-2 flex items-center gap-2 rounded-xl border border-slate-200 p-3 md:hidden dark:border-luxury-gold/25">
-                  <Palette size={17} className="text-village-700 dark:text-luxury-gold" />
-                  <label htmlFor="mobile-theme-template" className="text-sm font-semibold">
-                    Theme template
-                  </label>
-                  <select
-                    id="mobile-theme-template"
-                    value={themeTemplate}
-                    onChange={(event) => setThemeTemplate(event.target.value)}
-                    className="field ml-auto max-w-44 py-2 text-sm"
-                  >
-                    {THEME_TEMPLATE_OPTIONS.map((option) => (
-                      <option key={option.value} value={option.value}>
-                        {option.label}
-                      </option>
-                    ))}
-                  </select>
-                </div>
+                <button
+                  type="button"
+                  onClick={() => {
+                    setOpen(false);
+                    openStudio();
+                  }}
+                  className="mb-2 flex items-center justify-between rounded-xl border border-village-300 bg-village-50 px-3.5 py-3 text-sm font-semibold text-village-900 dark:border-luxury-gold/35 dark:bg-luxury-gold/10 dark:text-luxury-gold"
+                >
+                  <span className="flex items-center gap-2">
+                    <LayoutTemplate size={17} /> {t("lookStudioTitle")}
+                  </span>
+                  <span className="text-xs opacity-80">{t("looksBtn")}</span>
+                </button>
                 {navigation.map((item) => (
                   <NavLink
                     key={item.to}
@@ -293,7 +279,7 @@ export default function Layout() {
           <Outlet />
         </main>
 
-        <footer className="mt-16 border-t border-village-700/20 bg-village-900 text-white dark:border-luxury-gold/20 dark:bg-[#0d0c09]/90 dark:backdrop-blur-md">
+        <footer className="site-footer mt-16 border-t border-village-700/20 bg-village-900 text-white dark:border-luxury-gold/20 dark:bg-[#0d0c09]/90 dark:backdrop-blur-md">
           <div className="mx-auto grid max-w-7xl gap-6 px-4 py-10 sm:px-6 md:grid-cols-3">
             <div>
               <h2 className="font-serif text-xl font-bold dark:text-luxury-ivory">Apna Khijarpur</h2>
@@ -318,6 +304,13 @@ export default function Layout() {
                 <Link to="/school-dashboard" className="text-village-100 underline dark:text-luxury-ivory">
                   {t("footerSchoolDashboard")}
                 </Link>
+                <button
+                  type="button"
+                  onClick={openStudio}
+                  className="w-fit text-left text-village-100 underline dark:text-luxury-ivory"
+                >
+                  {t("lookStudioTitle")}
+                </button>
                 <Link to="/admin" className="text-village-100 underline dark:text-luxury-ivory">
                   {t("footerAdminDashboard")}
                 </Link>
@@ -330,7 +323,7 @@ export default function Layout() {
       {/* Native-feel Mobile App Bottom Tab Bar */}
       <nav
         aria-label={t("bottomTabs")}
-        className="fixed inset-x-0 bottom-0 z-50 border-t border-slate-200/90 bg-white/95 backdrop-blur-lg lg:hidden dark:border-luxury-gold/25 dark:bg-[#11100d]/92"
+        className="mobile-tab-bar fixed inset-x-0 bottom-0 z-50 border-t border-slate-200/90 bg-white/95 backdrop-blur-lg lg:hidden dark:border-luxury-gold/25 dark:bg-[#11100d]/92"
         style={{ paddingBottom: "env(safe-area-inset-bottom, 0px)" }}
       >
         <div className="mx-auto grid max-w-lg grid-cols-6 items-center px-1 py-1.5">
@@ -389,6 +382,7 @@ export default function Layout() {
       </nav>
 
       <GeminiFloatingDrawer />
+      <LookStudioDrawer />
     </div>
   );
 }

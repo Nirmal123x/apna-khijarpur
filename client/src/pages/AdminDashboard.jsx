@@ -3,7 +3,12 @@ import { ArrowLeft, ChevronRight, LogOut, Sliders, Sparkles, Trash2 } from "luci
 import { Link } from "react-router-dom";
 import { apiFetch, assetUrl } from "../api";
 import { EmptyState, ErrorState, LoadingState } from "../components/Common";
-import { THEME_TEMPLATE_OPTIONS } from "../context/ThemeContext";
+import {
+  FONT_PRESET_OPTIONS,
+  LAYOUT_STYLE_OPTIONS,
+  OUTLINE_STYLE_OPTIONS,
+  THEME_TEMPLATE_OPTIONS,
+} from "../context/ThemeContext";
 import {
   CrudSection,
   FormFields,
@@ -116,10 +121,31 @@ const portalControlFields = [
   { name: "defaultTheme", label: "Default Theme", type: "select", options: ["dark", "light"] },
   {
     name: "themeTemplate",
-    label: "Default Theme Template",
+    label: "Default Color Palette",
     type: "select",
     defaultValue: "classic",
     options: THEME_TEMPLATE_OPTIONS,
+  },
+  {
+    name: "layoutStyle",
+    label: "Default Website Outline / Layout",
+    type: "select",
+    defaultValue: "classic",
+    options: LAYOUT_STYLE_OPTIONS,
+  },
+  {
+    name: "outlineStyle",
+    label: "Default Border / Outline Finish",
+    type: "select",
+    defaultValue: "soft",
+    options: OUTLINE_STYLE_OPTIONS,
+  },
+  {
+    name: "fontPreset",
+    label: "Default Typography Style",
+    type: "select",
+    defaultValue: "heritage",
+    options: FONT_PRESET_OPTIONS,
   },
   { name: "portalTagline", label: "Portal Tagline", type: "textarea" },
   { name: "showAnnouncementBanner", label: "Show Top Announcement Banner", type: "checkbox", defaultValue: false },

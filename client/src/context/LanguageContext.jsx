@@ -118,6 +118,19 @@ const translations = {
     en: "The portal administrator can re-enable Gemini AI from Admin Dashboard → Portal Controls.",
     hi: "एडमिन डैशबोर्ड → Portal Controls से इसे फिर से चालू किया जा सकता है।",
   },
+  looksBtn: { en: "Looks", hi: "लुक" },
+  openLookStudio: { en: "Open Look & Outline Studio", hi: "लुक और आउटलाइन स्टूडियो खोलें" },
+  lookStudioTitle: { en: "Look & Outline Studio", hi: "लुक और आउटलाइन स्टूडियो" },
+  lookStudioSubtitle: {
+    en: "Transform the entire website layout, borders, palette & fonts live",
+    hi: "पूरी वेबसाइट का लेआउट, बॉर्डर, रंग और फॉन्ट तुरंत बदलें",
+  },
+  fullLookPresets: { en: "Full Website Looks (1-Click)", hi: "पूरा वेबसाइट लुक (1-क्लिक)" },
+  websiteOutlineLabel: { en: "Website Outline / Layout", hi: "वेबसाइट आउटलाइन / लेआउट" },
+  borderStyleLabel: { en: "Border / Outline Finish", hi: "बॉर्डर / आउटलाइन स्टाइल" },
+  colorPaletteLabel: { en: "Color Palette", hi: "कलर पैलेट" },
+  typographyLabel: { en: "Typography Style", hi: "फॉन्ट स्टाइल" },
+  resetLook: { en: "Reset", hi: "रीसेट" },
 };
 
 export function LanguageProvider({ children }) {

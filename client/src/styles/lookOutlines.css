@@ -1,0 +1,578 @@
+/* Full-site Look, Outline, Palette & Typography system for Apna Khijarpur */
+
+/* =========================================================
+   1. EXTRA LUXURIOUS COLOR PALETTES (Sapphire & Emerald)
+   ========================================================= */
+html[data-theme-template="sapphire"] {
+  --ak-accent: #1d4e89;
+  --ak-accent-warm: #c59b45;
+  --ak-gold: #dfbe74;
+  --ak-glow: rgba(29, 78, 137, 0.24);
+  --ak-spot: rgba(106, 169, 240, 0.2);
+  --ak-glass-bg: rgba(247, 250, 255, 0.94);
+  --ak-glass-border: rgba(29, 78, 137, 0.24);
+  --ak-hero-a: #0a1930;
+  --ak-hero-b: #16335e;
+  --ak-hero-c: #5a4320;
+}
+
+html[data-theme-template="sapphire"].dark {
+  --ak-accent: #7cb5f5;
+  --ak-accent-warm: #e6c678;
+  --ak-gold: #ecd496;
+  --ak-glow: rgba(106, 169, 240, 0.28);
+  --ak-spot: rgba(124, 181, 245, 0.18);
+  --ak-glass-bg: rgba(10, 22, 42, 0.92);
+  --ak-glass-border: rgba(124, 181, 245, 0.28);
+  --ak-hero-a: #050c1a;
+  --ak-hero-b: #0f2546;
+  --ak-hero-c: #3c2e16;
+}
+
+html[data-theme-template="sapphire"] body {
+  background-color: #edf3fb;
+}
+
+html[data-theme-template="sapphire"].dark body {
+  background:
+    radial-gradient(circle at 82% 8%, rgba(106, 169, 240, 0.16), transparent 36%),
+    radial-gradient(circle at 10% 85%, rgba(226, 196, 125, 0.1), transparent 40%),
+    #081326;
+}
+
+html[data-theme-template="sapphire"] .creative-hero-frame {
+  background:
+    radial-gradient(circle at 82% 16%, rgba(124, 181, 245, 0.26), transparent 40%),
+    radial-gradient(circle at 18% 84%, rgba(226, 196, 125, 0.18), transparent 44%),
+    linear-gradient(135deg, #061020 0%, #102a52 54%, #4f3d1d 100%);
+  border-color: rgba(124, 181, 245, 0.42);
+}
+
+html[data-theme-template="sapphire"].dark .btn-primary {
+  background: linear-gradient(135deg, #b8d8ff 0%, #5294e2 56%, #2a63ad 100%);
+  color: #061020;
+}
+
+html[data-theme-template="emerald"] {
+  --ak-accent: #0f766e;
+  --ak-accent-warm: #ca9a43;
+  --ak-gold: #e0c47e;
+  --ak-glow: rgba(15, 118, 110, 0.24);
+  --ak-spot: rgba(52, 211, 153, 0.18);
+  --ak-glass-bg: rgba(244, 252, 248, 0.94);
+  --ak-glass-border: rgba(15, 118, 110, 0.24);
+  --ak-hero-a: #06211c;
+  --ak-hero-b: #0f453b;
+  --ak-hero-c: #5b4721;
+}
+
+html[data-theme-template="emerald"].dark {
+  --ak-accent: #34d399;
+  --ak-accent-warm: #e6c67e;
+  --ak-gold: #f0d79a;
+  --ak-glow: rgba(52, 211, 153, 0.26);
+  --ak-spot: rgba(52, 211, 153, 0.18);
+  --ak-glass-bg: rgba(8, 25, 20, 0.92);
+  --ak-glass-border: rgba(52, 211, 153, 0.3);
+  --ak-hero-a: #040d0a;
+  --ak-hero-b: #0b2b23;
+  --ak-hero-c: #433417;
+}
+
+html[data-theme-template="emerald"] body {
+  background-color: #ebf6f1;
+}
+
+html[data-theme-template="emerald"].dark body {
+  background:
+    radial-gradient(circle at 80% 10%, rgba(52, 211, 153, 0.14), transparent 36%),
+    radial-gradient(circle at 12% 84%, rgba(224, 196, 126, 0.1), transparent 40%),
+    #071410;
+}
+
+html[data-theme-template="emerald"] .creative-hero-frame {
+  background:
+    radial-gradient(circle at 84% 14%, rgba(52, 211, 153, 0.24), transparent 42%),
+    radial-gradient(circle at 18% 82%, rgba(224, 196, 126, 0.16), transparent 42%),
+    linear-gradient(135deg, #040d0a 0%, #0d3228 54%, #4f3d1c 100%);
+  border-color: rgba(52, 211, 153, 0.4);
+}
+
+html[data-theme-template="emerald"].dark .btn-primary {
+  background: linear-gradient(135deg, #86efac 0%, #10b981 55%, #047857 100%);
+  color: #051610;
+}
+
+/* =========================================================
+   2. FONT PAIRINGS
+   ========================================================= */
+html[data-font-preset="editorial"] body {
+  font-family: "Cormorant Garamond", "Noto Sans Devanagari", Georgia, serif;
+  font-size: 1.07rem;
+}
+
+html[data-font-preset="editorial"] .font-serif,
+html[data-font-preset="editorial"] h1,
+html[data-font-preset="editorial"] h2,
+html[data-font-preset="editorial"] h3 {
+  letter-spacing: 0.015em;
+}
+
+html[data-font-preset="modern"] .font-serif,
+html[data-font-preset="modern"] h1,
+html[data-font-preset="modern"] h2,
+html[data-font-preset="modern"] .quick-stat-number {
+  font-family: "Plus Jakarta Sans", "Noto Sans Devanagari", system-ui, sans-serif;
+  letter-spacing: -0.025em;
+}
+
+/* =========================================================
+   3. FULL WEBSITE LOOK & OUTLINE LAYOUTS
+   ========================================================= */
+
+/* Shared transition smoothing when user switches looks */
+.site-header,
+.site-header-inner,
+.site-footer,
+.mobile-tab-bar,
+.creative-hero-frame,
+.card,
+.spotlight-card,
+.btn-primary,
+.btn-secondary,
+.field {
+  transition:
+    border-radius 240ms cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 220ms ease,
+    box-shadow 220ms ease,
+    background-color 220ms ease;
+}
+
+/* --- A. ARCHITECTURAL EDITORIAL (Ultra-sharp magazine outline) --- */
+html[data-layout-style="architectural"] body {
+  background-image:
+    linear-gradient(to right, rgba(120, 100, 68, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(120, 100, 68, 0.05) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+html[data-layout-style="architectural"].dark body {
+  background-image:
+    linear-gradient(to right, rgba(212, 175, 106, 0.055) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(212, 175, 106, 0.055) 1px, transparent 1px);
+  background-size: 48px 48px;
+}
+
+html[data-layout-style="architectural"] .site-header {
+  border-bottom-width: 2px;
+  border-bottom-color: var(--ak-accent);
+  box-shadow: none;
+}
+
+html[data-layout-style="architectural"] .site-logo-mark,
+html[data-layout-style="architectural"] .creative-hero-frame,
+html[data-layout-style="architectural"] .creative-glass-panel,
+html[data-layout-style="architectural"] .card,
+html[data-layout-style="architectural"] .spotlight-card,
+html[data-layout-style="architectural"] .shimmer-surface,
+html[data-layout-style="architectural"] .shimmer-surface-inner,
+html[data-layout-style="architectural"] .btn-primary,
+html[data-layout-style="architectural"] .btn-secondary,
+html[data-layout-style="architectural"] .field,
+html[data-layout-style="architectural"] .hero-eyebrow-pill,
+html[data-layout-style="architectural"] .gemini-drawer,
+html[data-layout-style="architectural"] .look-studio-drawer {
+  border-radius: 2px !important;
+}
+
+html[data-layout-style="architectural"] .creative-hero-frame {
+  box-shadow: none;
+  border-width: 1px;
+  border-top: 4px solid var(--ak-gold);
+  border-bottom: 4px solid var(--ak-gold);
+}
+
+html[data-layout-style="architectural"] .card,
+html[data-layout-style="architectural"] .spotlight-card {
+  box-shadow: none;
+  border-width: 1px;
+  border-top: 2px solid var(--ak-accent);
+}
+
+html[data-layout-style="architectural"] .section-title {
+  border-bottom: 1px solid var(--ak-accent);
+  padding-bottom: 0.5rem;
+  letter-spacing: 0.04em;
+}
+
+html[data-layout-style="architectural"] .site-footer {
+  border-top: 3px double var(--ak-gold);
+}
+
+html[data-layout-style="architectural"] .gemini-orb-btn {
+  border-radius: 2px;
+  box-shadow: none;
+  border: 2px solid #120f0a;
+}
+
+html[data-layout-style="architectural"] .gemini-orb-btn::before {
+  display: none;
+}
+
+/* --- B. ROYAL HAVELI ARCH (Rajasthan palace arches & gilded double frames) --- */
+html[data-layout-style="haveli"] .site-header {
+  border-bottom: 3px double var(--ak-gold);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.14);
+}
+
+html[data-layout-style="haveli"] .creative-hero-frame {
+  border-radius: 3.5rem 3.5rem 1.25rem 1.25rem;
+  outline: 1px solid rgba(232, 201, 130, 0.5);
+  outline-offset: -10px;
+  border: 2px solid var(--ak-gold);
+}
+
+html[data-layout-style="haveli"] .card,
+html[data-layout-style="haveli"] .spotlight-card {
+  border-radius: 2.25rem 2.25rem 0.9rem 0.9rem;
+  outline: 1px solid rgba(212, 175, 106, 0.34);
+  outline-offset: -6px;
+}
+
+html[data-layout-style="haveli"] .creative-glass-panel {
+  border-radius: 2rem 2rem 0.75rem 0.75rem;
+  outline: 1px solid rgba(244, 223, 180, 0.25);
+  outline-offset: -5px;
+}
+
+html[data-layout-style="haveli"] .btn-primary,
+html[data-layout-style="haveli"] .btn-secondary {
+  border-radius: 9999px;
+  letter-spacing: 0.04em;
+}
+
+html[data-layout-style="haveli"] .site-logo-mark {
+  border-radius: 9999px 9999px 0.5rem 0.5rem;
+  border: 1.5px solid var(--ak-gold);
+}
+
+html[data-layout-style="haveli"] .section-title {
+  text-align: center;
+  position: relative;
+  padding-bottom: 0.75rem;
+}
+
+html[data-layout-style="haveli"] .section-title::after {
+  content: "◆";
+  position: absolute;
+  left: 50%;
+  bottom: -0.25rem;
+  transform: translateX(-50%);
+  font-size: 0.75rem;
+  color: var(--ak-gold);
+  letter-spacing: 0.4em;
+}
+
+html[data-layout-style="haveli"] .site-footer {
+  border-top: 4px double var(--ak-gold);
+  border-radius: 3rem 3rem 0 0;
+}
+
+/* --- C. BOLD POSTER OUTLINE (Neo-Brutalist solid ink borders & offset shadows) --- */
+html[data-layout-style="neo-brutal"] .site-header {
+  border-bottom: 3px solid #171717;
+  box-shadow: 0 5px 0 rgba(23, 23, 23, 0.9);
+}
+
+html[data-layout-style="neo-brutal"].dark .site-header {
+  border-bottom-color: var(--ak-gold);
+  box-shadow: 0 5px 0 rgba(212, 175, 106, 0.75);
+}
+
+html[data-layout-style="neo-brutal"] .creative-hero-frame,
+html[data-layout-style="neo-brutal"] .card,
+html[data-layout-style="neo-brutal"] .spotlight-card,
+html[data-layout-style="neo-brutal"] .shimmer-surface-inner,
+html[data-layout-style="neo-brutal"] .btn-primary,
+html[data-layout-style="neo-brutal"] .btn-secondary,
+html[data-layout-style="neo-brutal"] .field,
+html[data-layout-style="neo-brutal"] .site-logo-mark {
+  border-radius: 10px !important;
+  border-width: 2.5px !important;
+  border-style: solid !important;
+  border-color: #181818 !important;
+  box-shadow: 5px 5px 0 #181818 !important;
+  backdrop-filter: none;
+}
+
+html[data-layout-style="neo-brutal"].dark .creative-hero-frame,
+html[data-layout-style="neo-brutal"].dark .card,
+html[data-layout-style="neo-brutal"].dark .spotlight-card,
+html[data-layout-style="neo-brutal"].dark .shimmer-surface-inner,
+html[data-layout-style="neo-brutal"].dark .btn-primary,
+html[data-layout-style="neo-brutal"].dark .btn-secondary,
+html[data-layout-style="neo-brutal"].dark .field,
+html[data-layout-style="neo-brutal"].dark .site-logo-mark {
+  border-color: var(--ak-gold) !important;
+  box-shadow: 5px 5px 0 var(--ak-gold) !important;
+}
+
+html[data-layout-style="neo-brutal"] .btn-primary:hover,
+html[data-layout-style="neo-brutal"] .btn-secondary:hover,
+html[data-layout-style="neo-brutal"] .spotlight-card:hover {
+  transform: translate(-2px, -2px);
+}
+
+html[data-layout-style="neo-brutal"] .shimmer-surface {
+  padding: 0;
+  background: transparent;
+  animation: none;
+}
+
+html[data-layout-style="neo-brutal"] .hero-eyebrow-pill {
+  border-radius: 6px;
+  border: 2px solid #f4dfb4;
+  box-shadow: 3px 3px 0 rgba(0, 0, 0, 0.55);
+}
+
+html[data-layout-style="neo-brutal"] .site-footer {
+  border-top: 3px solid #181818;
+}
+
+html[data-layout-style="neo-brutal"].dark .site-footer {
+  border-top-color: var(--ak-gold);
+}
+
+html[data-layout-style="neo-brutal"] .gemini-orb-btn {
+  border-radius: 10px;
+  border: 2.5px solid #181818;
+  box-shadow: 4px 4px 0 #181818;
+}
+
+html[data-layout-style="neo-brutal"] .gemini-orb-btn::before {
+  display: none;
+}
+
+/* --- D. FLOATING ISLAND GLASS (Detached pill bar & pillowy liquid capsules) --- */
+html[data-layout-style="floating-glass"] .site-header {
+  top: 0.65rem;
+  margin: 0.65rem 0.75rem 0;
+  border-radius: 2rem;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(22px) saturate(150%);
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.14);
+}
+
+html[data-layout-style="floating-glass"].dark .site-header {
+  border-color: rgba(255, 255, 255, 0.16);
+  background: rgba(18, 16, 13, 0.64);
+  box-shadow: 0 22px 54px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+html[data-layout-style="floating-glass"] .site-header-inner {
+  border-radius: 2rem;
+  padding-top: 0.55rem;
+  padding-bottom: 0.55rem;
+}
+
+html[data-layout-style="floating-glass"] .creative-hero-frame {
+  border-radius: 2.75rem;
+  box-shadow: 0 32px 80px rgba(0, 0, 0, 0.28), inset 0 1px 0 rgba(255, 255, 255, 0.26);
+}
+
+html[data-layout-style="floating-glass"] .card,
+html[data-layout-style="floating-glass"] .spotlight-card {
+  border-radius: 2rem;
+  background: rgba(255, 255, 255, 0.68);
+  backdrop-filter: blur(22px) saturate(145%);
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.1), inset 0 1px 0 rgba(255, 255, 255, 0.65);
+}
+
+html[data-layout-style="floating-glass"].dark .card,
+html[data-layout-style="floating-glass"].dark .spotlight-card {
+  background: rgba(20, 18, 14, 0.6);
+  box-shadow: 0 24px 60px rgba(0, 0, 0, 0.44), inset 0 1px 0 rgba(255, 255, 255, 0.1);
+}
+
+html[data-layout-style="floating-glass"] .btn-primary,
+html[data-layout-style="floating-glass"] .btn-secondary,
+html[data-layout-style="floating-glass"] .field {
+  border-radius: 9999px;
+}
+
+html[data-layout-style="floating-glass"] textarea.field {
+  border-radius: 1.5rem;
+}
+
+html[data-layout-style="floating-glass"] .mobile-tab-bar {
+  left: 0.75rem;
+  right: 0.75rem;
+  bottom: 0.6rem;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  box-shadow: 0 20px 48px rgba(0, 0, 0, 0.35);
+}
+
+html[data-layout-style="floating-glass"] .site-footer {
+  margin: 3rem 1rem 1rem;
+  border-radius: 2.5rem;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+@media (max-width: 1023px) {
+  html[data-layout-style="floating-glass"] .site-header {
+    border-radius: 1.75rem;
+  }
+}
+
+/* --- E. BENTO GRID STUDIO (Modular engineering panels + crosshair corners) --- */
+html[data-layout-style="bento-frame"] body {
+  background-image: radial-gradient(rgba(101, 124, 62, 0.16) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+html[data-layout-style="bento-frame"].dark body {
+  background-image: radial-gradient(rgba(212, 175, 106, 0.14) 1px, transparent 1px);
+  background-size: 20px 20px;
+}
+
+html[data-layout-style="bento-frame"] .card,
+html[data-layout-style="bento-frame"] .spotlight-card {
+  border-radius: 12px;
+  border: 1px solid var(--ak-glass-border);
+  background-image:
+    linear-gradient(to right, var(--ak-accent) 10px, transparent 10px),
+    linear-gradient(to bottom, var(--ak-accent) 10px, transparent 10px),
+    linear-gradient(to left, var(--ak-accent) 10px, transparent 10px),
+    linear-gradient(to bottom, var(--ak-accent) 10px, transparent 10px);
+  background-position: 0 0, 0 0, 100% 0, 100% 0;
+  background-repeat: no-repeat;
+  background-size: 10px 2px, 2px 10px, 10px 2px, 2px 10px;
+  box-shadow: none;
+}
+
+html[data-layout-style="bento-frame"] .creative-hero-frame {
+  border-radius: 16px;
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.05) 1px, transparent 1px),
+    linear-gradient(135deg, var(--ak-hero-a) 0%, var(--ak-hero-b) 56%, var(--ak-hero-c) 100%);
+  background-size: 32px 32px, 32px 32px, 100% 100%;
+  box-shadow: none;
+}
+
+html[data-layout-style="bento-frame"] .hero-eyebrow-pill {
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: 0.14em;
+  border-radius: 6px;
+}
+
+html[data-layout-style="bento-frame"] .btn-primary,
+html[data-layout-style="bento-frame"] .btn-secondary {
+  border-radius: 8px;
+}
+
+html[data-layout-style="bento-frame"] .site-header {
+  border-bottom: 1px solid var(--ak-accent);
+}
+
+/* =========================================================
+   4. INDEPENDENT OUTLINE / BORDER FINISHES
+   ========================================================= */
+html[data-outline-style="double"] .card,
+html[data-outline-style="double"] .spotlight-card,
+html[data-outline-style="double"] .creative-hero-frame {
+  border-style: double !important;
+  border-width: 4px !important;
+  border-color: var(--ak-accent) !important;
+}
+
+html[data-outline-style="glow"] .card,
+html[data-outline-style="glow"] .spotlight-card,
+html[data-outline-style="glow"] .creative-hero-frame {
+  border-color: var(--ak-accent) !important;
+  box-shadow:
+    0 0 0 1px var(--ak-accent),
+    0 0 28px var(--ak-glow),
+    0 18px 46px rgba(0, 0, 0, 0.18) !important;
+}
+
+html[data-outline-style="bold"] .card,
+html[data-outline-style="bold"] .spotlight-card,
+html[data-outline-style="bold"] .creative-hero-frame,
+html[data-outline-style="bold"] .btn-primary,
+html[data-outline-style="bold"] .btn-secondary {
+  border-width: 2.5px !important;
+  border-style: solid !important;
+  border-color: var(--ak-accent) !important;
+}
+
+html[data-outline-style="dashed"] .card,
+html[data-outline-style="dashed"] .spotlight-card,
+html[data-outline-style="dashed"] .creative-hero-frame,
+html[data-outline-style="dashed"] .creative-glass-panel {
+  border-style: dashed !important;
+  border-width: 2px !important;
+  border-color: var(--ak-accent) !important;
+}
+
+/* =========================================================
+   5. LOOK & OUTLINE STUDIO DRAWER
+   ========================================================= */
+.look-studio-drawer {
+  position: fixed;
+  right: 0;
+  top: 0;
+  bottom: 0;
+  z-index: 75;
+  width: min(100vw, 460px);
+  display: flex;
+  flex-direction: column;
+  background: rgba(255, 253, 248, 0.97);
+  border-left: 1px solid rgba(64, 83, 43, 0.18);
+  box-shadow: -22px 0 64px rgba(0, 0, 0, 0.28);
+  backdrop-filter: blur(20px);
+}
+
+html.dark .look-studio-drawer {
+  background: rgba(15, 13, 10, 0.97);
+  border-left: 1px solid rgba(212, 175, 106, 0.3);
+  box-shadow: -26px 0 76px rgba(0, 0, 0, 0.68);
+}
+
+.look-option-btn {
+  border-radius: 0.95rem;
+  border: 1.5px solid rgba(100, 116, 139, 0.24);
+  background: rgba(255, 255, 255, 0.72);
+  color: #1e293b;
+  transition: transform 150ms ease, border-color 150ms ease, background-color 150ms ease, box-shadow 150ms ease;
+}
+
+html.dark .look-option-btn {
+  border-color: rgba(212, 175, 106, 0.22);
+  background: rgba(255, 255, 255, 0.04);
+  color: #f4efe6;
+}
+
+.look-option-btn:hover {
+  transform: translateY(-1px);
+  border-color: var(--ak-accent);
+}
+
+.look-option-btn.is-active {
+  border-color: var(--ak-accent);
+  background: var(--ak-glow);
+  box-shadow: 0 0 0 2px var(--ak-glow);
+}
+
+.wireframe-thumb {
+  width: 100%;
+  height: 54px;
+  padding: 6px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  border: 1.5px solid currentColor;
+  background: rgba(128, 128, 128, 0.06);
+}

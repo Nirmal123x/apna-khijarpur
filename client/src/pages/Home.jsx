@@ -2,7 +2,9 @@ import {
   ArrowRight,
   BookOpen,
   Camera,
+  Check,
   ExternalLink,
+  LayoutTemplate,
   MapPin,
   MessageCircle,
   PlayCircle,
@@ -21,6 +23,8 @@ import {
   SpotlightCard,
 } from "../components/CreativeTemplate";
 import { GeminiPromptButton } from "../components/GeminiAssistant";
+import { useLookStudio } from "../components/LookStudio";
+import { FULL_LOOK_PRESETS, useTheme } from "../context/ThemeContext";
 import { useSiteSettings } from "../context/SiteSettingsContext";
 import { useLanguage } from "../context/LanguageContext";
 
@@ -35,6 +39,8 @@ const cards = [
 export default function Home() {
   const { settings } = useSiteSettings();
   const { language, t } = useLanguage();
+  const { openStudio } = useLookStudio();
+  const { applyFullLook, activeLookPresetId } = useTheme();
   const mapUrl =
     settings.mapUrl ||
     "https://www.google.com/maps/search/?api=1&query=Khijarpur%2C%20Jhalawar%2C%20Rajasthan%20326036";
@@ -162,9 +168,77 @@ export default function Home() {
         <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
           <AnimatedStat value={326036} label="PIN Code" sublabel="Khijarpur, Jhalawar, Rajasthan" />
           <AnimatedStat value={8} label="School Classes" sublabel="Village school (Class 1 to Class 8)" />
-          <AnimatedStat value={6} label="Official Portals" sublabel="PM-KISAN, PMFBY, Agmarknet, e-NAM, Soil & IMD" />
+          <AnimatedStat value={6} label="Full Website Looks" sublabel="Switch layouts, outlines, colors & fonts live" />
           <AnimatedStat value="EN / हिं" label="Bilingual + AI" sublabel="Gemini backend assistant & dark village mode" />
         </div>
+
+        {/* Live Website Look & Outline Switcher Bar */}
+        <SpotlightCard className="p-6">
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <div>
+              <p className="inline-flex items-center gap-2 text-xs font-bold uppercase tracking-[0.22em] text-village-700 dark:text-luxury-gold">
+                <LayoutTemplate size={15} /> {t("fullLookPresets")}
+              </p>
+              <h2 className="mt-1 font-serif text-2xl font-bold text-village-900 dark:text-luxury-ivory">
+                {language === "hi"
+                  ? "पूरी वेबसाइट का लुक और आउटलाइन बदलें"
+                  : "Change the entire website look & outline"}
+              </h2>
+            </div>
+            <button type="button" onClick={openStudio} className="btn-secondary text-xs">
+              <LayoutTemplate size={15} /> {t("lookStudioTitle")}
+            </button>
+          </div>
+          <div className="mt-5 grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">
+            {FULL_LOOK_PRESETS.map((preset) => {
+              const active = activeLookPresetId === preset.id;
+              return (
+                <button
+                  key={preset.id}
+                  type="button"
+                  onClick={() => applyFullLook(preset)}
+                  className={`look-option-btn p-2.5 text-left ${active ? "is-active" : ""}`}
+                >
+                  <div
+                    className="relative mb-2 flex h-11 flex-col justify-between p-1.5"
+                    style={{
+                      backgroundColor: preset.preview.bg,
+                      border: `1.5px solid ${preset.preview.border}`,
+                      borderRadius: preset.preview.radius,
+                      boxShadow: preset.preview.shadow || "none",
+                    }}
+                  >
+                    <span
+                      className="h-1.5 w-8 rounded-full"
+                      style={{ backgroundColor: preset.preview.accent }}
+                    />
+                    <div className="flex gap-1">
+                      <span
+                        className="h-3 flex-1 rounded-sm"
+                        style={{ backgroundColor: preset.preview.surface, border: `1px solid ${preset.preview.border}` }}
+                      />
+                      <span
+                        className="h-3 flex-1 rounded-sm"
+                        style={{ backgroundColor: preset.preview.surface, border: `1px solid ${preset.preview.border}` }}
+                      />
+                    </div>
+                    {active && (
+                      <span
+                        className="absolute right-1 top-1 grid h-4 w-4 place-items-center rounded-full"
+                        style={{ backgroundColor: preset.preview.accent, color: preset.preview.bg }}
+                      >
+                        <Check size={10} />
+                      </span>
+                    )}
+                  </div>
+                  <p className="truncate text-xs font-bold">
+                    {language === "hi" ? preset.nameHi : preset.name}
+                  </p>
+                </button>
+              );
+            })}
+          </div>
+        </SpotlightCard>
 
         {/* Featured Gemini AI Banner */}
         {settings.enableGeminiAssistant !== false && (

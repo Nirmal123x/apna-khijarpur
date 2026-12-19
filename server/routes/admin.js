@@ -15,6 +15,7 @@ const Farmer = require("../models/Farmer");
 const { requireRole } = require("../middleware/auth");
 const { upload, saveUploadedMedia } = require("../middleware/upload");
 const { validId, registerCrudRoutes } = require("../utils/crudRoutes");
+const { normalizeSiteSettings } = require("../utils/siteSettings");
 const { generateGeminiReply } = require("../services/gemini");
 const { loadVillageContext } = require("../services/villageContext");
 
@@ -35,13 +36,8 @@ router.get("/site-settings", async (_req, res, next) => {
   try {
     const existing = await SiteSettings.findOne().lean();
     const settings = existing
-      ? {
-          ...existing,
-          themeTemplate: ["classic", "luxury", "royal", "nature"].includes(existing.themeTemplate)
-            ? existing.themeTemplate
-            : "classic",
-        }
-      : new SiteSettings().toObject();
+      ? normalizeSiteSettings(existing)
+      : normalizeSiteSettings(new SiteSettings().toObject());
     return res.json({ settings });
   } catch (error) {
     return next(error);

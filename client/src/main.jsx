@@ -4,6 +4,7 @@ import { BrowserRouter } from "react-router-dom";
 import App from "./App";
 import "./index.css";
 import "./styles/creative.css";
+import "./styles/lookOutlines.css";
 
 if ("serviceWorker" in navigator) {
   window.addEventListener("load", () => {
