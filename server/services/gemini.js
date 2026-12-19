@@ -167,7 +167,7 @@ async function generateGeminiReply({
     contents,
     generationConfig: {
       temperature: mode === "admin-draft" ? 0.3 : 0.45,
-      maxOutputTokens: 900,
+      maxOutputTokens: mode === "admin-draft" ? 450 : 300,
     },
   };
 

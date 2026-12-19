@@ -9,6 +9,7 @@ const {
   extractGeminiText,
   generateGeminiReply,
 } = require("./services/gemini");
+const { clearVillageContextCache } = require("./services/villageContext");
 const aiRoutes = require("./routes/ai");
 
 function responseRecorder() {
@@ -99,6 +100,10 @@ test("generateGeminiReply fails cleanly with 503 when API key is missing", async
   else process.env.GEMINI_API_KEY = prev;
 });
 
+test("village context cache can be cleared safely", () => {
+  assert.doesNotThrow(() => clearVillageContextCache());
+});
+
 test("generateGeminiReply sends API key in header and supports image inlineData", async () => {
   const prevKey = process.env.GEMINI_API_KEY;
   const prevModel = process.env.GEMINI_MODEL;
@@ -144,6 +149,7 @@ test("generateGeminiReply sends API key in header and supports image inlineData"
 
   const body = JSON.parse(capturedOptions.body);
   assert.equal(body.contents.length, 3);
+  assert.equal(body.generationConfig.maxOutputTokens, 300);
   const lastParts = body.contents[2].parts;
   assert.equal(lastParts[0].text, "Check these yellow leaves");
   assert.equal(lastParts[1].inlineData.mimeType, "image/jpeg");

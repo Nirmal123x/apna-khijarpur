@@ -9,6 +9,10 @@ const AgricultureShop = require("../models/AgricultureShop");
 const VillageShop = require("../models/VillageShop");
 const Announcement = require("../models/Announcement");
 
+const CONTEXT_CACHE_TTL_MS = 30_000;
+let cachedContext = "";
+let cachedAt = 0;
+
 function truncate(value, limit = 240) {
   const text = String(value || "").replace(/\s+/g, " ").trim();
   return text.length > limit ? `${text.slice(0, limit)}...` : text;
@@ -17,6 +21,11 @@ function truncate(value, limit = 240) {
 async function loadVillageContext() {
   if (mongoose.connection.readyState !== 1) {
     return "";
+  }
+
+  const now = Date.now();
+  if (cachedContext && now - cachedAt < CONTEXT_CACHE_TTL_MS) {
+    return cachedContext;
   }
 
   try {
@@ -120,11 +129,21 @@ async function loadVillageContext() {
       );
     }
 
-    return sections.join("\n\n");
+    const context = sections.join("\n\n");
+    if (context) {
+      cachedContext = context;
+      cachedAt = now;
+    }
+    return context;
   } catch (error) {
     console.warn("Could not load live village context for Gemini:", error.message);
     return "";
   }
 }
 
-module.exports = { loadVillageContext };
+function clearVillageContextCache() {
+  cachedContext = "";
+  cachedAt = 0;
+}
+
+module.exports = { loadVillageContext, clearVillageContextCache };
