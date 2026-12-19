@@ -11,6 +11,11 @@ const siteSettingsSchema = new mongoose.Schema(
     announcementBanner: { type: String, trim: true, default: "" },
     showAnnouncementBanner: { type: Boolean, default: false },
     defaultTheme: { type: String, enum: ["dark", "light"], default: "dark" },
+    themeTemplate: {
+      type: String,
+      enum: ["classic", "luxury", "royal", "nature"],
+      default: "classic",
+    },
     allowVillagerPhotoUploads: { type: Boolean, default: true },
     autoApproveVillagePhotos: { type: Boolean, default: true },
     enableSchoolDashboard: { type: Boolean, default: true },

@@ -3,6 +3,7 @@ import { ArrowLeft, ChevronRight, LogOut, Sliders, Sparkles, Trash2 } from "luci
 import { Link } from "react-router-dom";
 import { apiFetch, assetUrl } from "../api";
 import { EmptyState, ErrorState, LoadingState } from "../components/Common";
+import { THEME_TEMPLATE_OPTIONS } from "../context/ThemeContext";
 import {
   CrudSection,
   FormFields,
@@ -113,6 +114,13 @@ const announcementFields = [
 const portalControlFields = [
   { name: "portalTitle", label: "Portal Title", required: true },
   { name: "defaultTheme", label: "Default Theme", type: "select", options: ["dark", "light"] },
+  {
+    name: "themeTemplate",
+    label: "Default Theme Template",
+    type: "select",
+    defaultValue: "classic",
+    options: THEME_TEMPLATE_OPTIONS,
+  },
   { name: "portalTagline", label: "Portal Tagline", type: "textarea" },
   { name: "showAnnouncementBanner", label: "Show Top Announcement Banner", type: "checkbox", defaultValue: false },
   { name: "announcementBanner", label: "Top Announcement Banner Text" },

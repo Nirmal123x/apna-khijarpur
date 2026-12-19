@@ -9,13 +9,14 @@ import {
   Megaphone,
   Menu,
   Moon,
+  Palette,
   School,
   ShieldCheck,
   Sprout,
   Sun,
   X,
 } from "lucide-react";
-import { useTheme } from "../context/ThemeContext";
+import { THEME_TEMPLATE_OPTIONS, useTheme } from "../context/ThemeContext";
 import { useSiteSettings } from "../context/SiteSettingsContext";
 import { useLanguage } from "../context/LanguageContext";
 import { VillageBackground } from "./VillageScene";
@@ -27,7 +28,12 @@ export default function Layout() {
   const [installPrompt, setInstallPrompt] = useState(null);
   const [showInstallTip, setShowInstallTip] = useState(false);
   const [isStandalone, setIsStandalone] = useState(false);
-  const { isDark, toggleTheme } = useTheme();
+  const {
+    isDark,
+    toggleTheme,
+    themeTemplate,
+    setThemeTemplate,
+  } = useTheme();
   const { settings } = useSiteSettings();
   const { language, toggleLanguage, t } = useLanguage();
   const location = useLocation();
@@ -181,6 +187,23 @@ export default function Layout() {
                 {isDark ? <Sun size={18} /> : <Moon size={18} />}
               </button>
 
+              <div className="hidden h-10 items-center gap-1 rounded-xl border border-slate-200 px-2 text-village-900 md:flex dark:border-luxury-gold/30 dark:text-luxury-gold">
+                <Palette size={15} />
+                <select
+                  value={themeTemplate}
+                  onChange={(event) => setThemeTemplate(event.target.value)}
+                  className="max-w-28 bg-transparent text-xs font-semibold outline-none"
+                  aria-label="Choose theme template"
+                  title="Theme template"
+                >
+                  {THEME_TEMPLATE_OPTIONS.map((option) => (
+                    <option key={option.value} value={option.value}>
+                      {option.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+
               <button
                 type="button"
                 className="grid h-10 w-10 place-items-center rounded-xl border border-slate-200 text-village-900 lg:hidden dark:border-luxury-gold/30 dark:text-luxury-ivory"
@@ -226,6 +249,24 @@ export default function Layout() {
               aria-label={t("mobileMenu")}
             >
               <div className="grid gap-1">
+                <div className="mb-2 flex items-center gap-2 rounded-xl border border-slate-200 p-3 md:hidden dark:border-luxury-gold/25">
+                  <Palette size={17} className="text-village-700 dark:text-luxury-gold" />
+                  <label htmlFor="mobile-theme-template" className="text-sm font-semibold">
+                    Theme template
+                  </label>
+                  <select
+                    id="mobile-theme-template"
+                    value={themeTemplate}
+                    onChange={(event) => setThemeTemplate(event.target.value)}
+                    className="field ml-auto max-w-44 py-2 text-sm"
+                  >
+                    {THEME_TEMPLATE_OPTIONS.map((option) => (
+                      <option key={option.value} value={option.value}>
+                        {option.label}
+                      </option>
+                    ))}
+                  </select>
+                </div>
                 {navigation.map((item) => (
                   <NavLink
                     key={item.to}

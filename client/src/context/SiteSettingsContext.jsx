@@ -7,6 +7,7 @@ const DEFAULT_SETTINGS = {
   announcementBanner: "",
   showAnnouncementBanner: false,
   defaultTheme: "dark",
+  themeTemplate: "classic",
   allowVillagerPhotoUploads: true,
   autoApproveVillagePhotos: true,
   enableSchoolDashboard: true,

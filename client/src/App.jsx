@@ -17,9 +17,9 @@ import OtherPages from "./pages/OtherPages";
 
 export default function App() {
   return (
-    <ThemeProvider>
-      <LanguageProvider>
-        <SiteSettingsProvider>
+    <LanguageProvider>
+      <SiteSettingsProvider>
+        <ThemeProvider>
           <GeminiAssistantProvider>
             <Routes>
               <Route element={<Layout />}>
@@ -42,8 +42,8 @@ export default function App() {
               <Route path="*" element={<OtherPages page="notfound" />} />
             </Routes>
           </GeminiAssistantProvider>
-        </SiteSettingsProvider>
-      </LanguageProvider>
-    </ThemeProvider>
+        </ThemeProvider>
+      </SiteSettingsProvider>
+    </LanguageProvider>
   );
 }

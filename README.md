@@ -9,6 +9,7 @@ A responsive village mobile web app (PWA) and full-stack portal for Khijarpur, J
 - **Village Photos (`/village-photos`)**: All villagers can view and upload village photographs stored durably in MongoDB (`/api/media/:id`).
 - **School Dashboard (`/school-dashboard`)**: Dedicated dashboard for school staff/admin to update school details, teachers, and school notices.
 - **Admin Control Panel (`/admin`)**: Full control over all portal options, feature toggles, villager photo moderation, school data, crops, shops, announcements, and farmer accounts.
+- **Multiple Theme Templates**: Visitors can switch between Classic Village, Luxurious Gold, Royal Heritage, and Nature Green palettes; administrators can set the default template.
 - **Gemini AI Village & Kisan Assistant (`/ai-assistant` + Floating Drawer)**: Backend-powered Google Gemini assistant grounded in verified MongoDB village records, supporting bilingual EN/Hindi replies, crop photograph observations (with safety disclaimers), rate limiting, and admin response drafting.
 - **Creative Portal Templates (`creative.css`, `creativeEffects.js`, `CreativeTemplate.jsx`)**: Aurora hero frames, interactive pointer spotlight cards, golden ambient fireflies, scroll progress ribbon, animated stat counters, and heritage timelines.
 - **Mobile App (PWA)**: Installable on Android & iOS with bottom tab navigation and offline shell support.
