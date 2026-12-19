@@ -14,10 +14,27 @@ export function ScrollProgressBar() {
 
   useEffect(() => {
     let rafId = 0;
+    // Cache scrollable height outside scroll handler to avoid forced layout reads during scroll.
+    let cachedMaxScroll = Math.max(
+      0,
+      document.documentElement.scrollHeight - window.innerHeight
+    );
+
+    function measureHeight() {
+      cachedMaxScroll = Math.max(
+        0,
+        document.documentElement.scrollHeight - window.innerHeight
+      );
+      update();
+    }
+
     function update() {
       rafId = 0;
       if (!fillRef.current) return;
-      const ratio = computeScrollProgress();
+      const ratio =
+        cachedMaxScroll > 0
+          ? Math.min(1, Math.max(0, window.scrollY / cachedMaxScroll))
+          : 0;
       fillRef.current.style.transform = `scaleX(${ratio.toFixed(4)})`;
     }
 
@@ -27,7 +44,13 @@ export function ScrollProgressBar() {
       }
     }
 
-    const onResize = debounce(onScroll, 150);
+    const onResize = debounce(measureHeight, 150);
+    let resizeObserver = null;
+    if (typeof ResizeObserver !== "undefined") {
+      const debouncedMeasure = debounce(measureHeight, 200);
+      resizeObserver = new ResizeObserver(debouncedMeasure);
+      resizeObserver.observe(document.body);
+    }
 
     update();
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -35,6 +58,7 @@ export function ScrollProgressBar() {
     return () => {
       if (rafId) window.cancelAnimationFrame(rafId);
       onResize.cancel();
+      resizeObserver?.disconnect();
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onResize);
     };

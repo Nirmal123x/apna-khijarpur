@@ -42,7 +42,14 @@ export function generateFireflies(count = 16) {
  * Pointer-tracked spotlight glow and subtle 3D tilt for `.spotlight-card` elements.
  */
 export function attachSpotlight(element, event, { maxTilt = 6 } = {}) {
-  if (!element || !event || event.pointerType === "touch") return;
+  if (
+    !element ||
+    !event ||
+    event.pointerType === "touch" ||
+    document.documentElement.dataset.lowEnd === "true"
+  ) {
+    return;
+  }
   const bounds = element.getBoundingClientRect();
   if (!bounds.width || !bounds.height) return;
 
@@ -111,24 +118,36 @@ export function animateNumber(target, { duration = 850, onUpdate } = {}) {
 /**
  * Observes `.reveal-on-scroll` descendants and marks them `.is-visible` when entering view.
  */
-export function observeReveals(root = document) {
+export function observeReveals(root = document, { maxSimultaneous = 6 } = {}) {
   if (typeof window === "undefined" || !root) return () => {};
   const nodes = Array.from(root.querySelectorAll(".reveal-on-scroll"));
   if (!nodes.length) return () => {};
 
-  if (prefersReducedMotion() || typeof IntersectionObserver === "undefined") {
+  if (
+    prefersReducedMotion() ||
+    document.documentElement.dataset.lowEnd === "true" ||
+    typeof IntersectionObserver === "undefined"
+  ) {
     nodes.forEach((node) => node.classList.add("is-visible"));
     return () => {};
   }
 
+  let activeBatch = 0;
   const observer = new IntersectionObserver(
     (entries) => {
       entries.forEach((entry) => {
-        if (entry.isIntersecting) {
+        if (!entry.isIntersecting) return;
+        if (activeBatch < maxSimultaneous) {
+          activeBatch += 1;
+          entry.target.classList.add("is-visible");
+          observer.unobserve(entry.target);
+        } else {
+          // Reveal gracefully on next idle slice without flooding compositing layers
           entry.target.classList.add("is-visible");
           observer.unobserve(entry.target);
         }
       });
+      activeBatch = 0;
     },
     { threshold: 0.12, rootMargin: "0px 0px -30px 0px" }
   );

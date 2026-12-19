@@ -52,7 +52,7 @@ function FarmerServices({ showSphere = true, heading = "Kisan Portals", compact 
     <section
       className={`relative overflow-hidden rounded-3xl border transition-colors ${
         compact ? "px-5 py-7 sm:px-8" : "px-5 py-9 sm:px-10 sm:py-12"
-      } border-village-200/80 bg-white shadow-soft dark:border-luxury-border dark:bg-[#14110c] dark:shadow-luxury`}
+      } border-village-200/80 bg-white shadow-sm dark:border-luxury-border dark:bg-[#14110c]`}
     >
       {showSphere && (
         <div className="pointer-events-none absolute inset-0 flex items-center justify-center opacity-25 dark:opacity-80">

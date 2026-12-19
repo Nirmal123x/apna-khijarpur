@@ -41,7 +41,13 @@ export function PageHero({ eyebrow, title, subtitle, children, backgroundImage }
   const heroRef = useRef(null);
 
   function moveScene(event) {
-    if (!heroRef.current || event.pointerType === "touch") return;
+    if (
+      !heroRef.current ||
+      event.pointerType === "touch" ||
+      document.documentElement.dataset.lowEnd === "true"
+    ) {
+      return;
+    }
     const bounds = heroRef.current.getBoundingClientRect();
     const x = (event.clientX - bounds.left) / bounds.width - 0.5;
     const y = (event.clientY - bounds.top) / bounds.height - 0.5;

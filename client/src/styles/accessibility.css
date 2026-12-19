@@ -7,14 +7,21 @@
 
 html {
   font-size: var(--ak-base-font);
-  overflow-x: hidden;
+  /* Never set overflow-x: hidden on html — breaks Android/iOS native touch scroll and sticky */
 }
 
 body {
   font-family: var(--ak-font-sans);
   font-size: 1rem;
   line-height: 1.65;
-  overflow-x: hidden;
+  overflow-x: clip;
+  touch-action: pan-y pinch-zoom;
+}
+
+/* Smooth isolated scroll inside slide-down menu & side drawers */
+.drawer-scroll {
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
 }
 
 /* Strong readable typography & >= 4.5:1 contrast across both themes */
@@ -323,11 +330,18 @@ html[data-low-end="true"] .creative-hero-frame {
 }
 
 html[data-low-end="true"] .ambient-fireflies,
-html[data-low-end="true"] .orbital-sphere-wrap {
+html[data-low-end="true"] .orbital-sphere-wrap,
+html[data-low-end="true"] .hero-3d-stage,
+html[data-low-end="true"] .creative-hero-frame::before,
+html[data-low-end="true"] .spotlight-card::before {
   display: none !important;
 }
 
-/* Transform & opacity only entrance helper */
+/* Scope layout/style containment without mid-scroll content-visibility layout bursts */
+.cv-section {
+  contain: layout style;
+}
+
 @keyframes hero-enter {
   from {
     opacity: 0;
@@ -340,7 +354,7 @@ html[data-low-end="true"] .orbital-sphere-wrap {
 }
 
 .hero-enter {
-  animation: hero-enter 360ms cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation: hero-enter 320ms cubic-bezier(0.16, 1, 0.3, 1) both;
 }
 
 @keyframes backdrop-fade-in {

@@ -59,19 +59,19 @@ export function VillageBackground({ fixed = true, forcedProgress = null }) {
   return (
     <div
       className={`${
-        fixed ? "fixed inset-0" : "absolute inset-0"
-      } pointer-events-none overflow-hidden select-none`}
+        fixed ? "absolute inset-x-0 top-0 h-[100vh]" : "absolute inset-0"
+      } hidden pointer-events-none overflow-hidden select-none md:block`}
       style={{
         contain: "strict",
         background: "linear-gradient(180deg, #0d0b0a 0%, #241710 58%, #0e0d0a 100%)",
       }}
       aria-hidden="true"
     >
-      {/* VILLAGE BACKGROUND (SVG - hidden on narrow phones for 60fps smooth scrolling) */}
+      {/* VILLAGE BACKGROUND (SVG - desktop top fold only; zero fixed repaint during scroll) */}
       <svg
         viewBox="0 0 1440 900"
         preserveAspectRatio="xMidYMid slice"
-        className="hidden h-full w-full md:block"
+        className="h-full w-full"
       >
         <defs>
           <linearGradient id="village-sky-sunset" x1="0" y1="0" x2="0" y2="1">

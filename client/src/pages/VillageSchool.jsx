@@ -13,6 +13,7 @@ import { Link } from "react-router-dom";
 import { apiFetch, assetUrl } from "../api";
 import { EmptyState, ErrorState, LoadingState, PageHero } from "../components/Common";
 import { SectionActionBar } from "../components/AccessibleActions";
+import LazySection from "../components/LazySection";
 import { useSiteSettings } from "../context/SiteSettingsContext";
 
 function cleanPhone(value) {
@@ -82,6 +83,9 @@ export default function VillageSchool() {
                     src={assetUrl(school.photoUrl)}
                     alt={school.name ? `${school.name} की फोटो` : "खिजरपुर गाँव के स्कूल की फोटो"}
                     loading="lazy"
+                    decoding="async"
+                    width="640"
+                    height="288"
                     className="mb-5 h-72 w-full rounded-xl object-cover"
                   />
                 )}
@@ -174,6 +178,9 @@ export default function VillageSchool() {
                           src={assetUrl(teacher.photoUrl)}
                           alt={teacher.name ? `शिक्षक ${teacher.name} की फोटो` : "शिक्षक की फोटो"}
                           loading="lazy"
+                          decoding="async"
+                          width="320"
+                          height="160"
                           className="h-40 w-full rounded-xl object-cover"
                         />
                       )}
@@ -195,8 +202,9 @@ export default function VillageSchool() {
               )}
             </section>
 
-            <section className="mt-12">
-              <h2 className="section-title">Class Information & Notices</h2>
+            <LazySection minHeight={280}>
+              <section className="mt-12">
+                <h2 className="section-title">Class Information & Notices</h2>
               <div className="mt-5 grid gap-5 md:grid-cols-2">
                 <div className="card">
                   <CalendarDays className="text-village-700" />
@@ -223,7 +231,8 @@ export default function VillageSchool() {
                   )}
                 </div>
               </div>
-            </section>
+              </section>
+            </LazySection>
 
             {school?.mapUrl && (
               <a href={school.mapUrl} target="_blank" rel="noreferrer" className="mt-10 inline-flex items-center gap-2 font-semibold text-village-700">

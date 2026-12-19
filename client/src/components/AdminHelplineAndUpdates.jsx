@@ -153,7 +153,7 @@ function LiveUpdatesSectionInner() {
   useEffect(() => {
     refresh();
     const timer = window.setInterval(() => {
-      if (!document.hidden) refresh();
+      if (!document.hidden && navigator.onLine) refresh();
     }, 60_000);
     return () => window.clearInterval(timer);
   }, [refresh]);

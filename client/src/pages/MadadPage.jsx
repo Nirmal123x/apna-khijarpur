@@ -1,5 +1,6 @@
 import { AdminContactCard } from "../components/AdminHelplineAndUpdates";
 import { SectionActionBar } from "../components/AccessibleActions";
+import LazySection from "../components/LazySection";
 import { EMERGENCY_CONTACTS, LOCAL_CONTACT_SLOTS } from "../data/villageData";
 
 export default function MadadPage() {
@@ -60,7 +61,8 @@ export default function MadadPage() {
         </div>
       </section>
 
-      <section className="card space-y-4" aria-labelledby="local-contacts-heading">
+      <LazySection minHeight={260}>
+        <section className="card space-y-4" aria-labelledby="local-contacts-heading">
         <h2 id="local-contacts-heading" className="section-title">
           🏘️ गाँव के स्थानीय संपर्क नंबर
         </h2>
@@ -114,9 +116,10 @@ export default function MadadPage() {
           shareMessage="अपना खिजरपुर – गाँव के मदद नंबर और सरपंच/पटवारी/स्कूल/ANM संपर्क:"
           path="/madad"
         />
-      </section>
+        </section>
+      </LazySection>
 
-      <section aria-labelledby="admin-help-heading">
+      <section className="cv-section" aria-labelledby="admin-help-heading">
         <h2 id="admin-help-heading" className="section-title mb-3">
           ☎️ पोर्टल एडमिन से सीधे बात करें
         </h2>

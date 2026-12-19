@@ -188,7 +188,7 @@ export function LookStudioDrawer() {
             </div>
 
             {/* Body */}
-            <div className="flex-1 space-y-6 overflow-y-auto px-5 py-5">
+            <div className="drawer-scroll flex-1 space-y-6 overflow-y-auto px-5 py-5">
               {/* Light / Dark Mode Switch */}
               <div className="grid grid-cols-2 gap-2">
                 <button

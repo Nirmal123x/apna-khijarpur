@@ -132,7 +132,7 @@ export default function Layout() {
   }
 
   return (
-    <div className="relative min-h-screen pb-24 lg:pb-0">
+    <div className="relative min-h-screen pb-28 lg:pb-0">
       <a href="#main-content" className="skip-link">
         सीधे मुख्य जानकारी पर जाएं
       </a>
@@ -147,7 +147,7 @@ export default function Layout() {
           </div>
         )}
 
-        <header className="site-header sticky top-0 z-50 border-b border-slate-200 bg-white dark:border-luxury-gold/25 dark:bg-[#11100d]">
+        <header className="site-header relative z-50 border-b border-slate-200 bg-white lg:sticky lg:top-0 dark:border-luxury-gold/25 dark:bg-[#11100d]">
           <div className="site-header-inner mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-2 px-3 py-2.5 sm:px-6">
             <Link
               to="/"
@@ -298,7 +298,7 @@ export default function Layout() {
           {/* Full Slide-Down Menu Drawer (mobile & desktop extra tools) */}
           {open && (
             <nav
-              className="max-h-[75vh] overflow-y-auto border-t border-slate-200 bg-white px-4 py-4 dark:border-luxury-gold/20 dark:bg-[#14120e]"
+              className="drawer-scroll max-h-[75vh] overflow-y-auto border-t border-slate-200 bg-white px-4 py-4 dark:border-luxury-gold/20 dark:bg-[#14120e]"
               aria-label="सभी विकल्प मेन्यू"
             >
               <div className="mx-auto max-w-4xl space-y-3">

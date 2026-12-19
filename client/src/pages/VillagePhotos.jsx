@@ -314,6 +314,9 @@ export default function VillagePhotos() {
                     src={assetUrl(photo.photoUrl)}
                     alt={photo.title}
                     loading="lazy"
+                    decoding="async"
+                    width="400"
+                    height="224"
                     className="h-56 w-full object-cover transition duration-300 hover:scale-105"
                   />
                 </button>
@@ -346,7 +349,7 @@ export default function VillagePhotos() {
           onClick={() => setLightboxPhoto(null)}
         >
           <div
-            className="relative max-h-[90vh] w-full max-w-3xl overflow-hidden rounded-2xl bg-[#16130e] text-white shadow-2xl"
+            className="relative max-h-[90vh] w-full max-w-3xl overflow-hidden rounded-2xl bg-[#16130e] text-white shadow-lg"
             onClick={(e) => e.stopPropagation()}
           >
             <button
@@ -361,6 +364,9 @@ export default function VillagePhotos() {
               src={assetUrl(lightboxPhoto.photoUrl)}
               alt={`${lightboxPhoto.title} – गाँव की फोटो`}
               loading="lazy"
+              decoding="async"
+              width="768"
+              height="512"
               className="max-h-[70vh] w-full object-contain bg-black"
             />
             <div className="p-5">

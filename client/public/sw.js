@@ -1,4 +1,4 @@
-const CACHE_NAME = "apna-khijarpur-v4";
+const CACHE_NAME = "apna-khijarpur-v5";
 const APP_SHELL = [
   "/",
   "/manifest.json",

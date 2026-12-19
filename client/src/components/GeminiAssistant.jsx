@@ -641,7 +641,7 @@ export function GeminiChatPanel({ onClose, embedded = false }) {
       )}
 
       {/* Messages area */}
-      <div className="flex-1 space-y-4 overflow-y-auto px-4 py-5">
+      <div className="drawer-scroll flex-1 space-y-4 overflow-y-auto px-4 py-5">
         {messages.length === 0 ? (
           <div className="space-y-4">
             <div className="gemini-msg-ai p-4">

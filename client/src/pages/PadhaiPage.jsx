@@ -1,5 +1,6 @@
 import { Link } from "react-router-dom";
 import { SectionActionBar } from "../components/AccessibleActions";
+import LazySection from "../components/LazySection";
 import {
   CAREER_AND_STUDY_DATA,
   FREE_STUDY_BOOKS,
@@ -120,8 +121,9 @@ export default function PadhaiPage() {
         />
       </section>
 
-      {/* 3. Career Paths with Direct Book & YouTube Buttons */}
-      <section className="space-y-4" aria-labelledby="career-list-heading">
+      {/* 3. Career Paths with Direct Book & YouTube Buttons (lazy-rendered below the fold) */}
+      <LazySection minHeight={360}>
+        <section className="space-y-4" aria-labelledby="career-list-heading">
         <h2 id="career-list-heading" className="section-title">
           🎯 पढ़ाई के बाद क्या करें? (सीधे लिंक)
         </h2>
@@ -177,10 +179,11 @@ export default function PadhaiPage() {
             );
           })}
         </div>
-      </section>
+        </section>
+      </LazySection>
 
       {/* 4. Official Scholarship & School Links */}
-      <section className="card space-y-4" aria-labelledby="study-links-heading">
+      <section className="card cv-section space-y-4" aria-labelledby="study-links-heading">
         <h2 id="study-links-heading" className="section-title">
           🔗 छात्रवृत्ति और सरकारी पोर्टल
         </h2>

@@ -218,7 +218,7 @@ export default function Home() {
                   <button
                     type="button"
                     onClick={() => setVideoLoaded(true)}
-                    className="btn-primary text-base shadow-xl"
+                    className="btn-primary text-base"
                   >
                     <span aria-hidden="true">▶️</span>
                     <span>वीडियो देखें (1.5 MB)</span>
@@ -232,7 +232,7 @@ export default function Home() {
 
       {/* 6. Official Farmer Portals */}
       {settings.showFarmerServices !== false && (
-        <section className="anim-scope space-y-3" aria-label="सरकारी किसान पोर्टल">
+        <section className="anim-scope cv-section space-y-3" aria-label="सरकारी किसान पोर्टल">
           <FarmerServices heading="🌾 किसान पोर्टल (सरकारी लिंक)" />
           <SectionActionBar
             text="किसानों के लिए 6 सरकारी लिंक: PM-KISAN, फसल बीमा, मंडी भाव, e-NAM, मिट्टी जांच कार्ड और मौसम जानकारी।"
@@ -244,7 +244,7 @@ export default function Home() {
 
       {/* 7. Gemini AI Assistant Spotlight */}
       {settings.enableGeminiAssistant !== false && (
-        <section className="shimmer-surface" aria-labelledby="ai-banner-heading">
+        <section className="shimmer-surface cv-section" aria-labelledby="ai-banner-heading">
           <div className="shimmer-surface-inner space-y-4 p-5 sm:p-7">
             <p className="text-sm font-bold text-village-700 dark:text-luxury-gold">
               ✨ बोलकर पूछने वाला AI सहायक
@@ -272,7 +272,7 @@ export default function Home() {
       )}
 
       {/* 8. Full Website Look & Outline Switcher */}
-      <section className="card space-y-4" aria-labelledby="looks-heading">
+      <section className="card cv-section space-y-4" aria-labelledby="looks-heading">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <p className="text-sm font-bold text-village-700 dark:text-luxury-gold">
