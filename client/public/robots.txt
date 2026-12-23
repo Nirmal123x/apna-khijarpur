@@ -1,0 +1,5 @@
+User-agent: *
+Allow: /
+Disallow: /admin
+
+Sitemap: https://apna-khijarpur.vercel.app/sitemap.xml
